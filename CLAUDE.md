@@ -10,7 +10,7 @@ in folders, the sidebar is a tree read off those files, and a dev-only MDX edito
 | --- | --- | --- |
 | [`HANDOFF.md`](HANDOFF.md) | Where the work stands, the decisions waiting on the user, what comes next | Rewritten to the current truth at the end of a session (not appended to) |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the parts fit: file → manifest → registry → route and sidebar, the editor, the static build | Updated when a part's shape changes |
-| [`kanban.jsonl`](kanban.jsonl) | The board: one JSON object per line — `id` (`D…` done work, `T…` tasks), `title`, `status` (`done` / `doing` / `next` / `todo`), and as known `added`, `done`, `commit`, `decided` (the user's decision, or "not yet"), `plan`, `result` | A line added or updated with each piece of work, in the same commit |
+| [`kanban.jsonl`](kanban.jsonl) | The board: one JSON object per line — `id` (`D…` done work, `T…` tasks), `title`, `status` (`done` / `doing` / `next` / `todo`), and as known `added`, `done`, `commit` (older lines; newer ones are found by their key in `git log`), `decided` (the user's decision, or "not yet"), `plan`, `result` | A line added or updated with each piece of work, in the same commit |
 
 To resume a session: "Read HANDOFF.md and continue."
 
@@ -221,6 +221,7 @@ Decided with the user 2026-12-09.
 - **Commit after each logical change**, without waiting to be asked. Start the message with the key (`T08: …`) and
   put the change's `kanban.jsonl` update in the same commit. Run the checks the change needs ("Commands", above) before
   committing.
-- **When the feature is done** and its checks pass, mark its line `done` (with `commit` and `result`), merge the
-  branch into `main` with `git merge --no-ff`, and delete the branch.
+- **When the feature is done** and its checks pass, mark its line `done` (with `done` and `result`; no `commit`, which
+  a commit can't name itself — `git log --grep '^T08:'` lists a key's commits), merge the branch into `main` with
+  `git merge --no-ff`, and delete the branch.
 - **Push only when asked.** There is no remote yet (`kanban.jsonl` T05).
