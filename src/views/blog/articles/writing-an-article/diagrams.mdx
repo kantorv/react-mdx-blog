@@ -1,0 +1,113 @@
+---
+title: Drawing diagrams
+summary: Mermaid diagrams in an article, checked and drawn to SVG or PNG with what the repository already has — no downloads.
+description: How to write a Mermaid diagram in an article, the kinds you can draw, and the two commands that check every diagram and draw one to a file — with the site's own mermaid and any Chrome on the machine.
+order: 12
+date: 2026-12-09
+tags: [diagrams, mermaid, guide]
+---
+
+A diagram here is a few lines of text in a `mermaid` block, drawn by the page itself: no image to export, no file to keep in step with the words. This page is the one place that says how to write one, how to check it, and how to draw it to a file when you need a picture elsewhere — a README, a pull request, a slide.
+
+## 1. A diagram in an article
+
+Write a fenced block whose language is `mermaid`:
+
+````mdx
+```mermaid
+flowchart LR
+  accTitle: From a text to a picture
+  text[Mermaid text] --> page[The page draws it] --> reader[The reader sees it]
+```
+````
+
+```mermaid
+flowchart LR
+  accTitle: From a text to a picture
+  text[Mermaid text] --> page[The page draws it] --> reader[The reader sees it]
+```
+
+- **`accTitle`** is the diagram's name for a screen reader. Every diagram needs one: the tests fail without it. Add `accDescr: …` for a longer description.
+- **Its colours follow the page**: switch to dark and the diagram is redrawn dark.
+- **Its source is a click away** under the diagram, for anyone who wants the text.
+- **A mistake never breaks the page**: a diagram that does not parse shows a warning and its source instead.
+
+## 2. What you can draw
+
+The site draws with `mermaid` 12, so every diagram in [Mermaid's documentation](https://mermaid.js.org/intro/) works: flowcharts, sequence, state, class and entity–relationship diagrams, Gantt charts, timelines, pies, mind maps, git graphs and more.
+
+```mermaid
+sequenceDiagram
+  accTitle: A reader opens an article
+  participant Reader
+  participant Site
+  Reader->>Site: Opens /blog/a-topic
+  Site-->>Reader: The page, its text already there
+  Site-->>Reader: The diagram, drawn in the page's colours
+```
+
+```mermaid
+stateDiagram-v2
+  accTitle: An article's life
+  [*] --> Draft: file created, draft true
+  Draft --> Published: draft removed
+  Published --> Published: edited, updated set
+  Published --> [*]: file deleted
+```
+
+The site draws them in Mermaid's **strict** mode: no clicks, links or scripts in a diagram, and no HTML in its labels — a long label wraps by itself. A diagram in a Hebrew article reads better flowing the same way as its text: write `flowchart RL` rather than `flowchart LR`. Mermaid does not mirror a diagram by itself. And keep each label in one script: a label that mixes Hebrew with Latin words (`טקסט Mermaid`, a path like `/blog/x`) may come out in the wrong order, as SVG text has no bidirectional isolation.
+
+## 3. Checking every diagram
+
+```bash
+yarn -s diagrams:check                              # every diagram in the repository
+yarn -s diagrams:check src/views/blog/articles      # or only some files and folders
+```
+
+It parses each diagram with the site's own `mermaid` — the same version the pages draw with — in Node, with no browser, in about a second. A mistake is named by its file and line:
+
+```text
+src/views/blog/articles/guides/setup.mdx:42: Parse error on line 3 of the diagram:
+    ...owchart LR  a -->
+    ---------------------^
+mermaid 12.4.0: 9 diagram(s) in 48 file(s); 1 that do not parse; 0 without an accTitle.
+```
+
+A diagram with no `accTitle` is a warning (`--require-title` makes it an error). It reads every `.md`, `.mdx` and `.mmd` file outside `node_modules` and the builds, and a Markdown example shown inside a longer fence — as in section 1 above — is not taken for a diagram. `yarn test:run` holds every diagram in the repository to the same: it parses, and it has an `accTitle`.
+
+## 4. Drawing one to a file
+
+```bash
+yarn -s diagrams:render docs/flow.mmd --out docs/flow.svg                 # a .mmd file is one diagram
+yarn -s diagrams:render src/views/blog/articles/guides/setup.mdx          # each diagram of an article
+yarn -s diagrams:render ARCHITECTURE.md --block 2 --out /tmp/nav.png      # only the second one, as a PNG
+printf 'flowchart LR\n  a --> b\n' | yarn -s diagrams:render - --out /tmp/ab.png
+```
+
+| Option | What it does |
+| --- | --- |
+| `--out <path>` | A file for one diagram, a folder for several. Without it, `mermaid-out/` (git ignores it) |
+| `--format svg` or `png` | Taken from `--out`'s extension when it has one; SVG otherwise |
+| `--theme light` or `dark` | The site's two looks; light by default |
+| `--background <colour>` | White in light, near-black in dark; `transparent` for none |
+| `--scale <n>` | A PNG's pixel density; 2 by default |
+| `--block <n>` | Only the n-th diagram of a Markdown file |
+
+The picture is the one a page draws — same `mermaid`, same settings — at its natural size.
+
+Laying a diagram out needs a browser (Mermaid measures its text), so this uses one: **any Chrome, Chromium or Edge already on the machine**, driven directly. It looks in `CHROME_PATH`, then on the `PATH`, the usual install folders, and the browsers Playwright and puppeteer keep in their caches. Nothing is downloaded, and no browser version has to match anything.
+
+## 5. Not `npx mermaid-cli`
+
+`npx @mermaid-js/mermaid-cli` is the usual advice, and the usual trouble: it fetches mermaid-cli and puppeteer, then puppeteer fetches — or fails to find, or fails to sandbox — a Chrome of its own. Each project then grows its own workaround. Use the two commands above instead; they need only what `yarn` already installed.
+
+| It says | Do this |
+| --- | --- |
+| `no Chrome or Chromium found` | Install Google Chrome, or run with `CHROME_PATH=/path/to/chrome` (any Chrome, Chromium or Edge) |
+| `this needs Node 22 or later` | Use the Node the repository expects (24) |
+| `Parse error on line 3 of the diagram` | The line before it names the file's line; fix the text there |
+| `did not start within 30 s` | The browser's own error follows; under root (a container) the script already passes `--no-sandbox` |
+
+## 6. In another project
+
+The two commands are two files: `scripts/mermaid.mjs` and `src/lib/mermaidBlocks.ts`. They need Node 22 or later and two packages, `mermaid` and `jsdom`. A project's docs site started from this template has them already. Any other repository can copy the two files, add the packages and the two `package.json` lines, and draw its diagrams the same way.

@@ -106,7 +106,7 @@ its `paths:`, so **Read one by hand** when the question is its subject but the f
 
 | File | Loads when you work on | Covers |
 | --- | --- | --- |
-| [`blog.md`](.claude/rules/blog.md) | `src/views/blog/`, `plugins/`, `src/lib/articleFrontmatter.ts`, `src/lib/localizedText.ts`, `scripts/check-dist-blog.js` | The article format and frontmatter, the build plugin and its validation, the screens, the components map (**adding an embed**), drafts and the dist check |
+| [`blog.md`](.claude/rules/blog.md) | `src/views/blog/`, `plugins/`, `src/lib/articleFrontmatter.ts`, `src/lib/localizedText.ts`, `scripts/check-dist-blog.js`, `scripts/mermaid.mjs` | The article format and frontmatter, the build plugin and its validation, the screens, the components map (**adding an embed**), drafts and the dist check, **diagrams** (`yarn diagrams:*`) |
 | [`mdx-editor.md`](.claude/rules/mdx-editor.md) | `src/mdxEditor/`, `plugins/mdxEditorStorage.ts`, `src/views/blog/mdxEditorComponents.ts` | `yarn mdx-editor`, the gating, the storage plugin and **its security model**, the component registry (**adding a component to it**), removing it |
 | [`shell-and-navigation.md`](.claude/rules/shell-and-navigation.md) | `src/views/main/`, `src/routes.tsx`, `src/App.tsx` | The layout, the sidebar tree, routes and their `handle`, page titles and focus, **adding a screen** |
 | [`static-pages.md`](.claude/rules/static-pages.md) | the head, `src/staticPages.ts`, `src/entry-server.tsx`, `scripts/prerender.mjs` | Every page's head, the static build, hosts and variables, the browser taking over |
@@ -135,12 +135,19 @@ yarn theme:bootstrap <id>   # a new theme from a registered one (--from, --name,
 yarn check:blog-build       # after yarn build: no draft in dist/, each article body in its own chunk, none in the entry
 yarn build:static           # yarn build + the server bundle + scripts/prerender.mjs: static HTML per page (static-pages.md)
 yarn check:static-build     # after yarn build:static: every page's head, language and content; sitemap; fallback
+yarn -s diagrams:check [paths]          # every ```mermaid block parses (the site's mermaid, in Node) and has an accTitle
+yarn -s diagrams:render <file> --out <path>   # a diagram (.mmd, or each in a .md/.mdx, or - for stdin) to SVG/PNG
 ```
 
 Before calling a change done: `yarn test:run`, `yarn lint` and `yarn build` (which is also the type-check, test files
 included via `tsconfig.test.json`), and after a change to the Blog or the build, `yarn check:blog-build`; after a
 change to the head, the static list or anything a static page renders, `VITE_SITE_URL=https://example.org yarn
 build:static && yarn check:static-build`. A change to behaviour comes with a test (`testing.md`).
+
+**Mermaid diagrams: only through `yarn diagrams:check` / `yarn diagrams:render`** (`scripts/mermaid.mjs`), never
+`npx @mermaid-js/mermaid-cli` — it downloads puppeteer and a Chrome and fails offline or unsandboxed. The two commands
+use the repository's own `mermaid` and any Chrome on the machine (`CHROME_PATH` to name one). The how-to is the
+article `writing-an-article/diagrams.mdx`; the rule is `blog.md` §9.
 
 ## Layout of the source
 
@@ -174,6 +181,7 @@ docs/design/                  the design system's docs: README (tiers, sections,
 plugins/blogArticles.ts       the Blog's Vite plugin: virtual:blog-articles (checked metadata, a lazy import per body, drafts out of builds)
 plugins/mdxEditorStorage.ts   the MDX editor's storage, mounted on the dev server under /__mdx-editor/ only under yarn mdx-editor
 scripts/check-dist-blog.js    yarn check:blog-build; scripts/theme-bootstrap.js, yarn theme:bootstrap
+scripts/mermaid.mjs           yarn diagrams:check / diagrams:render (src/lib/mermaidBlocks.ts finds the blocks)
 scripts/prerender.mjs         yarn build:static's last step; scripts/check-dist-pages.js, yarn check:static-build
 ```
 

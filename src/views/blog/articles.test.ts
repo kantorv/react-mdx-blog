@@ -20,6 +20,7 @@ const AGENT_GUIDE = "writing-an-article/agent-guide";
 const DRAFT = "writing-an-article/a-draft";
 const TOUR = "writing-an-article/the-blog-and-its-tools";
 const EDITOR_GUIDE = "writing-an-article/mdx-editor";
+const DIAGRAMS = "writing-an-article/diagrams";
 const FIRST_STEPS = "getting-started/first-steps";
 
 describe("the Blog's registry", () => {
@@ -88,8 +89,8 @@ describe("the Blog's tree", () => {
     expect(pathsIn("")).toEqual([]);
     expect(pathsIn("getting-started")).toEqual([FIRST_STEPS]);
     // Pinned by `order`: the tour (5), the guide (10), then the draft and the agent guide (both 20: by title, "A draft" first).
-    expect(pathsIn("writing-an-article")).toEqual([TOUR, GUIDE, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
-    expect(blogArticleCount("writing-an-article")).toBe(5);
+    expect(pathsIn("writing-an-article")).toEqual([TOUR, GUIDE, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
+    expect(blogArticleCount("writing-an-article")).toBe(6);
     expect(blogArticlesInTreeOrder()).toEqual([...blogFolderContents("getting-started").articles, ...blogFolderContents("writing-an-article").articles]);
   });
 

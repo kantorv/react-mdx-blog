@@ -128,6 +128,8 @@ Give it an `accTitle`: it is the diagram's name for a screen reader.
 
 A diagram in a Hebrew (or other right-to-left) article reads better flowing the same way as its text: write `flowchart RL` instead of `flowchart LR`. Mermaid does not mirror a diagram by itself.
 
+The kinds of diagram you can draw, how to check them all (`yarn -s diagrams:check`) and how to draw one to an SVG or PNG (`yarn -s diagrams:render`) are in [Drawing diagrams](/blog/writing-an-article/diagrams).
+
 ## 10. Checking it
 
 Run `yarn dev` and open the article — or write it with its page beside you: `yarn mdx-editor` adds an MDX editor under *Development* (and an Edit button on each article's page) that previews as you type, checks the frontmatter as the build does, and saves into the articles folder. Before calling it done: `yarn test:run`, `yarn lint`, `yarn build`, then `yarn check:blog-build`, which looks through the built app for every draft and for each article's own chunk. An article is code in this repository — MDX runs what it says — so it is reviewed like code.

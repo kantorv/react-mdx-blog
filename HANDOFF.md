@@ -12,8 +12,9 @@ written as an MDX article (`src/views/blog/articles/start.mdx` + `start.he.mdx`)
 the sidebar on `/` and `/blog/*` holds the docs alone, Development pinned at its foot; and a `Callout` embed (note /
 tip / warning / danger). Since then: the API/props table stays a plain Markdown table (T07, the user: "markdown tables
 are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — My App" (T08); the Git workflow rule is in `CLAUDE.md`
-(T09); and the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10). Nothing is in
-progress and no decision is open.
+(T09); the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10); and Mermaid has one way
+in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no downloads) with the article
+`writing-an-article/diagrams.mdx` (T12). Nothing is in progress and no decision is open.
 
 ## How we work (agreed with the user)
 
@@ -43,7 +44,11 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 ## Done
 
-- D01–D06 and T01–T04, T07–T10 in `kanban.jsonl`, each with its result.
+- D01–D06 and T01–T04, T07–T10, T12 in `kanban.jsonl`, each with its result.
+- Diagrams (T12): `scripts/mermaid.mjs` (check in Node over jsdom; render through any local Chrome over the DevTools
+  protocol — `node scripts/mermaid.mjs which-browser` says which), `src/lib/mermaidBlocks.ts` (+ test: every diagram
+  in the repo parses and has an `accTitle`), `blog.md` §9, the article `writing-an-article/diagrams.mdx`. Never
+  `npx @mermaid-js/mermaid-cli`. Other projects can copy the two files (they need `mermaid` and `jsdom`).
 - The editor guide (T10): `writing-an-article/mdx-editor.mdx` + `.he.mdx`, its screenshots `mdx-editor-*.png` beside it.
   To retake them: `yarn mdx-editor --port 5311`, then the Playwright script `/tmp/mdxguide/shots.cjs` (temporary; it
   opens the lobby, the editor on the article, an unclosed tag, Metadata, Components → The latest articles as cards,

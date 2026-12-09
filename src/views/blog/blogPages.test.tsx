@@ -36,11 +36,13 @@ describe("the Blog's pages, whole", () => {
     ["en", "/blog/writing-an-article/agent-guide", "Writing articles: a playbook for coding agents", "1. Files and addresses"],
     ["en", "/blog/writing-an-article/the-blog-and-its-tools", "The Blog and its tools", "1. What you get"],
     ["en", "/blog/writing-an-article/mdx-editor", "Using the MDX editor", "1. Start it"],
+    ["en", "/blog/writing-an-article/diagrams", "Drawing diagrams", "1. A diagram in an article"],
     ["he", "/blog", "בלוג", undefined],
     ["he", "/blog/getting-started/first-steps", "צעדים ראשונים", "המעטפת"],
     ["he", "/blog/writing-an-article/guide", "המדריך לכותבים", "1. הקובץ"],
     ["he", "/blog/writing-an-article/the-blog-and-its-tools", "הבלוג והכלים שלו", "1. מה מקבלים"],
     ["he", "/blog/writing-an-article/mdx-editor", "שימוש בעורך ה-MDX", "1. הפעלה"],
+    ["he", "/blog/writing-an-article/diagrams", "ציור תרשימים", "1. תרשים במאמר"],
     ["he", "/blog/writing-an-article/a-draft", "A draft", "Not in the build"],
   ] as const)(
     "%s %s has one h1, “%s”, an outline with no skipped level, and passes axe's page rules",

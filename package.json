@@ -17,7 +17,9 @@
     "test:coverage": "vitest run --coverage",
     "theme:bootstrap": "node scripts/theme-bootstrap.js",
     "check:blog-build": "node scripts/check-dist-blog.js",
-    "check:static-build": "node scripts/check-dist-pages.js"
+    "check:static-build": "node scripts/check-dist-pages.js",
+    "diagrams:check": "node scripts/mermaid.mjs check",
+    "diagrams:render": "node scripts/mermaid.mjs render"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

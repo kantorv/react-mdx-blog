@@ -1,0 +1,112 @@
+---
+title: ציור תרשימים
+summary: תרשימי Mermaid במאמר, נבדקים ומצוירים ל-SVG או PNG במה שכבר יש במאגר — בלי הורדות.
+description: איך כותבים תרשים Mermaid במאמר, אילו סוגים אפשר לצייר, ושתי הפקודות שבודקות כל תרשים ומציירות אחד לקובץ — עם ה-mermaid של האתר וכל Chrome שעל המחשב.
+---
+
+תרשים כאן הוא כמה שורות טקסט בבלוק `mermaid`, שהעמוד עצמו מצייר: אין תמונה לייצא, ואין קובץ שצריך לשמור מעודכן מול המילים. העמוד הזה הוא המקום האחד שאומר איך כותבים תרשים, איך בודקים אותו, ואיך מציירים אותו לקובץ כשצריך תמונה במקום אחר — README, ‏pull request, שקף.
+
+## 1. תרשים במאמר
+
+כתבו בלוק מגודר שהשפה שלו היא `mermaid`:
+
+````mdx
+```mermaid
+flowchart RL
+  accTitle: מטקסט לתמונה
+  text[טקסט התרשים] --> page[העמוד מצייר אותו] --> reader[הקורא רואה אותו]
+```
+````
+
+```mermaid
+flowchart RL
+  accTitle: מטקסט לתמונה
+  text[טקסט התרשים] --> page[העמוד מצייר אותו] --> reader[הקורא רואה אותו]
+```
+
+- **`accTitle`** הוא השם של התרשים עבור קורא מסך. כל תרשים צריך אחד: הבדיקות נכשלות בלעדיו. הוסיפו `accDescr: …` לתיאור ארוך יותר.
+- **הצבעים שלו הולכים אחרי העמוד**: עברו למצב כהה והתרשים מצויר מחדש בכהה.
+- **המקור שלו במרחק לחיצה** מתחת לתרשים, למי שרוצה את הטקסט.
+- **טעות אף פעם לא שוברת את העמוד**: תרשים שלא מתפרש מציג אזהרה ואת המקור שלו במקומו.
+
+## 2. מה אפשר לצייר
+
+האתר מצייר עם `mermaid` 12, כך שכל תרשים ב[תיעוד של Mermaid](https://mermaid.js.org/intro/) עובד: תרשימי זרימה, רצף, מצבים, מחלקות וישויות–קשרים, תרשימי גאנט, צירי זמן, עוגות, מפות חשיבה, גרפים של git ועוד.
+
+```mermaid
+sequenceDiagram
+  accTitle: קורא פותח מאמר
+  participant reader as הקורא
+  participant site as האתר
+  reader->>site: פותח מאמר
+  site-->>reader: העמוד, והטקסט שלו כבר שם
+  site-->>reader: התרשים, בצבעים של העמוד
+```
+
+```mermaid
+stateDiagram-v2
+  accTitle: חיי המאמר
+  state "טיוטה" as Draft
+  state "מפורסם" as Published
+  [*] --> Draft: הקובץ נוצר כטיוטה
+  Draft --> Published: סימון הטיוטה הוסר
+  Published --> Published: נערך
+  Published --> [*]: הקובץ נמחק
+```
+
+האתר מצייר אותם במצב **strict** של Mermaid: בלי לחיצות, קישורים או סקריפטים בתרשים, ובלי HTML בתוויות — תווית ארוכה נשברת לשורות מעצמה. תרשים במאמר בעברית נקרא טוב יותר כשהוא זורם באותו כיוון כמו הטקסט: כתבו `flowchart RL` ולא `flowchart LR`. ‏Mermaid לא משקף תרשים מעצמו. ותנו לכל תווית שפה אחת: תווית שמערבבת עברית ומילים לועזיות (`טקסט Mermaid`, נתיב כמו `/blog/x`) עלולה להופיע בסדר הפוך, כי לטקסט ב-SVG אין בידוד כיווניות.
+
+## 3. בדיקת כל התרשימים
+
+```bash
+yarn -s diagrams:check                              # every diagram in the repository
+yarn -s diagrams:check src/views/blog/articles      # or only some files and folders
+```
+
+הפקודה מפרשת כל תרשים עם ה-`mermaid` של האתר עצמו — אותה גרסה שהעמודים מציירים בה — ב-Node, בלי דפדפן, בתוך כשנייה. טעות מצוינת לפי הקובץ והשורה שלה:
+
+```text
+src/views/blog/articles/guides/setup.mdx:42: Parse error on line 3 of the diagram:
+    ...owchart LR  a -->
+    ---------------------^
+mermaid 12.4.0: 9 diagram(s) in 48 file(s); 1 that do not parse; 0 without an accTitle.
+```
+
+תרשים בלי `accTitle` הוא אזהרה (`--require-title` הופך אותו לשגיאה). היא קוראת כל קובץ `.md`,‏ `.mdx` ו-`.mmd` מחוץ ל-`node_modules` ולתוצרי הבנייה, ודוגמת Markdown שמוצגת בתוך גדר ארוכה יותר — כמו בסעיף 1 למעלה — לא נחשבת לתרשים. ‏`yarn test:run` מחזיק כל תרשים במאגר באותו כלל: הוא מתפרש, ויש לו `accTitle`.
+
+## 4. ציור תרשים לקובץ
+
+```bash
+yarn -s diagrams:render docs/flow.mmd --out docs/flow.svg                 # a .mmd file is one diagram
+yarn -s diagrams:render src/views/blog/articles/guides/setup.mdx          # each diagram of an article
+yarn -s diagrams:render ARCHITECTURE.md --block 2 --out /tmp/nav.png      # only the second one, as a PNG
+printf 'flowchart LR\n  a --> b\n' | yarn -s diagrams:render - --out /tmp/ab.png
+```
+
+| אפשרות | מה היא עושה |
+| --- | --- |
+| `--out <path>` | קובץ לתרשים אחד, תיקייה לכמה. בלעדיה, `mermaid-out/` (‏git מתעלם ממנה) |
+| `--format svg` או `png` | נלקח מהסיומת של `--out` כשיש לה אחת; אחרת SVG |
+| `--theme light` או `dark` | שני המראות של האתר; בהיר כברירת מחדל |
+| `--background <colour>` | לבן בבהיר, כמעט שחור בכהה; `transparent` בלי רקע |
+| `--scale <n>` | צפיפות הפיקסלים של PNG; ‏2 כברירת מחדל |
+| `--block <n>` | רק התרשים ה-n של קובץ Markdown |
+
+התמונה היא זו שעמוד מצייר — אותו `mermaid`, אותן הגדרות — בגודל הטבעי שלה.
+
+פריסת תרשים צריכה דפדפן (‏Mermaid מודד את הטקסט שלו), ולכן הפקודה משתמשת באחד: **כל Chrome,‏ Chromium או Edge שכבר מותקן על המחשב**, בשליטה ישירה. היא מחפשת ב-`CHROME_PATH`, אחר כך ב-`PATH`, בתיקיות ההתקנה הרגילות, ובדפדפנים ש-Playwright ו-puppeteer שומרים במטמון שלהם. שום דבר לא יורד, ואף גרסת דפדפן לא צריכה להתאים לשום דבר.
+
+## 5. לא `npx mermaid-cli`
+
+`npx @mermaid-js/mermaid-cli` היא העצה הרגילה, והצרה הרגילה: היא מורידה את mermaid-cli ואת puppeteer, ואז puppeteer מוריד — או לא מוצא, או לא מצליח להריץ בארגז חול — Chrome משלו. כל פרויקט מגדל אז עקיפה משלו. השתמשו במקום זאת בשתי הפקודות שלמעלה; הן צריכות רק את מה ש-`yarn` כבר התקין.
+
+| ההודעה | מה עושים |
+| --- | --- |
+| `no Chrome or Chromium found` | התקינו את Google Chrome, או הריצו עם `CHROME_PATH=/path/to/chrome` (כל Chrome,‏ Chromium או Edge) |
+| `this needs Node 22 or later` | השתמשו ב-Node שהמאגר מצפה לו (24) |
+| `Parse error on line 3 of the diagram` | השורה שלפניה מציינת את השורה בקובץ; תקנו את הטקסט שם |
+| `did not start within 30 s` | השגיאה של הדפדפן עצמו באה אחריה; תחת root (בקונטיינר) הסקריפט כבר מעביר `--no-sandbox` |
+
+## 6. בפרויקט אחר
+
+שתי הפקודות הן שני קבצים: `scripts/mermaid.mjs` ו-`src/lib/mermaidBlocks.ts`. הן צריכות Node 22 ומעלה ושתי חבילות, `mermaid` ו-`jsdom`. לאתר תיעוד של פרויקט שהתחיל מהתבנית הזו כבר יש אותן. כל מאגר אחר יכול להעתיק את שני הקבצים, להוסיף את החבילות ואת שתי השורות ב-`package.json`, ולצייר את התרשימים שלו באותה דרך.

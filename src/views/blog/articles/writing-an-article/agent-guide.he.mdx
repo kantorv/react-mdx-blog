@@ -48,7 +48,7 @@ src/views/blog/articles/
 - **MDX הוא JSX.** תו `{` או `<` חשוף בטקסט פותח ביטוי או תגית; כתבו אותו בין גרשיים הפוכים או הוסיפו לו escape. קטעי קוד, בשורה או מגודרים, נשארים כמו שהם.
 - **טבלאות** צריכות שורת כותרת. **קישורים** בתוך האפליקציה נכתבים מהשורש (`/blog/...`), אף פעם לא עם `/he`.
 - **תמונות**: `import x from "./x.png";` אחרי ה-frontmatter, ואז `<ArticleImage src={x} alt="..." />`. ‏`alt` הוא חובה.
-- **תרשימים**: קטע מגודר בשפה `mermaid`, עם שורת `accTitle`.
+- **תרשימים**: קטע מגודר בשפה `mermaid`, עם שורת `accTitle`; תווית בשפה אחת (עברית ולועזית מעורבות עלולות להתהפך). בדיקה: `yarn -s diagrams:check <file>`; ציור לקובץ: `yarn -s diagrams:render <file> --out <path>`. אף פעם לא `npx @mermaid-js/mermaid-cli` — [ציור תרשימים](/blog/writing-an-article/diagrams).
 
 ## 4. רכיבים
 
