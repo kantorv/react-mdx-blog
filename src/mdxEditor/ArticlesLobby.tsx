@@ -19,6 +19,7 @@ import { SearchField } from "../design-system/components/forms";
 import { LabelChip } from "../design-system/components/tables";
 import { IconAction, ListScreenHeader, SelectionBar } from "../design-system/components/toolbars";
 import { DataTable, type DataTableColumn } from "../design-system/patterns/tables";
+import { START_PAGE_PATH } from "../lib/articleFrontmatter";
 import { loadArticleSource } from "./articleSources";
 import DeleteArticleDialog from "./DeleteArticleDialog";
 import DeletePicksDialog from "./DeletePicksDialog";
@@ -53,10 +54,10 @@ const parentOf = (path: string) => path.split("/").slice(0, -1).join("/");
 const join = (folder: string, name: string) => (folder === "" ? name : `${folder}/${name}`);
 /** `guides/printing.he` → `guides/printing`; `guides/index` → `guides`. */
 const blogPathOf = (file: string) => file.replace(/\.[a-z]{2}$/, "").replace(/(^|\/)index$/, "");
-/** Where a row opens on the Blog, in the language the app is in (a translation's page is the same address). */
+/** Where a row opens on the Blog, in the language the app is in (a translation's page is the same address); the start page at `/`. */
 const blogAddressOf = (file: string): string => {
   const path = blogPathOf(file);
-  return `/blog${path === "" ? "" : `/${path}`}`;
+  return path === START_PAGE_PATH ? "/" : `/blog${path === "" ? "" : `/${path}`}`;
 };
 /** The editor, opening a file. */
 const editAddressOf = (file: string): string => `/dev/mdx-editor/edit?article=${encodeURIComponent(file)}`;

@@ -34,6 +34,14 @@ const gallery: GalleryModule = {
         </InlineAlert>
       ),
     },
+    {
+      name: "A note in the content (role note: read in place, never announced)",
+      render: () => (
+        <InlineAlert severity="info" role="note" title="Note" testId="gallery-alert-note">
+          Every page here is a file in the repository.
+        </InlineAlert>
+      ),
+    },
     { name: "Info, dense, dismissible", render: () => <InlineAlert severity="info" dense onClose={() => {}} testId="gallery-alert-info">Nothing is written until you confirm.</InlineAlert> },
   ],
 };

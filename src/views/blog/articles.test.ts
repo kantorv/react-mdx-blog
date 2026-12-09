@@ -4,8 +4,9 @@ import { supportedLanguages } from "../../languages";
 import {
   articleDocument, articleFiles, articleRelativePath, BLOG_ARTICLES, BLOG_FOLDERS, BLOG_ROOT, blogArticleCount,
   blogArticlesInTreeOrder, blogFolderChain, blogFolderContents, blogPageOf, blogParentOf, blogPathOf,
-  compareBlogArticles, folderDocument, type BlogArticleEntry,
+  compareBlogArticles, folderDocument, articleAddressOf, findArticleEntry, findBlogArticle, START_PAGE, type BlogArticleEntry,
 } from "./articles";
+import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
 import { MDX_EMBEDS, mdxComponents } from "./mdxComponents";
 
 /* The Blog's registry, built from the shipped articles' own frontmatter. Run under Vitest, which serves like `yarn dev`: the draft is listed. */
@@ -137,7 +138,7 @@ describe("the Blog's tree", () => {
 describe("what an article may embed", () => {
   it("is one list, each named, described and shown by example, every one of them in the map", () => {
     const map = mdxComponents({ code: "Code", table: "Table", task: { done: "Done", open: "Open" }, diagram: { diagram: "D", source: "S", error: "E" } });
-    expect(MDX_EMBEDS.map((e) => e.name)).toEqual(["ArticleImage", "EmbedRow", "NavCards", "RecentArticles"]);
+    expect(MDX_EMBEDS.map((e) => e.name)).toEqual(["ArticleImage", "EmbedRow", "Callout", "NavCards", "RecentArticles"]);
     for (const embed of MDX_EMBEDS) {
       expect(map[embed.name], embed.name).toBe(embed.component);
       expect(embed.description, embed.name).not.toBe("");
@@ -145,5 +146,17 @@ describe("what an article may embed", () => {
     }
     // Markdown is the design system's: headings, code, tables.
     for (const tag of ["h2", "h3", "p", "a", "pre", "code", "table", "ul", "ol", "li"]) expect(map[tag], tag).toBeDefined();
+  });
+});
+
+describe("the start page", () => {
+  it("is articles/start.mdx, in both languages — and none of the Blog's", () => {
+    expect(START_PAGE).toMatchObject({ path: START_PAGE_PATH, title: { en: "Welcome", he: "ברוכים הבאים" }, languages: ["en", "he"] });
+    expect(BLOG_ARTICLES.some((article) => article.path === START_PAGE_PATH)).toBe(false);
+    expect(findBlogArticle(START_PAGE_PATH)).toBeUndefined();
+    expect(findArticleEntry(START_PAGE_PATH)).toBe(START_PAGE);
+    expect(blogPageOf(START_PAGE_PATH)).toEqual({ kind: "missing" });
+    expect(articleAddressOf(START_PAGE_PATH)).toBe("/");
+    expect(articleAddressOf("getting-started/first-steps")).toBe("/blog/getting-started/first-steps");
   });
 });

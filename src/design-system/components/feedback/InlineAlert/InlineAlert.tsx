@@ -24,6 +24,12 @@ export type InlineAlertProps = {
   variant?: "standard" | "outlined";
   /** Tighter padding, for a panel. */
   dense?: boolean;
+  /**
+   * `alert` (the default, MUI's): announced as it appears — an outcome, a
+   * problem. `note`: part of the page's content, read in its place and never
+   * announced — a callout in an article. `status`: announced politely.
+   */
+  role?: "alert" | "note" | "status";
   /** The alert's test id; the detail is `<testId>-detail`. */
   testId: string;
 };
@@ -32,11 +38,12 @@ export type InlineAlertProps = {
  * **An alert in the page's flow**: MUI's `Alert` with an optional
  * title, action, close button, and an LTR detail block — a problem and
  * what exactly went wrong, the one inline error. Its role is
- * MUI's: `alert`.
+ * MUI's, `alert`, unless `role` says otherwise (`note` for a callout that is
+ * part of the content).
  */
-function InlineAlert({ severity, title, children, detail, action, onClose, variant = "standard", dense = false, testId }: InlineAlertProps) {
+function InlineAlert({ severity, title, children, detail, action, onClose, variant = "standard", dense = false, role = "alert", testId }: InlineAlertProps) {
   return (
-    <Alert severity={severity} variant={variant} action={action} onClose={onClose} data-testid={testId} sx={dense ? { py: 0.25 } : undefined}>
+    <Alert severity={severity} variant={variant} action={action} onClose={onClose} role={role} data-testid={testId} sx={dense ? { py: 0.25 } : undefined}>
       {title !== undefined && <AlertTitle sx={{ mb: 0.25 }}>{title}</AlertTitle>}
       {children}
       {detail !== undefined && (

@@ -70,7 +70,8 @@ yarn check:static-build                                         holds dist/ to i
 ```
 
 - **Which pages: `staticPagePaths()` in `src/staticPages.ts`, the one list** — `STATIC_PAGE_SOURCES`, each a function
-  returning unprefixed app paths: `["/"]`, then `blogStaticPaths` (`views/blog/blogStaticPages.ts`: the
+  returning unprefixed app paths: `["/"]` (the start page, `articles/start.mdx`, pre-rendered with its body through
+  `startRoutePreload`), then `blogStaticPaths` (`views/blog/blogStaticPages.ts`: the
   index, every folder, every published article). **A page joins with one line there**: a path, or its module's own
   function (which may return `[]` when the build turns its feature off). Each path is written
   in every language. Only pages that are the same for every reader: never a record of the reader's, a form, a

@@ -33,11 +33,17 @@ About screen, the vendored conversationjs, and 76 of the design system's 131 com
 - **A part left out** (the theme editor, the legal pages, the Blocks tier): its rule file in the boilerplate's
   `.claude/rules/` says what it is made of.
 
-Differences from the boilerplate beyond removal: `handle.sidebarScope` takes any folder id (the boilerplate's was
-`"templates"` only), so a route can fill the sidebar with one folder's contents, every folder open — `"blog"` for a
-sidebar of the docs alone (`shell-and-navigation.md` §2).
+Differences from the boilerplate beyond removal (decided with the user 2026-12-09; the names stay `blog`):
+- **`/` is the start page** — `articles/start.mdx` drawn as an article (`StartMain.tsx`, `blog.md` §1); Home's cards
+  only without that file.
+- **A docs-only sidebar** — `/` and `/blog/*` carry `handle.sidebarScope: "blog"`: the Blog's folders and articles,
+  with *Development* pinned at the foot (`pinToBottom`). The scope takes any folder id and no longer opens every
+  folder (`sidebarOpenAll` does that) (`shell-and-navigation.md` §2).
+- **A `Callout` embed** — note / tip / warning / danger (`blog.md` §4), on `InlineAlert`'s new `role="note"`.
 
 What ships:
+- **The start page** at `/`: `views/blog/articles/start.mdx` (+ `start.he.mdx`), an article with its sections, the
+  docs' sidebar beside it.
 - **The Blog** (`views/blog/`, [`blog.md`](.claude/rules/blog.md)): articles as MDX files in `views/blog/articles/`,
   in folders, English and Hebrew; frontmatter checked at build (a bad file fails it, named), metadata eager and each
   body its own chunk, drafts in `yarn dev` only (`yarn check:blog-build` proves it on `dist/`). One route, `/blog/*`;
@@ -52,8 +58,8 @@ What ships:
   (a drawer on narrow windows; collapsible to a rail of icons, by its last row or by a screen that asks:
   `handle.sidebar`), the body, and a footer that is off (`SHELL_OPTIONS.footer` in `src/views/main/shellOptions.ts`);
   page titles, one `h1`, focus on navigation, a skip link. Beside it, a **layout with no sidebar**
-  (`views/main/FullPageLayout.tsx`) for a landing page — no shipped route uses it. Home (a card per sidebar section),
-  Settings → Appearance and a not-found page.
+  (`views/main/FullPageLayout.tsx`) for a landing page — no shipped route uses it. Home's cards (only without a start
+  page), Settings → Appearance and a not-found page.
 - **Languages:** English and Hebrew, the language in the URL (`/he/...`), right-to-left mirroring.
 - **Themes:** default, high contrast and console, each light and dark, picked in Settings → Appearance and checked for
   WCAG AA contrast by a test. A new one is `yarn theme:bootstrap <id>` (its file, registry entry and both catalog
@@ -81,14 +87,15 @@ What ships:
    (`app.language`, `src/i18n.ts`), `THEME_STORAGE_KEY` (`app.theme`, `src/theme/themeChoice.ts`),
    `SIDEBAR_STORAGE_KEY` (`app.sidebar`, `src/views/main/sidebarState.ts`) and the Blog's `VIEW_KEY`
    (`app.blog.view`, `src/views/blog/BlogIndex.tsx`).
-4. Write the docs: replace the sample articles in `src/views/blog/articles/` (`getting-started/`, the root
-   `index.mdx` and its Hebrew file) with the project's folders and pages — by hand or in `yarn mdx-editor`. Keep
+4. Write the docs: replace the start page (`start.mdx`, `start.he.mdx`) and the sample articles in
+   `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file) with the project's own —
+   by hand or in `yarn mdx-editor`. Keep
    `writing-an-article/` (the guides and the draft fixture the dist check needs) or move it, and update the tests that
-   name the sample articles (`blog.md` §7). An embed the docs need (a callout, an API table) is a component in
-   `views/blog/embeds.tsx`, an `MDX_EMBEDS` entry and its editor entry (`blog.md` §4).
-5. Optionally: one language only (`theming-and-languages.md` §5); the footer on (`SHELL_OPTIONS.footer`); a sidebar of
-   the docs alone (`handle: { …, sidebarScope: "blog" }` on the `/blog/*` route, and on `/` if it should too); `/`
-   sent to `/blog` instead of Home.
+   name the sample articles and the start page (`blog.md` §7, `Layout.test.tsx` "the home page"). An embed the docs
+   need (an API table) is a component in `views/blog/embeds.tsx`, an `MDX_EMBEDS` entry and its editor entry
+   (`blog.md` §4).
+5. Optionally: one language only (`theming-and-languages.md` §5); the footer on (`SHELL_OPTIONS.footer`); the whole
+   tree in the sidebar instead of the docs alone (drop `sidebarScope` from `/` and `/blog/*` in `routes.tsx`).
 6. `yarn test:run && yarn lint && yarn build`, then `VITE_SITE_URL=<url> yarn build:static && yarn
    check:static-build`; then `git init -b main`, commit, add the remote, push.
 

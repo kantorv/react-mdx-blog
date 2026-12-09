@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { MDXComponents } from "mdx/types";
 
 import { markdownComponents } from "../../design-system/patterns/content";
-import { ArticleImage, EmbedRow, NavCards, RecentArticles } from "./embeds";
+import { ArticleImage, Callout, EmbedRow, NavCards, RecentArticles } from "./embeds";
 
 /**
  * **What an article renders with** — the one map every Blog document is
@@ -50,6 +50,12 @@ export const MDX_EMBEDS: readonly MdxEmbed[] = [
     component: EmbedRow,
     description: "Embeds side by side, a column each (or `columns`); one column on a narrow screen.",
     example: "<EmbedRow>\n  <ArticleImage src={a} alt=\"…\" />\n  <ArticleImage src={b} alt=\"…\" />\n</EmbedRow>",
+  },
+  {
+    name: "Callout",
+    component: Callout,
+    description: "A note, tip, warning or danger set apart from the text (`type`, default note; `title` for its own heading); Markdown inside.",
+    example: '<Callout type="tip">\n\nWhat the reader should know.\n\n</Callout>',
   },
   {
     name: "NavCards",

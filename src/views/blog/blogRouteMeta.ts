@@ -2,7 +2,9 @@ import type { UIMatch } from "react-router";
 
 import type { AppLanguage } from "../../languages";
 import type { PageMeta } from "../main/routeHandle";
-import { blogPathOf, preloadBlogDocuments } from "./articles";
+import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
+import { articleDocument, BLOG_ROOT, blogPathOf, preloadBlogDocuments, START_PAGE } from "./articles";
+import { localizedText } from "../../lib/localizedText";
 import { blogPageMeta } from "./blogPageMeta";
 
 /**
@@ -46,3 +48,28 @@ export const blogRouteMeta = (match: UIMatch, language: AppLanguage): PageMeta =
 /** **The Blog route's `handle.preload`**: the page's body, so the app replaces a pre-rendered page with its text in place. */
 export const blogRoutePreload = (match: UIMatch, language: AppLanguage): Promise<unknown> =>
   preloadBlogDocuments(blogPathOf(match.pathname), language);
+
+/**
+ * **The start page's `handle.meta`** (`/`, `routes.tsx`): its description,
+ * languages and share image (its own, else the Blog's) from
+ * `articles/start.mdx`. No `title`: the page's title is the screen's
+ * ("Home — My App"), and a preview's headline on `/` is the site's name.
+ */
+export const startRouteMeta = (_match: UIMatch, language: AppLanguage): PageMeta => {
+  if (START_PAGE === undefined) return {};
+  const own = START_PAGE.image !== undefined ? START_PAGE : BLOG_ROOT?.image !== undefined ? BLOG_ROOT : undefined;
+  const image = own?.image === undefined ? undefined : blogImageUrl(localizedText(own.image, language));
+  return {
+    description: localizedText(START_PAGE.description ?? START_PAGE.summary, language),
+    languages: START_PAGE.languages,
+    path: "/",
+    ...(image !== undefined && {
+      image,
+      ...(own?.imageAlt !== undefined && { imageAlt: localizedText(own.imageAlt, language) }),
+    }),
+  };
+};
+
+/** **The start page's `handle.preload`**: its body, as the Blog route's is. */
+export const startRoutePreload = (_match: UIMatch, language: AppLanguage): Promise<unknown> =>
+  articleDocument(START_PAGE_PATH, language)?.preload() ?? Promise.resolve();

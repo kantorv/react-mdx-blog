@@ -19,6 +19,17 @@ describe("InlineAlert", () => {
     expect(alert.className).toMatch(/colorError/);
   });
 
+  it("is a note, never announced, when it is part of the content", () => {
+    render(
+      <InlineAlert severity="info" role="note" title="Note" testId="probe">
+        Part of the article.
+      </InlineAlert>,
+    );
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("note")).toBe(screen.getByTestId("probe"));
+    expect(screen.getByRole("note")).toHaveTextContent("NotePart of the article.");
+  });
+
   it("keeps its detail left to right under RTL", () => {
     render(
       <ThemeProvider theme={buildTheme(defaultTheme, "light", "rtl")}>

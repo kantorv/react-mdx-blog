@@ -12,10 +12,14 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
 - **Articles** (`src/views/blog/articles/`): one `.mdx` file per page, in folders, English and Hebrew (`<name>.he.mdx`
   beside it). Frontmatter is checked at build time (a bad file fails the build, named), the metadata is eager and each
   body its own chunk, drafts show in `yarn dev` only. One route, `/blog/*`. Code blocks, tables, images, mermaid
-  diagrams, "On this page", and embeds an article writes by name (`MDX_EMBEDS`). How to write one is itself an
+  diagrams, "On this page", and embeds an article writes by name (`MDX_EMBEDS`: images, rows, callouts — note, tip,
+  warning, danger — and cards of articles). How to write one is itself an
   article (`/blog/writing-an-article/guide`).
-- **Sidebar tree**: the Blog's folders and articles, generated from the files; each folder is a page of its own (a
-  list or cards of what it holds). A rail of icons when collapsed, a drawer on narrow windows.
+- **Start page** at `/`: `articles/start.mdx`, an article like the others (sections, "On this page", a translation),
+  listed in no index.
+- **Sidebar tree**: the docs alone — the Blog's folders and articles, generated from the files; each folder is a page
+  of its own (a list or cards of what it holds). A rail of icons when collapsed, a drawer on narrow windows; the dev
+  tools pinned at its foot in `yarn dev`.
 - **MDX editor** (`yarn mdx-editor`, dev-only, never in a build): the articles as a tree, an article's MDX beside its
   live preview with scroll sync and line/column errors, frontmatter as a form, components and images inserted by form,
   Save / Save as / Delete into the folder through Vite's own dev server (loopback and same-origin only).
@@ -59,8 +63,8 @@ yarn check:static-build      # after yarn build:static: every page's head, langu
    in `index.html`; the favicon; the share image `src/assets/share/default.png` and `app.shareImageAlt`; the
    `localStorage` keys `app.language` (`src/i18n.ts`), `app.theme` (`src/theme/themeChoice.ts`), `app.sidebar`
    (`src/views/main/sidebarState.ts`) and `app.blog.view` (`src/views/blog/BlogIndex.tsx`).
-3. Write the docs: replace `src/views/blog/articles/getting-started/` and the root `index.mdx` with the project's own
-   folders and pages (by hand or in `yarn mdx-editor`). Keep `writing-an-article/` (the authors' guides and the draft
+3. Write the docs: replace the start page (`articles/start.mdx`), `src/views/blog/articles/getting-started/` and the
+   root `index.mdx` with the project's own folders and pages (by hand or in `yarn mdx-editor`). Keep `writing-an-article/` (the authors' guides and the draft
    fixture the dist check needs) or move it. Update the tests that name the sample articles (`.claude/rules/blog.md`
    §7).
 4. `yarn test:run && yarn lint && yarn build`, then `git init -b main` and push to the project's repo.

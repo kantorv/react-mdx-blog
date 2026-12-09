@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -16,8 +16,8 @@ import { SHELL_FOOTER_HEIGHT_VAR } from '../../design-system/components/toolbars
 import { Footer, FOOTER_HEIGHT_PX } from './Footer';
 import { SHELL_OPTIONS } from './shellOptions';
 import { useShellCompact } from './shellCompact';
-import { asksCollapsedSidebar, asksExpandedSidebar, screenIdOf, sidebarScopeOf } from './routeHandle';
-import { folderContents } from './navTree';
+import { asksCollapsedSidebar, asksExpandedSidebar, asksSidebarOpenAll, screenIdOf, sidebarScopeOf } from './routeHandle';
+import { scopedNavTree } from './navTree';
 import { BrandLink } from './BrandLink';
 import { SkipLink } from './SkipLink';
 import { useShellPage } from './shellPage';
@@ -140,9 +140,9 @@ const DefaultLayout = () => {
         asksCollapsedSidebar(matches),
         asksExpandedSidebar(matches),
     );
-    // A scoped screen (`handle.sidebarScope`) shows only that folder's contents, every folder open.
-    const sidebarTree = sidebarScope !== undefined ? folderContents(sidebarScope) : undefined;
-    const sidebarExpandAll = sidebarScope !== undefined;
+    // A scoped screen (`handle.sidebarScope`) shows only that folder's contents, and the pinned folders below them.
+    const sidebarTree = useMemo(() => (sidebarScope !== undefined ? scopedNavTree(sidebarScope) : undefined), [sidebarScope]);
+    const sidebarExpandAll = asksSidebarOpenAll(matches);
 
     const footer = SHELL_OPTIONS.footer;
 

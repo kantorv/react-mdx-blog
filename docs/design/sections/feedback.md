@@ -37,10 +37,11 @@ Gallery: `/dev/design/feedback`.
 - **Purpose** — an alert in the page's flow, with an optional title, action,
   close, and a **detail block** — machine words in monospace, pinned `dir="ltr"`.
 - **Props** — `severity`, `title?`, `children`, `detail?`, `action?`,
-  `onClose?`, `variant?: "standard" | "outlined"`, `dense?`, `testId`
-  (`-detail`).
+  `onClose?`, `variant?: "standard" | "outlined"`, `dense?`,
+  `role?: "alert" | "note" | "status"` (default `alert`, announced; `note` for a
+  callout that is part of the content, never announced), `testId` (`-detail`).
 - **Variations** — error; error with a title and detail; success; outlined
-  warning with an action; dense, dismissible info.
+  warning with an action; a note in the content; dense, dismissible info.
 
 ## StatusText
 

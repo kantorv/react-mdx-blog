@@ -540,6 +540,7 @@ describe("the MDX editor's Components", () => {
     const catalog = within(add).getByRole("list", { name: "The components" });
     expect(within(catalog).getAllByRole("button").map((row) => row.textContent)).toEqual([
       "Things side by side<EmbedRow>",
+      "A note, tip or warning<Callout>",
       "A folder's articles as cards<NavCards>",
       "The latest articles as cards<RecentArticles>",
     ]);

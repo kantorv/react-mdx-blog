@@ -123,15 +123,29 @@ describe("under the breakpoint", () => {
 });
 
 describe("the home page", () => {
-  it("links a card to each section's first screen", () => {
+  it("is the start page (`articles/start.mdx`) as an article: its own h1 and sections, the docs alone in the sidebar", async () => {
     renderApp("/");
-    const main = screen.getByRole("main");
-    // The Blog's folder is a page of its own: its card goes there.
-    expect(within(main).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
-    // A plain folder's card goes to its first screen (Vitest runs in dev, so Development is there).
-    expect(within(main).getByRole("link", { name: "Development" })).toHaveAttribute("href", "/dev/design");
-    // Settings is the app's own chrome, not a section.
-    expect(within(main).queryByRole("link", { name: "Settings" })).toBeNull();
+    expect(await screen.findByRole("heading", { level: 1, name: "Welcome" })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe("Home — My App"));
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    // No trail above it: it is the root.
+    expect(screen.queryByRole("navigation", { name: "Where this is in the Blog" })).toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: "Where to begin" })).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(nav).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/blog/getting-started");
+    expect(within(nav).queryByRole("link", { name: "Blog" })).toBeNull();
+  });
+
+  it("is in Hebrew under Hebrew", async () => {
+    await i18n.changeLanguage("he");
+    renderApp("/");
+    expect(await screen.findByRole("heading", { level: 1, name: "ברוכים הבאים" })).toBeInTheDocument();
+  });
+
+  it("has a page's structure and no WCAG A / AA violations", async () => {
+    renderApp("/");
+    await screen.findByRole("heading", { level: 1, name: "Welcome" });
+    await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
   });
 
   it("is reached from the not-found page", async () => {

@@ -143,6 +143,16 @@ export const navTree = (): NavTreeNode[] =>
 export const folderContents = (folderId: string, tree: NavTreeNode[] = navTree()): NavTreeNode[] =>
   tree.find((node) => node.kind === "folder" && node.id === folderId)?.children ?? [];
 
+/**
+ * A sidebar scoped to a folder (`handle.sidebarScope`): its contents, then
+ * the tree's pinned folders (`pinToBottom`), which the sidebar draws at its
+ * foot — so the dev-only Development folder stays in reach.
+ */
+export const scopedNavTree = (folderId: string, tree: NavTreeNode[] = navTree()): NavTreeNode[] => [
+  ...folderContents(folderId, tree),
+  ...tree.filter((node) => node.pinToBottom === true),
+];
+
 /** Every folder id in `nodes`, at any depth, in tree order. */
 export const allFolderIds = (nodes: readonly NavTreeNode[]): string[] =>
   nodes.flatMap((node) => (node.kind === "folder" ? [node.id, ...allFolderIds(node.children ?? [])] : []));

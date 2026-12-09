@@ -33,7 +33,7 @@ import { ActionBar, IconAction, ViewToggle } from "../design-system/components/t
 import { articleFileName, joinFrontmatter, parseFrontmatterYaml, splitFrontmatter } from "../lib/articleFrontmatter";
 import { downloadTextFile } from "../lib/download";
 import { ArticleHeader } from "../views/blog/ArticleHeader";
-import { findBlogArticle } from "../views/blog/articles";
+import { findArticleEntry } from "../views/blog/articles";
 import { IMAGE_COMPONENT } from "../views/blog/mdxEditorComponents";
 import { folderOf, loadArticleSource } from "./articleSources";
 import { articleAssetsOf, withImageImport } from "./assetImports";
@@ -242,7 +242,7 @@ function MdxEditor({ arrivingArticle, arrivingNew = false, onArrived }: MdxEdito
   const fileName = articleFileName(`${draft.file === "" ? "new-article" : draft.file}.mdx`);
   const metadata = parseFrontmatterYaml(draft.yaml ?? "");
   const header = metadata.ok && metadata.data !== null && typeof metadata.data === "object" ? (metadata.data as Record<string, unknown>) : {};
-  const english = fileName.kind === "article" ? findBlogArticle(fileName.path) : undefined;
+  const english = fileName.kind === "article" ? findArticleEntry(fileName.path) : undefined;
   // A body that starts with a `---` block — a whole file pasted into Content.
   const pastedFrontmatter = splitFrontmatter(draft.body).yaml !== undefined;
 

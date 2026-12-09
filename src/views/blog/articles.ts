@@ -3,7 +3,7 @@ import type { MDXContent } from "mdx/types";
 import { articles as manifest } from "virtual:blog-articles";
 
 import { supportedLanguages, type AppLanguage } from "../../languages";
-import { type ArticleFrontmatter } from "../../lib/articleFrontmatter";
+import { START_PAGE_PATH, type ArticleFrontmatter } from "../../lib/articleFrontmatter";
 import type { LocalizedText } from "../../lib/localizedText";
 
 /**
@@ -35,6 +35,10 @@ import type { LocalizedText } from "../../lib/localizedText";
  * The article's title is its page's `h1` (the screen renders it), so the
  * document itself starts below it, at `##`. The how-to is itself an article:
  * `articles/writing-an-article/guide.mdx`.
+ *
+ * **`articles/start.mdx` is the site's start page** (`START_PAGE`), shown at
+ * `/` — an article in every other way, but not one of the Blog's: no index,
+ * sidebar row or card lists it, and `/blog/start` leads to `/`.
  */
 
 export type BlogFolder = {
@@ -145,28 +149,44 @@ export const compareBlogArticles = (a: BlogArticleEntry, b: BlogArticleEntry): n
 const compareBlogFolders = (a: BlogFolder, b: BlogFolder): number =>
   (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY) || byEnglishTitle(a, b);
 
+/** An article's entry, from its files in every language. */
+const articleEntryOf = (files: Map<AppLanguage, Entry>): BlogArticleEntry => {
+  const english = englishOf(files);
+  return {
+    path: files.get("en")!.path,
+    title: localized(files, "title")!,
+    summary: localized(files, "summary")!,
+    description: localized(files, "description"),
+    order: english.order,
+    date: english.date,
+    updated: english.updated,
+    tags: english.tags,
+    draft: files.get("en")!.draft,
+    image: imagesOf(files),
+    imageAlt: localized(files, "imageAlt"),
+    // In the app's own order of languages, whatever order the files were read in.
+    languages: supportedLanguages.filter((language) => files.get(language)?.hasBody === true),
+    redirectFrom: english.redirectFrom,
+  };
+};
+
 export const BLOG_ARTICLES: readonly BlogArticleEntry[] = [...grouped]
-  .filter(([key]) => key.startsWith("article:"))
-  .map(([, files]): BlogArticleEntry => {
-    const english = englishOf(files);
-    return {
-      path: files.get("en")!.path,
-      title: localized(files, "title")!,
-      summary: localized(files, "summary")!,
-      description: localized(files, "description"),
-      order: english.order,
-      date: english.date,
-      updated: english.updated,
-      tags: english.tags,
-      draft: files.get("en")!.draft,
-      image: imagesOf(files),
-      imageAlt: localized(files, "imageAlt"),
-      // In the app's own order of languages, whatever order the files were read in.
-      languages: supportedLanguages.filter((language) => files.get(language)?.hasBody === true),
-      redirectFrom: english.redirectFrom,
-    };
-  })
+  .filter(([key]) => key.startsWith("article:") && key !== `article:${START_PAGE_PATH}`)
+  .map(([, files]) => articleEntryOf(files))
   .sort(compareBlogArticles);
+
+/**
+ * **The site's start page** — `articles/start.mdx`, shown at `/` with an
+ * article's layout — or `undefined` without one (or, in a build, while it is
+ * a draft), and `/` is the Home screen's cards instead.
+ */
+export const START_PAGE: BlogArticleEntry | undefined = (() => {
+  const files = grouped.get(`article:${START_PAGE_PATH}`);
+  return files?.has("en") === true ? articleEntryOf(files) : undefined;
+})();
+
+/** Where an article is read: `/` for the start page, else `/blog/<path>`. */
+export const articleAddressOf = (path: string): string => (path === START_PAGE_PATH ? "/" : `/blog/${path}`);
 
 /** Every folder an article sits in, at every depth — named by its `index.mdx`, else by its path's last segment. */
 export const BLOG_FOLDERS: readonly BlogFolder[] = (() => {
@@ -239,10 +259,10 @@ for (const entry of manifest) {
   documents.get(key)!.set(entry.language, lazyDocument(entry.load));
 }
 
-/** The Blog's article files' paths and languages, translations with no body included — for the registry's test. */
+/** The Blog's article files' paths and languages, translations with no body included — for the registry's test. The start page is not the Blog's. */
 export const articleFiles = (): { path: string; language: AppLanguage; hasBody: boolean }[] =>
   manifest
-    .filter((entry) => entry.kind === "article")
+    .filter((entry) => entry.kind === "article" && entry.path !== START_PAGE_PATH)
     .map(({ path, language, hasBody }) => ({ path, language, hasBody }));
 
 const documentOf = (
@@ -274,6 +294,10 @@ export const preloadBlogDocuments = (path: string, language: AppLanguage): Promi
 
 export const findBlogArticle = (path: string): BlogArticleEntry | undefined =>
   BLOG_ARTICLES.find((article) => article.path === path);
+
+/** Any article's entry by its path — the Blog's, or the start page (`START_PAGE_PATH`). */
+export const findArticleEntry = (path: string): BlogArticleEntry | undefined =>
+  path === START_PAGE_PATH ? START_PAGE : findBlogArticle(path);
 
 export const findBlogFolder = (path: string): BlogFolder | undefined =>
   BLOG_FOLDERS.find((folder) => folder.path === path);

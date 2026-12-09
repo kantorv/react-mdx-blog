@@ -109,6 +109,8 @@ const en = {
       collapse: "Collapse {{name}}",
       rowsPerPage: "Rows per page",
     },
+    /** A callout's heading by its kind, when it gives none of its own (`embeds.tsx`, `Callout`). */
+    callout: { note: "Note", tip: "Tip", warning: "Warning", danger: "Danger" },
     /** The words an article's document is drawn with (`mdxComponents.tsx`). */
     mdx: {
       code: "Code",

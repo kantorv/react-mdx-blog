@@ -75,10 +75,12 @@ pre-rendered page). The shell renders the head with `<DocumentHead>` (`DocumentH
 A handle may also say `sidebar: "collapsed"`: the screen needs the room, so it opens with the sidebar narrowed
 to its rail (`asksCollapsedSidebar`, §4). Use it for an editor, a canvas, a wide table. On a parent route it
 covers its children. `sidebar: "expanded"` is the opposite (wide whatever the reader's choice, `asksExpandedSidebar`),
-and `sidebarScope: "<folder id>"` fills it with only that folder's contents, every folder open (`folderContents`,
-`Sidebar`'s `expandAll`). No shipped route is scoped; a docs site that wants a sidebar of its articles alone puts
-`sidebarScope: "blog"` on the `/blog/*` route (and `/`, if it should too). This is the one change from the
-boilerplate's shell, where the type was `"templates"` only.
+and `sidebarScope: "<folder id>"` fills it with only that folder's contents, then the pinned folders
+(`scopedNavTree`: `folderContents` + every `pinToBottom` folder, drawn at the foot). **`/` and `/blog/*` are scoped to
+`"blog"`** (decided 2026-12-09): the sidebar is the docs alone, Development (dev-only, pinned) below them; Settings
+and the not-found page keep the whole tree. The open chain still follows the route; `sidebarOpenAll: true` (no shipped
+route) opens every folder instead, each toggling alone (`asksSidebarOpenAll`, `Sidebar`'s `expandAll`). These are the
+changes from the boilerplate's shell, where the scope was `"templates"` only and always opened every folder.
 
 The last child is `path: "*"` → `NotFoundMain`, inside the shell so the sidebar is still there. Keep it last.
 A screen on `FullPageLayout` is a child of its route instead (§1), with the same `handle`.
@@ -123,14 +125,14 @@ MDX editor's two entries are a further spread inside it, gated on `MDX_EDITOR_EN
   single screen, and on the rail its menu starts with its own page. The Blog's are generated from its articles
   (`blogNavFolders`, `blog.md` §3).
 - **`pinToBottom`**: a folder rendered at the sidebar's foot under a divider; the rows above scroll, the foot doesn't.
-  No shipped folder uses it now.
+  *Development* is pinned, so a scoped sidebar keeps it; Home gives a pinned folder no card.
 - **Settings is not in the sidebar**: it is the app's own chrome, a gear icon at the header's end
   (`layout-settings-link`, to `/settings`). The header's start is the brand's alone (plus, under the breakpoint, the
   button that opens the drawer).
 - **One chain of folders is open at a time, and the route decides which.** It is re-derived from the pathname during
   render (not in an effect); a path that is no screen in the tree (`/`, Settings) leaves it alone.
   Clicking a folder opens the chain down to it; clicking the open one closes it and everything below. The one
-  exception is a scoped sidebar (`expandAll`, `handle.sidebarScope`): every folder starts open and each toggles alone.
+  exception is a scoped sidebar (`expandAll`, `handle.sidebarOpenAll`): every folder starts open and each toggles alone.
 - **The active row is an exact pathname match** (`"/"` would prefix everything). A detail page like
   `/things/:id` highlights nothing unless you add that rule deliberately.
 - **Depth is `paddingInlineStart`**, so the tree indents correctly in RTL.
@@ -142,8 +144,9 @@ MDX editor's two entries are a further spread inside it, gated on `MDX_EDITOR_EN
   for `sidebar: "collapsed"`. There the reader can still widen it, for that stay only: a screen's request never
   rewrites their choice, and leaving the screen restores it. A new top-level entry needs a distinct icon, since on the
   rail the icon is all there is.
-- The home page builds its cards from `navTree()` too (`views/home/HomeMain.tsx`), so a new top-level section appears
-  there with no edit.
+- `/` is the **start page** (`articles/start.mdx`, `blog.md` §1) while that file exists; without it, the home
+  screen's cards (`views/home/HomeMain.tsx`), built from `navTree()` too, so a new top-level section appears there
+  with no edit.
 
 ## 5. Adding a screen
 

@@ -1,0 +1,33 @@
+---
+title: Welcome
+summary: The start page of this documentation site — what is here and where to begin.
+description: The documentation of this project — guides and references written as MDX files beside its code.
+---
+
+This is the start page of the documentation: a file like every other page here, `src/views/blog/articles/start.mdx`, shown at the site's root. Replace it with the project's own introduction.
+
+<Callout type="tip">
+
+Every page of these docs is a file in the repository. Write one under `src/views/blog/articles/` and it is in the sidebar, on its folder's page and at an address of its own the next time the site is built.
+
+</Callout>
+
+## Where to begin
+
+<NavCards folder="getting-started" />
+
+## Writing the docs
+
+- [Writing an article](/blog/writing-an-article/guide) — the file, its frontmatter, and what it may embed.
+- [The Blog and its tools](/blog/writing-an-article/the-blog-and-its-tools) — the editor, search tags and the static build.
+- In development, `yarn mdx-editor` opens every page in an editor with a live preview: *Development → Articles* in the sidebar.
+
+## About this page
+
+The start page is an article in every way but one: it lives at `/` instead of under `/blog/`, and no index or sidebar lists it. Its title is the page's heading, its sections fill *On this page*, and its translation sits beside it as `start.he.mdx`.
+
+<Callout type="note" title="Without a start page">
+
+Delete `start.mdx` (and its translation) and the root shows the home screen's cards instead.
+
+</Callout>

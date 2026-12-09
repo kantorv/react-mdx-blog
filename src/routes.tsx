@@ -4,7 +4,8 @@ import { DefaultLayout } from "./views/main/Layout";
 import NotFoundMain from "./views/main/NotFoundMain";
 import HomeMain from "./views/home/HomeMain";
 import SettingsMain from "./views/settings/SettingsMain";
-import { blogRouteMeta, blogRoutePreload } from "./views/blog/blogRouteMeta";
+import { blogRouteMeta, blogRoutePreload, startRouteMeta, startRoutePreload } from "./views/blog/blogRouteMeta";
+import { START_PAGE } from "./views/blog/articles";
 import { MDX_EDITOR_ENABLED } from "./mdxEditor/enabled";
 
 /**
@@ -66,7 +67,16 @@ export const appRoutes: RouteObject[] = [
     path: "/",
     element: <DefaultLayout />,
     children: [
-      { index: true, element: <HomeMain />, handle: { title: "pages.home" } },
+      // The start page: `articles/start.mdx` drawn as an article (`views/blog/StartMain.tsx`), its sidebar the docs
+      // alone; without the file, Home's card per section.
+      START_PAGE === undefined
+        ? { index: true, element: <HomeMain />, handle: { title: "pages.home" } }
+        : {
+            index: true,
+            lazy: async () => ({ Component: (await import("./views/blog/StartMain")).default }),
+            hydrateFallbackElement: <></>,
+            handle: { title: "pages.home", meta: startRouteMeta, preload: startRoutePreload, sidebarScope: "blog" },
+          },
       // The Blog (`views/blog/`, `.claude/rules/blog.md`): one route for every article, folder and old address —
       // what an address is, the articles' own frontmatter says (`views/blog/articles.ts`). Its screens load with
       // the route (`lazy`), so Markdown, mermaid's loader and the list's table stay out of the entry chunk; the
@@ -77,7 +87,8 @@ export const appRoutes: RouteObject[] = [
         hydrateFallbackElement: <></>,
         // `meta`: each address's own title, description, languages and share image for the head; `preload`: its body,
         // before the app replaces a page the build rendered ahead of time (`blogRouteMeta.ts`, `static-pages.md`).
-        handle: { title: "pages.blog", meta: blogRouteMeta, preload: blogRoutePreload },
+        // `sidebarScope`: the sidebar holds the docs alone — the Blog's folders and articles, Development pinned below.
+        handle: { title: "pages.blog", meta: blogRouteMeta, preload: blogRoutePreload, sidebarScope: "blog" },
       },
       // Settings: one tab per segment. `/settings` and an unknown tab land on the first.
       { path: "/settings", element: <SettingsMain />, handle: { title: "pages.settings" } },

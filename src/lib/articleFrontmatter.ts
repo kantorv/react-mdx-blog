@@ -69,6 +69,15 @@ export type ArticleFrontmatter = {
 
 export type ArticleFileKind = "article" | "folder";
 
+/**
+ * **The site's start page** — `articles/start.mdx` (+ `start.he.mdx`): an
+ * article like any other, checked and compiled the same way, but shown at
+ * `/` instead of `/blog/start`, and listed in no index, sidebar or card of
+ * the Blog (`views/blog/articles.ts`, `START_PAGE`). Only at the articles'
+ * root: `guides/start.mdx` is an ordinary article.
+ */
+export const START_PAGE_PATH = "start";
+
 /** Every key the schema knows, in the order a file lists them. */
 export const FRONTMATTER_KEYS = [
   "title",

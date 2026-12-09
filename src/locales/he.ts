@@ -96,6 +96,7 @@ const he: typeof en = {
       collapse: "כיווץ {{name}}",
       rowsPerPage: "שורות בעמוד",
     },
+    callout: { note: "הערה", tip: "טיפ", warning: "אזהרה", danger: "סכנה" },
     mdx: {
       code: "קוד",
       table: "טבלה",

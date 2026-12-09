@@ -81,9 +81,10 @@ export const navFolders = (): readonly NavFolder[] => [
     to: "/blog",
     children: blogNavFolders(""),
   },
-  // The Development section — dev-only: the design gallery and the MDX editor (`routes.tsx`'s `devRoutes`).
+  // The Development section — dev-only: the design gallery and the MDX editor (`routes.tsx`'s `devRoutes`). Pinned at
+  // the sidebar's foot, so a sidebar scoped to the docs (`handle.sidebarScope`) keeps it.
   ...(import.meta.env.DEV
-    ? [{ id: "development", labelKey: "nav.folders.development", icon: ConstructionRoundedIcon }]
+    ? [{ id: "development", labelKey: "nav.folders.development", icon: ConstructionRoundedIcon, pinToBottom: true }]
     : []),
   // Settings is not here: it is the app's own chrome, an icon in the header (`Layout.tsx`).
 ];

@@ -63,12 +63,17 @@ export type ShellHandle = {
   sidebar?: "collapsed" | "expanded";
   /**
    * The folder whose contents alone fill the sidebar (its sub-folders and
-   * screens, without the folder row itself or the rest of the tree), with
-   * every folder in it open — a folder id from `navFolders.ts` (`"blog"` for a
-   * documentation site whose sidebar is the articles alone). No shipped route
-   * is scoped.
+   * screens, without the folder row itself or the rest of the tree), plus
+   * the pinned folders at its foot (`pinToBottom`: Development) — a folder id
+   * from `navFolders.ts`. `"blog"` on `/` and `/blog/*`: the docs alone.
    */
   sidebarScope?: string;
+  /**
+   * Every folder of the sidebar starts open, each toggling on its own,
+   * instead of the one open chain that follows the route (the boilerplate's
+   * Templates pages). No shipped route asks for it.
+   */
+  sidebarOpenAll?: boolean;
   /**
    * The screen's description — a catalog key — for its
    * `<meta name="description">` and its link previews. Absent: the app's own
@@ -118,6 +123,10 @@ export const asksCollapsedSidebar = (matches: readonly UIMatch[]): boolean =>
 /** Whether any matched route asks for the expanded sidebar. */
 export const asksExpandedSidebar = (matches: readonly UIMatch[]): boolean =>
   matches.some((match) => handleOf(match)?.sidebar === "expanded");
+
+/** Whether any matched route asks for every folder open. */
+export const asksSidebarOpenAll = (matches: readonly UIMatch[]): boolean =>
+  matches.some((match) => handleOf(match)?.sidebarOpenAll === true);
 
 /** The deepest matched route's sidebar scope, or `undefined` for the whole tree. */
 export const sidebarScopeOf = (matches: readonly UIMatch[]): ShellHandle["sidebarScope"] =>

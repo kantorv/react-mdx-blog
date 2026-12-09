@@ -9,6 +9,7 @@ import { expectNoAxeViolations } from "../../test/axe";
 import { renderApp } from "../../test/renderApp";
 import BlogArticle from "./BlogArticle";
 import BlogIndex, { VIEW_KEY } from "./BlogIndex";
+import { Callout } from "./embeds";
 
 /* The Blog's screens over its shipped articles (`articles/`): the index as a list and as cards, an article and its sections, the one route. */
 
@@ -215,15 +216,45 @@ describe("the Blog's one route, in the shell", () => {
     expect(await screen.findByTestId("blog-article-missing")).toBeInTheDocument();
   });
 
-  it("files the articles in the sidebar under the Blog, the folder a page of its own", async () => {
+  it("fills the sidebar with the docs alone — the Blog's folders and articles, Development pinned below", async () => {
     const user = userEvent.setup();
     renderApp(FIRST_STEPS);
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).getByRole("link", { name: "First steps" })).toHaveAttribute("aria-current", "page");
-    expect(within(nav).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
+    // Scoped to the Blog (`handle.sidebarScope`): its contents, not its own row; Development (dev-only) at the foot.
+    expect(within(nav).queryByRole("link", { name: "Blog" })).toBeNull();
+    expect(within(nav).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/blog/getting-started");
+    expect(within(nav).getByRole("button", { name: "Development" })).toHaveAttribute("aria-expanded", "false");
     expect(within(nav).getByRole("button", { name: "Close Getting started" })).toHaveAttribute("aria-expanded", "true");
     await user.click(within(nav).getByRole("button", { name: "Open Writing an article" }));
     expect(within(nav).getByRole("link", { name: /A draft/ })).toHaveAttribute("href", DRAFT);
     expect(within(nav).getByTestId("nav-draft-/blog/writing-an-article/a-draft")).toHaveTextContent("Draft");
+  });
+});
+
+describe("a callout (`<Callout>`)", () => {
+  const renderCallout = (props: Parameters<typeof Callout>[0]) =>
+    render(
+      <AppThemeWithLang>
+        <Callout {...props} />
+      </AppThemeWithLang>,
+    );
+
+  it("is a note in the text, never announced: its kind's name over its words", async () => {
+    renderCallout({ type: "warning", children: <p>Back up first.</p> });
+    expect(screen.queryByRole("alert")).toBeNull();
+    const note = screen.getByRole("note");
+    expect(note).toHaveTextContent("WarningBack up first.");
+    expect(note.className).toMatch(/colorWarning/);
+    await expectNoAxeViolations(note);
+  });
+
+  it("takes its own heading, defaults to a note, and names its kind in Hebrew under Hebrew", async () => {
+    renderCallout({ title: "Without a start page", children: "Words." });
+    expect(screen.getByRole("note")).toHaveTextContent("Without a start pageWords.");
+    expect(screen.getByTestId("callout-note")).toBeInTheDocument();
+    await i18n.changeLanguage("he");
+    renderCallout({ type: "tip", children: "מילים." });
+    expect(screen.getByTestId("callout-tip")).toHaveTextContent("טיפמילים.");
   });
 });

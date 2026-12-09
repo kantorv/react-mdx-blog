@@ -1,7 +1,8 @@
 # Architecture
 
 How the template is put together: from an `.mdx` file to a page, the sidebar, the editor, the static build, and
-the theme around them. Written 2026-12-09, at commit `508bde8` plus this file. The rules files in `.claude/rules/`
+the theme around them. Written 2026-12-09; updated the same day for the start page, the docs-only sidebar and
+the `Callout` embed. The rules files in `.claude/rules/`
 hold the detail of each part; this file is the map between them.
 
 ## 1. What it is, in one picture
@@ -22,7 +23,10 @@ flowchart LR
   registry --> route["/blog/* → BlogPage.tsx"]
   route --> index["BlogIndex (list or cards)"]
   route --> article["BlogArticle"]
-  chunks -.->|React.lazy| article
+  registry --> start["/ → StartMain<br/>(articles/start.mdx)"]
+  article --> page["ArticlePage"]
+  start --> page
+  chunks -.->|React.lazy| page
   registry --> meta["blogPageMeta.ts → the page's head"]
 ```
 
@@ -33,7 +37,7 @@ flowchart LR
 | Content | `src/views/blog/articles/` | Words, frontmatter, embeds by name | `blog.md` §1 |
 | Build | `plugins/blogArticles.ts`, `src/lib/articleFrontmatter.ts`, `vite.config.ts` | The files on disk; runs in Node | `blog.md` §2 |
 | Registry | `src/views/blog/articles.ts`, `blogPageMeta.ts` | The manifest; pure functions over it | `blog.md` §3 |
-| Screens | `src/views/blog/`, `views/home/`, `views/settings/` | Routes, the reader's language, the catalogs | `screens.md` |
+| Screens | `src/views/blog/` (`ArticlePage`, `BlogArticle`, `StartMain`, `BlogIndex`), `views/home/`, `views/settings/` | Routes, the reader's language, the catalogs | `screens.md` |
 | Shell | `src/views/main/`, `src/routes.tsx`, `src/App.tsx`, `src/appRouter.ts` | Layout, sidebar, page title, focus, the head | `shell-and-navigation.md`, `static-pages.md` |
 | Look | `src/theme/`, `src/design-system/theme(s)/` | Theme choice, light/dark, direction | `theming-and-languages.md` |
 | Components | `src/design-system/components/`, `patterns/` | Nothing of the app: words and links come as props | `design-system.md` |
@@ -61,30 +65,39 @@ Imports go down the table, never up: the design system imports no screen, catalo
 4. **Route.** One route, `/blog/*`, lazy (`routes.tsx`), with `handle.meta` (the head, from `blogRouteMeta.ts`) and
    `handle.preload` (the body, for the static build's take-over). `BlogPage` picks `BlogIndex`, a `<Navigate>` for a
    `redirectFrom`, or `BlogArticle`.
-5. **Rendering.** `BlogArticle` shows breadcrumbs, `ArticleHeader`, the body under `Suspense` with the components map
-   (`mdxComponents.tsx`: the design system's `markdownComponents` — headings, links through the router, `CodeBlock`,
-   `ProseTable`, mermaid — plus `MDX_EMBEDS`, what an article may write by name), and `DocumentSections` ("On this
-   page"). An English body under Hebrew is wrapped in `ForceLTR`.
+5. **Rendering.** `ArticlePage` (shared by `BlogArticle` and the start page) shows the trail, `ArticleHeader`, the
+   body under `Suspense` with the components map (`mdxComponents.tsx`: the design system's `markdownComponents` —
+   headings, links through the router, `CodeBlock`, `ProseTable`, mermaid — plus `MDX_EMBEDS`, what an article may
+   write by name: `ArticleImage`, `EmbedRow`, `Callout`, `NavCards`, `RecentArticles`), and `DocumentSections` ("On
+   this page"). An English body under Hebrew is wrapped in `ForceLTR`.
+
+**The start page.** `articles/start.mdx` (`START_PAGE_PATH`) goes through the same build, checks and chunking, but the
+registry keeps it out of `BLOG_ARTICLES` and exposes it as `START_PAGE`. While it exists, `routes.tsx`'s index route
+is `StartMain` (lazy): `ArticlePage` with no trail, its head from `startRouteMeta` (description, languages, share
+image; the title stays the screen's) and its body preloaded by `startRoutePreload`, so the static `/` is the article.
+`/blog/start` redirects to `/`. Without the file, `/` is Home's cards.
 
 ## 4. The sidebar
 
 ```mermaid
 flowchart TB
   accTitle: How the sidebar's tree is built
-  folders["navFolders(): the Blog folder, its sub-folders from BLOG_FOLDERS, Development (dev only)"] --> build["navTree.ts: buildNavTree + folds"]
+  folders["navFolders(): the Blog folder, its sub-folders from BLOG_FOLDERS, Development (dev only, pinned)"] --> build["navTree.ts: buildNavTree + folds"]
   items["navItems(): each article under its folder; the gallery and the MDX editor (dev only)"] --> build
   build --> tree["NavTreeNode[]"]
   tree --> wide["Sidebar: a tree, one open chain that follows the route"]
   tree --> rail["NavRail: icons, a menu per folder"]
   tree --> drawer["NavDrawer under the md breakpoint"]
-  tree --> home["HomeMain: a card per top-level section"]
+  tree --> home["HomeMain: a card per top-level section (only without a start page)"]
 ```
 
 - Both registries are **functions**, so dev-only entries are spreads gated on `import.meta.env.DEV` (and the editor's
   on `MDX_EDITOR_ENABLED`), constant-folded away in a build.
 - A Blog folder is a **destination folder** (`to`): its name links to its index page, a chevron toggles it.
 - A route may ask for the rail (`handle.sidebar: "collapsed"`, the gallery and the editor do) or for a sidebar of one
-  folder's contents (`handle.sidebarScope: "<folder id>"`; nothing uses it yet — `"blog"` gives a docs-only sidebar).
+  folder's contents (`handle.sidebarScope: "<folder id>"`). **`/` and `/blog/*` are scoped to `"blog"`**: the sidebar
+  is the docs alone (`scopedNavTree`: the Blog's contents, then the pinned folders), with *Development* pinned at the
+  foot (`pinToBottom`) in dev. Settings and the not-found page show the whole tree.
 
 ## 5. Languages and look
 

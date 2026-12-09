@@ -78,6 +78,24 @@ const EDITOR_ENTRIES: Readonly<Record<string, Omit<EditorComponent, "name" | "su
     snippet: () => "<EmbedRow>\n\nThe first column.\n\nThe second column.\n\n</EmbedRow>",
     settings: [{ prop: "columns", kind: "number", label: "Columns", placeholder: "2", help: "Empty: one per thing inside it. One column on a narrow screen." }],
   },
+  Callout: {
+    label: "A note, tip or warning",
+    snippet: () => '<Callout type="note">\n\nWhat the reader should know.\n\n</Callout>',
+    settings: [
+      {
+        prop: "type",
+        kind: "choice",
+        label: "Kind",
+        none: "A note",
+        options: [
+          { value: "tip", label: "A tip" },
+          { value: "warning", label: "A warning" },
+          { value: "danger", label: "A danger" },
+        ],
+      },
+      { prop: "title", kind: "text", label: "Heading", help: "Empty: the kind's name, in the reader's language." },
+    ],
+  },
   NavCards: {
     label: "A folder's articles as cards",
     snippet: () => `<NavCards folder="${BLOG_FOLDERS[0]?.path ?? ""}" />`,
