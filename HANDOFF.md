@@ -22,13 +22,14 @@ progress and no decision is open.
   boilerplate." And: "I want it to be based on MUI, just like original app."
 - Decisions, 2026-12-09: "1. keep blog 2. ok [docs-only sidebar] 3. yes, i want some startpage.mdx article like this
   [a screenshot of the First steps article page] 4. ok [the callout first]".
-- Commit and push only when asked (`CLAUDE.md`, "Git"). The user asked on 2026-12-09 to initialise git and add the
-  project's files; this round's commit follows from their go-ahead on the decisions. There is no remote; don't create
-  one or push without being asked.
+- Git workflow (`CLAUDE.md`, "Git workflow", the user 2026-12-09: "After each logical change, make commit. Each new
+  feature starts with issue key from kanban.jsonl and create a branch like feature/issue key-slug"): a kanban key per
+  piece of work, a `feature/<KEY>-<slug>` branch, a commit per logical change (message starting with the key), merged
+  `--no-ff` into `main` when done. Push only when asked; there is no remote, so don't create one.
 
 ## Git state
 
-- Branch `main`, the only branch. No remote, no stash, one worktree. Nothing uncommitted after this handoff's commit.
+- Branch `main`; feature branches are merged and deleted when done. No remote, no stash, one worktree. Nothing uncommitted after this handoff's commit.
 - Commits: `e58ba0a` import, `d431f7f` strip, `48abf76` design-system prune, `508bde8` docs, `52975cf` handoff files,
   then the commit with the start page, the scoped sidebar, the callout and this file.
 - To publish, when the user says so (T05): create the GitHub repo (name and visibility are the user's call), `git
