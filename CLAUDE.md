@@ -4,6 +4,16 @@ A template for a project's **documentation site**, on Vite + React 19 + TypeScri
 i18next. Each project that needs docs starts its own site from a copy of this repository: the articles are MDX files
 in folders, the sidebar is a tree read off those files, and a dev-only MDX editor writes them.
 
+## Start here
+
+| File | What | Keep it |
+| --- | --- | --- |
+| [`HANDOFF.md`](HANDOFF.md) | Where the work stands, the decisions waiting on the user, what comes next | Rewritten to the current truth at the end of a session (not appended to) |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the parts fit: file → manifest → registry → route and sidebar, the editor, the static build | Updated when a part's shape changes |
+| [`kanban.jsonl`](kanban.jsonl) | The board: one JSON object per line — `id` (`D…` done work, `T…` tasks), `title`, `status` (`done` / `doing` / `next` / `todo`), and as known `added`, `done`, `commit`, `decided` (the user's decision, or "not yet"), `plan`, `result` | A line added or updated with each piece of work, in the same commit |
+
+To resume a session: "Read HANDOFF.md and continue."
+
 ## The upstream
 
 This is the Blog of **`react-mui-app-boilerplate-2026`** (`~/projects/react-mui-app-boilerplate-2026` on the author's

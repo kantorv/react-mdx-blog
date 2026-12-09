@@ -71,6 +71,7 @@ yarn check:static-build      # after yarn build:static: every page's head, langu
 
 | Path | What |
 |---|---|
+| `HANDOFF.md`, `ARCHITECTURE.md`, `kanban.jsonl` | Where the work stands, how the parts fit, and the board of done and planned work. |
 | `src/views/blog/articles/` | The articles: the site's content. |
 | `src/views/blog/`, `plugins/blogArticles.ts`, `src/lib/articleFrontmatter.ts` | The Blog: the build plugin that checks the articles and makes `virtual:blog-articles`, the registry, the screens, the MDX components map (`mdxComponents.tsx`, `MDX_EMBEDS`) and a page's metadata (`blogPageMeta.ts`). `.claude/rules/blog.md`. |
 | `src/mdxEditor/`, `plugins/mdxEditorStorage.ts`, `src/views/blog/mdxEditorComponents.ts` | The MDX editor: the lobby and the editor, its storage on the dev server under `/__mdx-editor/`, and what it offers of the Blog's embeds. `.claude/rules/mdx-editor.md`. |
