@@ -26,8 +26,8 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 - **`articles/start.mdx` is the site's start page** (`START_PAGE_PATH`, decided 2026-12-09): an article in every way
   (frontmatter, translations, checks, its own chunk, the editor) but shown at **`/`** with the article's layout and no
   trail (`StartMain.tsx`), and listed nowhere in the Blog — not in `BLOG_ARTICLES`, the sidebar, an index or a card;
-  `/blog/start` leads to `/`. Its head is `startRouteMeta` (its description and languages; the title stays the
-  screen's, "Home — My App"). Delete the file and `/` is Home's cards again. Only at the root: `guides/start.mdx` is an
+  `/blog/start` leads to `/`. Its head is `startRouteMeta` (its title, description and languages; the tab reads
+  "Welcome — My App", the screen's name dropped at `/`). Delete the file and `/` is Home's cards again. Only at the root: `guides/start.mdx` is an
   ordinary article.
 - **Frontmatter** (`src/lib/articleFrontmatter.ts`, the one schema): *text keys* per file and language — `title`,
   `summary` (required of an article), `description`, `image`, `imageAlt`; *structural keys* in the English file only —

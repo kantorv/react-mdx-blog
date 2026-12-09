@@ -1,6 +1,7 @@
 # Where the work stands, and what comes next
 
-Handoff written 2026-12-09 (the user answered the four open decisions; all four are built, checked and committed).
+Handoff written 2026-12-09 (the four decisions built and committed in `41b0673`; then T07 decided — Markdown tables —
+and the start page's tab title changed, T08).
 Read `CLAUDE.md` first, then `ARCHITECTURE.md`, then this file; the board is `kanban.jsonl`. To resume: "Read
 HANDOFF.md and continue."
 
@@ -9,8 +10,9 @@ HANDOFF.md and continue."
 The template is done and the user's four decisions of 2026-12-09 are in: the `blog` names stay; `/` is a start page
 written as an MDX article (`src/views/blog/articles/start.mdx` + `start.he.mdx`), laid out like an article page;
 the sidebar on `/` and `/blog/*` holds the docs alone, Development pinned at its foot; and a `Callout` embed (note /
-tip / warning / danger). Nothing is in progress. Open: the API/props-table embed (T07), whose shape is not agreed —
-**don't build it before the user says how it should look**.
+tip / warning / danger). Since then: the API/props table stays a plain Markdown table (T07, the user: "markdown tables
+are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — My App" (T08). Nothing is in
+progress and no decision is open.
 
 ## How we work (agreed with the user)
 
@@ -34,15 +36,15 @@ tip / warning / danger). Nothing is in progress. Open: the API/props-table embed
 
 ## Open decisions (waiting on the user)
 
-1. The API / props table embed (T07): rows written as a JSX prop (`<PropsTable rows={[…]} />`), or a Markdown table
-   the embed styles by a convention?
-   Recommended, not yet agreed: a Markdown table needs nothing new (it is already drawn as the design system's
-   `ProseTable`); build a component only if the docs need typed columns (name, type, default, description) checked
-   at build.
+None. (Settled: T07 — API/props tables are Markdown tables; a checked `PropsTable` embed only if a project's docs come
+to need typed columns, built as `blog.md` §4 lists.)
 
 ## Done
 
-- D01–D06 and T01–T04 in `kanban.jsonl`, each with its result.
+- D01–D06 and T01–T04, T07, T08 in `kanban.jsonl`, each with its result.
+- The tab title (T08): `startRouteMeta` returns the article's `title`; `shellPage.tsx` drops the screen's name at `/`
+  when the page has its own ("Welcome — My App"; Home's cards keep "Home — My App"). `Layout.test.tsx` "the home page"
+  checks the title and the `main` landmark's name (and now awaits the lazy body's `h2`).
 - The start page: `views/blog/StartMain.tsx`, the shared `ArticlePage.tsx`, `START_PAGE` / `findArticleEntry` /
   `articleAddressOf` in `articles.ts`, `START_PAGE_PATH` in `src/lib/articleFrontmatter.ts`, `startRouteMeta` /
   `startRoutePreload` in `blogRouteMeta.ts`, the index route in `src/routes.tsx` (Home's cards only without the file).
@@ -52,7 +54,7 @@ tip / warning / danger). Nothing is in progress. Open: the API/props-table embed
 - The callout: `Callout` in `views/blog/embeds.tsx`; `InlineAlert`'s new `role` prop (`"note"`: never announced) with
   its test, gallery demo and doc (`docs/design/sections/feedback.md`) — a change worth sending back to the boilerplate.
 - Checks (2026-12-09, after the last code change): `yarn lint` exit 0; `yarn test:run` exit 0, 2,281 tests in 111
-  files; `yarn build` exit 0; `yarn check:blog-build` OK (10 published bodies, each in its own chunk);
+  files; `yarn build` exit 0; `yarn check:blog-build` OK (8 of 10 published bodies measured — two have no phrase to look for — each in its own chunk);
   `VITE_SITE_URL=https://example.org yarn build:static` + `yarn check:static-build` OK (16 pages; `dist/index.html`
   holds the start article's `h1` and description). Headless Chromium against `yarn mdx-editor`: `/` and `/he` (the
   start page, two callouts as `role="note"`, no `alert`), `/blog/start` → `/`, an article with the scoped sidebar,
@@ -60,11 +62,10 @@ tip / warning / danger). Nothing is in progress. Open: the API/props-table embed
 
 ## To do, in order
 
-1. Ask decision 1 (T07) when the docs need it; build it as `blog.md` §4 lists.
-2. T05: push, when asked.
-3. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
+1. T05: push, when asked.
+2. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
    the start page and the samples, and bring anything it lacked back here.
-4. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
+3. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
   `sidebarScope` taking any folder id with pinned folders kept, `sidebarOpenAll`.
 
 ## Environment and gotchas

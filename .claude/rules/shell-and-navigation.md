@@ -57,6 +57,7 @@ new layout uses the hook too, so none of this is written twice.
 
 Every screen route carries `handle: { title: "pages.<name>" }` (a catalog key). The shell turns it into:
 - the document title, `"<detail> — <screen> — <app>"` (`pageTitleOf`), rendered as `<title>` (React 19 hoists it);
+  at `/` a page with its own name drops the screen's (the start page: `"Welcome — My App"`);
 - the `main` landmark's `aria-label`;
 - a visually hidden `<h1>`, unless the screen renders its own (`useOwnPageHeading`, which `ScreenHeader` calls).
 
