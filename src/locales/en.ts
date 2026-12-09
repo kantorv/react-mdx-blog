@@ -8,7 +8,7 @@ const en = {
   app: {
     brandText: "My App",
     /** The site's description — every page's `<meta name="description">` with none of its own (`views/main/DocumentHead.tsx`). */
-    description: "A React and MUI app: a shell with a sidebar, light and dark themes, English and Hebrew, and a blog.",
+    description: "A documentation site on React and MUI: pages written as MDX files, a sidebar of their folders, light and dark themes, English and Hebrew.",
     /** The words of the site's share image (`src/assets/share/default.png`), for a link preview. */
     shareImageAlt: "The app's mark: a blue tile with a grid of nine white squares.",
   },
@@ -64,7 +64,7 @@ const en = {
     notFound: "Page not found",
   },
   home: {
-    intro: "A starting point: the shell, the themes, two languages and the tests are in place. Replace the examples with your own screens.",
+    intro: "A documentation site: every page is an MDX file in the repository, in folders, in English and Hebrew. Start with the Blog in the sidebar.",
   },
   notFound: {
     message: "There is no page at this address.",

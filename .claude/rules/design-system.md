@@ -3,7 +3,6 @@ paths:
   - "src/design-system/components/**"
   - "src/design-system/patterns/**"
   - "src/design-system/gallery/**"
-  - "src/blocks/**"
   - "src/views/shared/**"
   - "src/views/dev/**"
   - "docs/design/**"
@@ -11,7 +10,7 @@ paths:
 
 # The design system and its gallery
 
-Loaded when you work on `src/design-system/` (components, patterns, gallery), `src/blocks/`, `src/views/shared/`, the
+Loaded when you work on `src/design-system/` (components, patterns, gallery), `src/views/shared/`, the
 gallery's route or `docs/design/`. The full reference is [`docs/design/README.md`](../../docs/design/README.md) (tiers, sections, the
 component rules, the gallery) and [`docs/design/adding-a-component.md`](../../docs/design/adding-a-component.md) (the
 checklist); each section's components are documented in `docs/design/sections/<section>.md`. This file is what a
@@ -28,43 +27,31 @@ Wrapped MUI jobs come from here, not from MUI directly, in screens: `BaseDialog`
 instead of `Dialog`; `TableFrame` + cells or the `DataTable` pattern instead of a bare `Table`; `PanelTabs` instead of
 `Tabs`; `IconAction` instead of `IconButton` + `Tooltip`; `SelectField`, `SwitchField`, `SliderField`… instead of the
 raw inputs; `useSnackbar()` (the provider is in `AppThemeWithLang`) instead of a `Snackbar` of one's own. Layout
-atoms (`Box`, `Stack`, `Typography`, `Paper`, `Button`) are fine directly. (The example screens in `views/items/`
-predate the library and use MUI's `Table` directly — fine as a minimal example, but a real list screen should use
-`DataTable`.)
+atoms (`Box`, `Stack`, `Typography`, `Paper`, `Button`) are fine directly.
+
+**This is a subset** — the 55 of the boilerplate's 131 components that the Blog, the MDX editor and the shell use
+(`CLAUDE.md`, "The upstream"). Before writing a component that sounds generic (an empty state, a key–value list, a
+panel, a chart), check whether `react-mui-app-boilerplate-2026` has it, and port it (§5) rather than writing one.
 
 ## 2. Tiers and placement
 
 | Tier | Folder | Knows the domain | Reads stores / routes |
 | --- | --- | --- | --- |
 | Screens | `src/views/<module>/` | yes | **yes — the only one** |
-| Blocks | `src/blocks/<family>/<Name>/` | yes | no |
 | Patterns | `src/design-system/patterns/<section>/<Name>/` | no | no |
 | Base | `src/design-system/components/<section>/<Name>/` | no | no |
 
 - The design system knows **no record, no store, no route, no catalog**: words are props (a screen passes `t(...)`),
   a link is a `LinkTarget` (`components/link.ts`), colours are the theme's. It never imports from `src/views/`,
-  `src/lib/`, `src/data/`, `src/blocks/`, `src/locales/`, `src/i18n.ts`, the shell (`src/theme/`, `App.tsx`,
+  `src/lib/`, `src/data/`, `src/blocks/` (none of which exist here but `lib`), `src/locales/`, `src/i18n.ts`, the shell (`src/theme/`, `App.tsx`,
   `routes.tsx`) or `react-i18next` (the gallery alone uses it, for the themes' catalog names). The router appears in
   two places only, by design: `useTableUrlState` (it keeps a table's sort and page in the URL) and the gallery (its
   pages are routes). `src/design-system/boundary.test.ts` checks all of it over the source, text-based
   (`src/test/importBoundary.ts`; oxlint has no import-boundary rule).
 - A base component never imports a pattern. A pattern composes base components (the same test).
-- **Blocks** (`src/blocks/`, [`docs/design/blocks.md`](../../docs/design/blocks.md)) are the app's own components:
-  domain-aware (they know its records and word themselves through `useTranslation()`) but presentational — records
-  in as props, changes out as callbacks. Something domain-specific that two screens want, or that is big enough for
-  its own gallery page, is a block; a piece one screen uses stays beside it. The tier ships the templates' `auth`,
-  `commerce`, `marketing` and `people` families (`SignInForm`, `SignUpForm`, `ProviderButtons`, `ResetPasswordDialog`; `OrderSummary`,
-  `AddressFields`, `PaymentFields`) `marketing` (`PricingCard`) and `people` (`EmployeeForm`) and one empty placeholder family (`general` in `families.ts`,
-  rename it) so the registry is never empty when the templates go:
-  - a block is `src/blocks/<family>/<Name>/` with the four files plus a `fixtures.ts` (its demo records, imported by
-    its gallery and test only), re-exported from the family's `index.ts`, and a **row** in `docs/design/blocks.md`'s
-    table — `blocks/conventions.test.ts` (`tierConventions.ts`, families may be empty) checks it;
-  - `blocks/boundary.test.ts`: no screen, shell, router, `src/api/` or `src/data/`, and **none of the MUI atoms the
-    design system wraps** (`Dialog`, `Table`, `Tabs`, `Snackbar`, `Alert`, `Tooltip`, `Menu`, `Switch`, `Slider`,
-    `Autocomplete`, … — its `MUI_LOCK` names what to use instead), from their module or the barrel;
-  - the gallery's **Blocks** tier is discovered by the route (`views/dev/design/blocksTier.ts`, handed to
-    `DesignGallery tiers`), since the design system may not import a block; with no block it is left out of the menu.
-    `blocks/families.test.ts` and `views/dev/design/DesignMain.test.tsx` hold with zero blocks as with many.
+- **Blocks** (the boilerplate's `src/blocks/`, an app's own domain-aware components with a gallery tier of their own)
+  are not in this repository: a docs site's own components are MDX embeds beside the Blog (`blog.md` §4). Bring the
+  tier back from the boilerplate if a project grows enough of them.
 
 ## 3. The house rules (checked by `conventions.test.ts` in each tier)
 
@@ -109,8 +96,7 @@ menu, popover) sets `dir` from the theme; a widget with non-page keys (a tree, a
   emotion cache and `dir`; its switches never touch the app's theme. Its preview is a one-column grid
   (`minmax(0, 1fr)`), so a wide demo scrolls inside its frame.
 - The route is `src/views/dev/design/DesignMain.tsx`, mounted by `routes.tsx`'s `devRoutes` through the route's own
-  `lazy`, only under `import.meta.env.DEV`; so is the theme editor's (`/dev/theme-editor`,
-  `views/dev/themeEditor/ThemeEditorMain.tsx`, `theming-and-languages.md` §2). The sidebar's *Development* folder is
+  `lazy`, only under `import.meta.env.DEV`. The sidebar's *Development* folder is
   dev-only the same way (`navFolders`/`navItems`). Production builds contain none of it (`adding-a-component.md` §8
   has the grep).
 - `vite.config.ts` `optimizeDeps.entries` scans `src/**/*.tsx` so the gallery's MUI imports are pre-bundled; without
@@ -118,6 +104,15 @@ menu, popover) sets `dir` from the theme; a widget with non-page keys (a tree, a
 - The gallery's own words (titles, demo names) are English and not in the catalogs: it never ships.
 
 ## 5. Where it came from, and porting more
+
+**From the boilerplate first.** This library is `react-mui-app-boilerplate-2026`'s, cut down (`CLAUDE.md`, "The
+upstream"). To bring back a component it has: copy its folder from the boilerplate's `src/design-system/…`, its
+`export *` line in the section's `index.ts` (and the section's entry in `sections.ts` if the section went), its doc
+heading from the boilerplate's `docs/design/sections/…`, and whatever its gallery or test imports (`gallery/demo*`,
+another component); then `yarn test:run`. A fix to a component both have goes to both.
+
+The table below is the boilerplate's history, kept for where a component came from; much of what it names is not in
+this subset.
 
 The library began as the chess app's (`~/projects/chess-app/chessapp-analyze-v1/`, on the author's machine). The
 apps later cloned from this boilerplate grew their own copies; their generic parts were collected back here in
@@ -137,5 +132,5 @@ forms, the chess board tokens and jobs indicator.
 To port another piece from any of them: copy its folder, add its `export *` to the section's `index.ts`, copy its doc
 heading from that app's `docs/design/sections/…`, strip ticket numbers (`CTA-…`, `CFR-…`, `JSW-…`, `SUB-…`) and
 domain words from comments, demos and test data (words become props, a domain type a generic one), and run
-`yarn test:run` (the conventions test lists anything missing). When an app improved a component this boilerplate
+`yarn test:run` (the conventions test lists anything missing). When an app improved a component this library
 already has, diff the two and bring the change as an optional prop whose absence is today's behaviour.

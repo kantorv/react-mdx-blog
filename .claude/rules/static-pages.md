@@ -20,7 +20,7 @@ paths:
 Loaded when you work on the document's head, the share images, the static build or the boot. Ported from the chess
 app (`~/projects/chess-app/chessapp-analyze-v1` on the author's machine: `src/entry-server.tsx`,
 `scripts/prerender.mjs`, `scripts/check-dist-pages.js`, its `documentHead.ts` and `.claude/rules/static-pages.md`),
-less its section cards, image checks at render time, COOP/COEP and legal-page rules.
+less its section cards, image checks at render time and COOP/COEP.
 
 Two parts. **The head is always on**: every page, in every build, renders its description and link-preview tags.
 **Static pages are off by default**: `yarn build` is still a plain single-page app; `yarn build:static` also writes
@@ -70,9 +70,9 @@ yarn check:static-build                                         holds dist/ to i
 ```
 
 - **Which pages: `staticPagePaths()` in `src/staticPages.ts`, the one list** — `STATIC_PAGE_SOURCES`, each a function
-  returning unprefixed app paths: `["/", "/about"]`, then `blogStaticPaths` (`views/blog/blogStaticPages.ts`: the
+  returning unprefixed app paths: `["/"]`, then `blogStaticPaths` (`views/blog/blogStaticPages.ts`: the
   index, every folder, every published article). **A page joins with one line there**: a path, or its module's own
-  function (which may return `[]` when the build turns its feature off — the legal pages do so). Each path is written
+  function (which may return `[]` when the build turns its feature off). Each path is written
   in every language. Only pages that are the same for every reader: never a record of the reader's, a form, a
   screen that reads `localStorage` to decide what it is. `staticPages.test.ts` holds each path to a real route.
 - **How** (`src/entry-server.tsx`, `renderPage`): react-router's static handler under the base and the language's
@@ -82,7 +82,7 @@ yarn check:static-build                                         holds dist/ to i
   reader's page is dark before the first paint. React's hoisted tags (§1) are lifted from the front of the markup
   into the head. **One `h1`**: a screen's own heading replaces the shell's in an effect, which does not run in Node,
   so `withOneHeading` drops the shell's where the page has its own. Pages render one at a time (the language is
-  global); ~1 s for the shipped 16.
+  global); under a second for the shipped 16 (8 pages × 2 languages).
 - **The template is kept pristine** as `dist/app-shell.html` before the front page overwrites `dist/index.html`;
   `404.html` is a copy of it. Never use a rendered page as a fallback.
 - **`sitemap.xml` and `robots.txt`** only with `VITE_SITE_URL`: every page that is its own canonical, with its

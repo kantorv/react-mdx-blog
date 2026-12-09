@@ -44,8 +44,7 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
    `meta`, `hasBody`, `draft` — and `load: () => import("/src/views/blog/articles/<file>.mdx")` for each file with a
    body. **Metadata is eager** (the entry chunk), **each body its own chunk**. Drafts are listed under `serve` (dev,
    Vitest) and **dropped from `vite build`** — no entry, no `import()`, no chunk. In dev, adding / editing / removing
-   an `.mdx` reloads the manifest. `articles/app-pages/` holds the optional legal pages, not the Blog's
-   (`isAppPagePath`; listed only with `appPages`, filled by `plugins/siteOperator.ts` — `legal-pages.md`).
+   an `.mdx` reloads the manifest.
 2. `@mdx-js/rollup` (`mdExtensions: []`, `include: /\.mdx$/`, remark-frontmatter + remark-gfm), `enforce: 'pre'`,
    **skipping `?raw` ids** (an editor reads an article's source as `import src from "./x.mdx?raw"`), then
    `react({ include: /\.(mdx|js|jsx|ts|tsx)$/ })`.
@@ -83,7 +82,7 @@ menu pick it up with no edit.
   `MermaidDiagram`) plus every entry of `MDX_EMBEDS`. `useMdxComponents()` is the page's, its words from `blog.mdx.*`.
 - `MDX_EMBEDS: { name, component, description, example }[]` is **the one list** of what an article may write by name
   (no import). The MDX editor's registry (`mdxEditorComponents.ts`), the author guide's table and the tests read it.
-- **Adding an embed**: the component (generic → `embeds.tsx`; domain-specific → a block in `src/blocks/`), an entry in
+- **Adding an embed**: the component (generic → `embeds.tsx`; one the project's docs alone need → beside it in `views/blog/`), an entry in
   `MDX_EMBEDS`, a row in `guide.mdx`'s (and `guide.he.mdx`'s) table, a case in `Blog.test.tsx`, and its entry in the
   MDX editor's registry (`mdxEditorComponents.ts`, `mdx-editor.md` §4 — its test fails until it is there). A tag not
   in the map throws at render.
@@ -115,18 +114,8 @@ the English fallback, the route in the shell, the sidebar), `blogPages.test.tsx`
 `h1`, no skipped heading level, axe page rules). Adding or renaming a shipped article means updating
 `articles.test.ts`, `Blog.test.tsx`, `blogPages.test.tsx` and `views/main/navTree.test.ts`.
 
-## 8. Removing the Blog
+## 8. In this repository
 
-Remove the MDX editor first (`mdx-editor.md` §6). The legal pages (`legal-pages.md`) use the Blog's pipeline too:
-remove them first, or keep `plugins/blogArticles.ts`, the MDX lines, `ArticleBody` and `mdxComponents.tsx` for them.
-
-Delete `src/views/blog/`, `plugins/`, `src/lib/articleFrontmatter.ts` (+ test) and `scripts/check-dist-blog.js`; the
-blog plugin and MDX lines in `vite.config.ts` (back to `plugins: [react()]`) and `plugins/**` + the two `src/lib`
-files from `tsconfig.node.json`'s `include`; the `virtual:blog-articles` block in `src/globals.d.ts`; the `/blog/*`
-route; `blogNavFolders` and the Blog folder in `navFolders.ts`, the article spread in `navItems.ts`; the `blog`,
-`pages.blog`, `nav.folders.blog`, `nav.blogArticle` keys in both catalogs (keep `nav.openFolder` / `closeFolder` if
-another destination folder uses them); the `check:blog-build` script; the Blog cases in `navTree.test.ts`,
-`Sidebar.test.tsx`, `sidebarCollapse.test.tsx`, `routes.test.tsx` and `Layout.test.tsx`; this file and its mentions
-in `CLAUDE.md` and `README.md`. `localizedText.ts`, `InLanguage` and the nav tree's `label` / `draft` / `to` support
-are generic and may stay. Optionally drop the dev dependencies `@mdx-js/rollup`, `@mdx-js/mdx`, `remark-frontmatter`,
-`@types/mdx` and `yaml`. Then `yarn test:run && yarn lint && yarn build`.
+The Blog is this repository's purpose (a project's documentation site, `CLAUDE.md`): it is not removed here. The
+boilerplate it came from (`react-mui-app-boilerplate-2026`) keeps the removal list in its own `blog.md` §8. The names
+(`views/blog/`, `/blog/*`, `BLOG_*`, `blog.*`) are kept on purpose, so fixes port between the two as they are.

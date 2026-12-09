@@ -39,8 +39,7 @@ A writer's tool for the Blog's articles (`src/views/blog/articles/`), in the bro
   from the registry, inserted at the caret) and **Images** (`ImagesDialog`: the `<ArticleImage>`s, and Add — the file
   written beside the article, imported, its alt text asked for).
 
-Its own words are English and not in the catalogs (`design-system.md` §4: a developer's tool, like the gallery and
-the theme editor); only its two page titles (`pages.mdxArticles`, `pages.mdxEditor`), its two sidebar entries
+Its own words are English and not in the catalogs (`design-system.md` §4: a developer's tool, like the gallery); only its two page titles (`pages.mdxArticles`, `pages.mdxEditor`), its two sidebar entries
 (`nav.*`) and the article page's Edit button (`blog.editInEditor`) are catalog keys.
 
 ## 2. Running it — `yarn mdx-editor`
@@ -60,7 +59,7 @@ nothing else changes — same port, same HMR, Vite's flags pass on (`yarn mdx-ed
 Plain `yarn dev` has neither (the routes are not-found, `/__mdx-editor/*` is Vite's HTML fallback); Vitest runs in mode
 `test`, so the shipped-tree and sidebar tests never see the editor; and a production build has `DEV` false, so every
 gated spread is constant-folded away with its `import()` — after `yarn build`, the editor's code, its routes and
-`__mdx-editor` are nowhere in `dist/` (only the catalogs' three strings, as the theme editor's title ships). Never
+`__mdx-editor` are nowhere in `dist/` (only the catalogs' three strings). Never
 set `VITE_MDX_EDITOR=1` globally (`.env`, Vitest's config).
 
 ## 3. The storage, and its security model — `plugins/mdxEditorStorage.ts`

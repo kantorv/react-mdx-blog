@@ -1,12 +1,12 @@
 ---
 title: The Blog and its tools
-summary: A tour of the Blog, its MDX editor, search-engine tags, the static build and the legal pages — and how to use each.
+summary: A tour of the Blog, its MDX editor, search-engine tags and the static build — and how to use each.
 order: 5
 date: 2026-11-28
 tags: [blog, mdx, editor, seo, guide]
 ---
 
-This app comes with a Blog, and around it a few tools: an editor that previews an article as you write it, the tags search engines and link previews read, a build that writes every page as plain HTML, and two legal pages. The Blog is on from the start; everything else stays off until you ask for it. This page is the tour — what each part does and how to use it. How to write one article is in [the author guide](/blog/writing-an-article/guide).
+This app comes with a Blog, and around it a few tools: an editor that previews an article as you write it, the tags search engines and link previews read, and a build that writes every page as plain HTML. The Blog is on from the start; everything else stays off until you ask for it. This page is the tour — what each part does and how to use it. How to write one article is in [the author guide](/blog/writing-an-article/guide).
 
 ## 1. What you get
 
@@ -16,7 +16,6 @@ This app comes with a Blog, and around it a few tools: an editor that previews a
 | The MDX editor | No — dev only | `yarn mdx-editor`, then *Development → Articles* in the sidebar |
 | Search and sharing tags | Yes; full with an address | Set `VITE_SITE_URL` for canonical links, `hreflang` and absolute image URLs |
 | The static build | No | `yarn build:static` instead of `yarn build` |
-| Privacy and cookies pages | No | Set `SITE_PRIVACY_EMAIL` in `.env.local` |
 
 ## 2. How a file becomes a page
 
@@ -90,27 +89,13 @@ VITE_SITE_URL=https://example.org yarn build:static
 yarn check:static-build
 ```
 
-It writes each page — the front page, About, every published Blog page and the legal pages when they are on — in each language as its own `index.html`, with its head already filled in, plus `sitemap.xml` and `robots.txt` when the address is set. When the app loads, it takes over from that HTML.
+It writes each page — the front page and every published Blog page — in each language as its own `index.html`, with its head already filled in, plus `sitemap.xml` and `robots.txt` when the address is set. When the app loads, it takes over from that HTML.
 
 - `DEPLOY_TARGET=gh` adds what GitHub Pages needs; `DEPLOY_TARGET=swa` writes Azure Static Web Apps' configuration.
 - `BASE_PATH=/my-app/` serves the site under a sub-path.
 - A new page that should be written joins the one list in `src/staticPages.ts`.
 
-## 7. Privacy and cookies pages
-
-The app can carry a Privacy Policy and a Cookies Notice at `/privacy` and `/cookies`, in English and Hebrew. They appear only when you give the address readers write to:
-
-```bash
-echo 'SITE_PRIVACY_EMAIL=privacy@your-domain.example' >> .env.local
-```
-
-Restart `yarn dev`: the pages are there, linked from About (and from the footer, when the app turns the footer on). Without the address there is no route, no file and no link.
-
-- The texts are a template, not legal advice. Lines marked `EDIT` in `articles/app-pages/` say what a real app must fill in: the date, the host, the country's law.
-- They name everything the app keeps in the browser. A test reads the code, and fails when something new is stored that the pages do not name yet.
-- `SITE_PRIVACY_EMAIL_HE` gives the Hebrew pages their own address.
-
-## 8. Checking your work
+## 7. Checking your work
 
 ```bash
 yarn test:run && yarn lint && yarn build
@@ -119,18 +104,17 @@ yarn check:blog-build      # no draft in the build, each article in its own chun
 
 Add `yarn build:static` and `yarn check:static-build` when you use the static build. Then read the page in a browser, in English and in Hebrew.
 
-## 9. Keeping only what you need
+## 8. What each part is made of
 
-Each part can leave an app that does not need it. The steps are in its rule file under `.claude/rules/`:
+Each part is described, and the editor can be removed, by its rule file under `.claude/rules/`:
 
 | Part | Rule file |
 | --- | --- |
 | The MDX editor | `mdx-editor.md` |
-| The legal pages | `legal-pages.md` |
 | Search tags and the static build | `static-pages.md` |
-| The Blog itself | `blog.md` (remove the editor and the legal pages first) |
+| The Blog itself | `blog.md` |
 
-## 10. Good to know
+## 9. Good to know
 
 - In the editor's preview an article's title is a second `h1` on the editor's page. Readers never see that page.
 - The editor keeps a draft in the browser tab rather than asking before you leave, so save before closing it.

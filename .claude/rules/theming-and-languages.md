@@ -100,7 +100,7 @@ both.
 
 **Adding a theme** is three edits: a file beside `default.ts` (both palettes in full, including `focusRing`,
 `controlBorder` and `series`), an entry in `registry.ts`, and `settings.appearance.themes.<id>` in both catalogs. No
-component changes. Two tools do them, sharing one generator (`themes/codegen.ts`: a theme's data → its file, one object
+component changes. A tool does them, over one generator (`themes/codegen.ts`: a theme's data → its file, one object
 literal, the house order at the top level):
 - **`yarn theme:bootstrap <id>`** (`scripts/theme-bootstrap.js` over the pure `themes/bootstrap.ts`, loaded through
   Vite's module runner): copies a registered theme (`--from`, default `default`) under the new id, registers it and
@@ -108,14 +108,9 @@ literal, the house order at the top level):
   `locales.test.ts` fails until it is translated). It refuses a bad or taken id, an unknown `--from` or a file shape it
   does not recognise, listing every problem and writing nothing; `--dry-run` prints the files. It then measures the
   copy with `contrast.ts` and names every failing token to tune.
-- **The theme editor** (`/dev/theme-editor`, `views/dev/themeEditor/`, dev-only like the gallery): opens a registered
-  theme (`?theme=<id>`, else the reader's own), edits every token by section (each palette, each scheme's eight
-  series colours, typography, shape and knobs, the focus ring) against a live preview (one scheme, its own cache and
-  `dir`; the UI sample, or charts for the series), with the contrast report always in view (a badge per section, a
-  caption per field, "Go to a failure"). Undo, reset, a draft file (JSON) to carry work over. **Save** downloads the
-  theme's file (the same `themeSource`) — replace the theme's file with it; a new id shows the bootstrap command to
-  run first. It writes nothing itself and guards unsaved work. Its words are English and not in the catalogs (only
-  `pages.themeEditor` / `nav.themeEditor` are), like the gallery's.
+- **The theme editor** is not in this repository (the boilerplate has it, at `/dev/theme-editor`: every token
+  against a live preview and the contrast report, saving the theme's file by download). Here, tune the new file's
+  tokens by hand and check them in Settings → Appearance, the design gallery's theme switch and the contrast test.
 
 `themes/contrast.test.ts` then measures it in both schemes (`contrast.ts`, `contrastReport` / `contrastSummary`):
 text at 4.5:1, the focus ring, control borders and every series colour at 3:1, on `background.default`, `paper` and
