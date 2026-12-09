@@ -1,0 +1,105 @@
+---
+title: Using the MDX editor
+summary: Write, preview and save the Blog's articles in the browser — the dev-only MDX editor, screen by screen.
+description: A walkthrough of the MDX editor — the articles on disk, the source beside its live preview, the frontmatter as a form, components and images by form, and saving into the repository.
+order: 15
+date: 2026-12-09
+tags: [editor, mdx, guide]
+---
+
+import lobby from "./mdx-editor-lobby.png";
+import editor from "./mdx-editor-editor.png";
+import mistake from "./mdx-editor-error.png";
+import metadata from "./mdx-editor-metadata.png";
+import components from "./mdx-editor-components.png";
+import images from "./mdx-editor-images.png";
+import saveAs from "./mdx-editor-save-as.png";
+
+The MDX editor is a page of this app that edits the Blog's articles while you read them as the Blog will show them. It is a development tool: it runs only on your computer, under its own command, and it writes the same `.mdx` files you would write by hand — so anything it saves is an ordinary file in the repository, reviewed and committed like any other.
+
+## 1. Start it
+
+```bash
+yarn mdx-editor
+```
+
+This is the usual dev server (`http://localhost:5173`) with the editor switched on. Two entries appear in the sidebar's *Development* folder, pinned at its foot: **Articles (MDX editor)**, the list of articles, and **MDX editor**, the editor itself.
+
+<Callout type="note" title="Never in a build">
+Plain `yarn dev` has no editor, and `yarn build` leaves every line of it out. You cannot ship it by accident.
+</Callout>
+
+## 2. The articles on disk
+
+*Development → Articles (MDX editor)* lists `src/views/blog/articles/` as it is on disk: folders you open and shut, each article's title and date, a *Draft* chip, its translations beneath it, and the images beside it.
+
+<ArticleImage src={lobby} alt="The Articles screen: a search box, and a table of the articles folder — folders open and shut, each file's name, title, date and git state, with Edit, open and delete buttons at the end of each row." caption="The articles on disk. The writing-an-article folder is open; the warning marks a file git does not have yet." rounded border />
+
+- **New article** opens the editor on a fresh article, not saved anywhere until you save it.
+- **Search** narrows the tree to the rows that match a file name or a title.
+- **Each row's actions**: *Edit* opens the article in the editor; the next opens its page on the Blog; *Delete* removes it with its translations.
+- **Tick rows** to delete several at once — a folder goes whole.
+- **The git column** marks a file git does not have as it is now: new, or changed since the last commit.
+
+## 3. The editor
+
+*Edit* on a row — or **Edit in the MDX editor** at the top of any article's page while the editor is on — opens the article. The source is on the left, the preview on the right, drawn with the Blog's own components, so what you see is what a reader will see.
+
+<ArticleImage src={editor} alt="The MDX editor with this article open: the MDX source on the left, the rendered article on the right, and above them the Components, Images, Save as and Save buttons." caption="This article in the editor: the source on the left, the page as the Blog shows it on the right." rounded border />
+
+- **The line under the title** says which file you are editing, and whether there are unsaved changes. When git does not have some of the articles as they are, a *files not synced* button beneath it lists them; the last thing done — *Saved …* — shows there too.
+- **The three buttons on the right** show the code only, both side by side, or the preview only.
+- **Scroll together** keeps the preview on the part of the source you are reading.
+
+## 4. Write
+
+Type Markdown on the left. The preview follows about a third of a second after you stop.
+
+- Headings start at `##`: the article's title is the page's one `h1`.
+- The Blog's components — `Callout`, `ArticleImage`, `RecentArticles` and the rest — are written by name, with no `import`.
+- A code block marked ` ```mermaid ` is drawn as a diagram.
+
+A mistake does not blank the preview. The last good one stays, under a message that names the line and column of the problem; fix it and the message goes.
+
+<ArticleImage src={mistake} alt="The editor with an unclosed Callout tag in the source: the preview says Not compiled and shows a red message naming the line and column of the error, with the last good preview below it." caption="An unclosed tag: the message names where the problem is, and the last good preview stays." rounded border />
+
+## 5. Metadata
+
+The **Metadata** tab holds the frontmatter — the block between the `---` lines — as a form: the title and summary, the description and share image, the date, tags, order and the *Draft* switch. It is checked as the build checks it, so a bad date or an unknown key shows here rather than failing `yarn build` later. The two buttons beside it switch between the **Form** and the **YAML**, the block as text; comments and keys the form does not know are kept.
+
+A translation's form holds only its own words (title, summary, description); the date, tags and order come from the English file and are shown read only.
+
+<ArticleImage src={metadata} alt="The Metadata tab as a form: the title, summary, description, order, date, updated date and tags fields, filled in for this article, with the preview beside it." caption="The frontmatter as a form, checked as you type." rounded border />
+
+## 6. Components
+
+**Components** opens a dialog with two halves:
+
+- **The article's components** — those written as one self-closing tag, such as a `RecentArticles` with its `count` — each as a form beside its code and a preview. Change a field and the article's source changes with it.
+- **Add a component** lists every component the Blog offers, with its settings, its code and a preview. **Insert into the content** puts it where the cursor was; **Copy the code** copies it instead. A component that wraps text, like `Callout`, is inserted from here and then edited in the source.
+
+<ArticleImage src={components} alt="The Components dialog: the Blog's components listed, The latest articles as cards chosen, its How many setting as a form, and its code and a preview of the article cards on the right, with an Insert into the content button." caption="Adding a component: its settings, its code and how it will look." rounded border />
+
+## 7. Images
+
+**Images** lists the article's pictures the same way: each one's alt text, caption, width and frame as a form beside its preview — **Apply** puts the change into the source. **Add an image** asks for the file and its alt text — what a reader who cannot see it is told — or marks it decorative. It writes the file into the article's folder at once, adds the `import` line at the top and puts an `<ArticleImage>` where the cursor was. A new article is saved first, so that it has a folder for the image to go in.
+
+<ArticleImage src={images} alt="The Images dialog: the article's images listed on the left, one chosen, with its alt text, caption and size as a form, and the picture previewed on the right." caption="One of this article's images, as a form." rounded border />
+
+## 8. Save
+
+- **Save** — or Ctrl+S (⌘S on a Mac) — writes the file in place.
+- **Save as** picks the folder in a tree, can make a new sub-folder (with its `index.mdx`), and names the file: lower-case words and dashes, without `.mdx`. Add `.he` to the name — `my-topic.he` — to save the Hebrew translation of `my-topic` beside it.
+- **More** (⋮) holds *New article*, *Copy MDX*, *Download .mdx* and *Delete article* (with its translations, and the images it uses if you tick them).
+
+<ArticleImage src={saveAs} alt="The Save the article dialog: a tree of the Blog's folders with Writing an article chosen, an optional new sub-folder field, and the file name mdx-editor, with the full path written under it." caption="Save as: the folder, an optional new sub-folder and the file name." width="70%" rounded border />
+
+The editor never overwrites a file without asking, and never commits: once you are happy, commit the files as usual.
+
+What you type is kept in the browser tab, so a reload does not lose it. Closing the tab does — save first.
+
+## 9. Good to know
+
+- **It answers only to itself.** The editor writes through the dev server, which takes a write only from this computer and from the editor's own page, and only inside the articles folder.
+- **An article is code.** MDX can run JavaScript, so an article saved here is reviewed like any change to the app.
+- **The rest of the format** — folders, translations, drafts, old addresses, every component — is in [the author guide](/blog/writing-an-article/guide).

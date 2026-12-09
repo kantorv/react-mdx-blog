@@ -11,7 +11,8 @@ The template is done and the user's four decisions of 2026-12-09 are in: the `bl
 written as an MDX article (`src/views/blog/articles/start.mdx` + `start.he.mdx`), laid out like an article page;
 the sidebar on `/` and `/blog/*` holds the docs alone, Development pinned at its foot; and a `Callout` embed (note /
 tip / warning / danger). Since then: the API/props table stays a plain Markdown table (T07, the user: "markdown tables
-are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — My App" (T08). Nothing is in
+are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — My App" (T08); the Git workflow rule is in `CLAUDE.md`
+(T09); and the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10). Nothing is in
 progress and no decision is open.
 
 ## How we work (agreed with the user)
@@ -42,7 +43,13 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 ## Done
 
-- D01–D06 and T01–T04, T07, T08 in `kanban.jsonl`, each with its result.
+- D01–D06 and T01–T04, T07–T10 in `kanban.jsonl`, each with its result.
+- The editor guide (T10): `writing-an-article/mdx-editor.mdx` + `.he.mdx`, its screenshots `mdx-editor-*.png` beside it.
+  To retake them: `yarn mdx-editor --port 5311`, then the Playwright script `/tmp/mdxguide/shots.cjs` (temporary; it
+  opens the lobby, the editor on the article, an unclosed tag, Metadata, Components → The latest articles as cards,
+  Images → the second image, Save as; run with `LANG=en_US.UTF-8` so the date field reads month/day), copy into the
+  folder and `pngquant --quality=80-95 --ext .png --force`. The shots show the files "not in git yet": they were taken
+  before the commit.
 - The tab title (T08): `startRouteMeta` returns the article's `title`; `shellPage.tsx` drops the screen's name at `/`
   when the page has its own ("Welcome — My App"; Home's cards keep "Home — My App"). `Layout.test.tsx` "the home page"
   checks the title and the `main` landmark's name (and now awaits the lazy body's `h2`).
@@ -55,7 +62,7 @@ to need typed columns, built as `blog.md` §4 lists.)
 - The callout: `Callout` in `views/blog/embeds.tsx`; `InlineAlert`'s new `role` prop (`"note"`: never announced) with
   its test, gallery demo and doc (`docs/design/sections/feedback.md`) — a change worth sending back to the boilerplate.
 - Checks (2026-12-09, after the last code change): `yarn lint` exit 0; `yarn test:run` exit 0, 2,281 tests in 111
-  files; `yarn build` exit 0; `yarn check:blog-build` OK (8 of 10 published bodies measured — two have no phrase to look for — each in its own chunk);
+  files; `yarn build` exit 0; `yarn check:blog-build` OK (at T08: 8 of 10 published bodies measured — two have no phrase to look for — each in its own chunk);
   `VITE_SITE_URL=https://example.org yarn build:static` + `yarn check:static-build` OK (16 pages; `dist/index.html`
   holds the start article's `h1` and description). Headless Chromium against `yarn mdx-editor`: `/` and `/he` (the
   start page, two callouts as `role="note"`, no `alert`), `/blog/start` → `/`, an article with the scoped sidebar,
@@ -63,10 +70,11 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 ## To do, in order
 
-1. T05: push, when asked.
-2. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
+1. T11: the MDX editor lists a tag inside inline code as a component — fix in `contentElements.ts`, here and upstream.
+2. T05: push, when asked.
+3. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
    the start page and the samples, and bring anything it lacked back here.
-3. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
+4. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
   `sidebarScope` taking any folder id with pinned folders kept, `sidebarOpenAll`.
 
 ## Environment and gotchas

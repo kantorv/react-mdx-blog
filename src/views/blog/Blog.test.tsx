@@ -32,6 +32,7 @@ const GUIDE = "/blog/writing-an-article/guide";
 const AGENT_GUIDE = "/blog/writing-an-article/agent-guide";
 const DRAFT = "/blog/writing-an-article/a-draft";
 const TOUR = "/blog/writing-an-article/the-blog-and-its-tools";
+const EDITOR_GUIDE = "/blog/writing-an-article/mdx-editor";
 const FIRST_STEPS = "/blog/getting-started/first-steps";
 
 beforeEach(async () => {
@@ -53,7 +54,7 @@ describe("the Blog's index", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Writing an article" })).toBeInTheDocument();
     expect(within(screen.getByTestId("blog-index-crumbs")).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
     const cards = within(screen.getByTestId("blog-articles")).getAllByRole("link");
-    expect(cards.map((c) => c.getAttribute("href"))).toEqual([TOUR, GUIDE, DRAFT, AGENT_GUIDE]);
+    expect(cards.map((c) => c.getAttribute("href"))).toEqual([TOUR, GUIDE, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
     expect(screen.getByTestId(`blog-draft-${DRAFT.slice("/blog/".length)}`)).toHaveTextContent("Draft");
   });
 
