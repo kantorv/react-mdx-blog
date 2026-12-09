@@ -137,7 +137,7 @@ export const navTree = (): NavTreeNode[] =>
 /**
  * The contents of one folder — its sub-folders and screens, without the
  * folder row itself — or an empty list for an id that is not a folder.
- * A sidebar scoped to a folder (the Templates pages) renders this, so it
+ * A sidebar scoped to a folder (`handle.sidebarScope`) renders this, so it
  * holds that folder's entries and nothing else.
  */
 export const folderContents = (folderId: string, tree: NavTreeNode[] = navTree()): NavTreeNode[] =>

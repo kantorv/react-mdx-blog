@@ -10,7 +10,7 @@ import type { ThemeDefinition } from "./types";
 
 /*
   The generator both theme-authoring tools share (`yarn theme:bootstrap` and
-  the theme editor's download): a theme's data in, its file out — and the
+  what `yarn theme:bootstrap` writes): a theme's data in, its file out — and the
   file loads back as the same data, and compiles.
 */
 

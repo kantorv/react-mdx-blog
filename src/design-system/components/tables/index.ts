@@ -13,10 +13,6 @@ export * from "./EmptyTableRow";
 export * from "./LoadingTableRow";
 export * from "./NumberCell";
 export * from "./DateCell";
-// A competition's result as a toned glyph (W / D / L, or a caller's own).
-export * from "./ResultMark";
 // A short label as a chip: a status, a tag.
 export * from "./LabelChip";
-// A country's flag beside a name (`flag-icons`, each flag its own lazily fetched file).
-export * from "./Flag";
 export * from "./useTableUrlState";

@@ -381,7 +381,7 @@ type SideBarProps = {
   tree?: NavTreeNode[];
   /** Narrowed to a rail of icons. */
   collapsed?: boolean;
-  /** Every folder starts open, and each toggles on its own (a scoped sidebar, the Templates pages). */
+  /** Every folder starts open, and each toggles on its own (a scoped sidebar, `handle.sidebarScope`). */
   expandAll?: boolean;
   /** Given, the sidebar ends in the control that collapses and widens it; absent (the drawer), it has none. */
   onToggleCollapsed?: () => void;

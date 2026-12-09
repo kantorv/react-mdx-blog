@@ -6,6 +6,5 @@
  * `docs/design/sections/patterns/content.md`.
  */
 export * from "./DocumentSections";
-export * from "./MarkdownField";
 export * from "./MarkdownText";
 export * from "./MermaidDiagram";

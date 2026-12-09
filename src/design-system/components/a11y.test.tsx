@@ -8,9 +8,8 @@ import { BaseDialog, ConfirmDialog } from "./dialogs";
 import { StatusText } from "./feedback";
 import { CheckboxField, SelectField, SliderField, SwitchField } from "./forms";
 import { PickerList } from "./lists";
-import { LoadingLine } from "./states";
 import { PanelTabs } from "./tabs";
-import { IconAction, ToggleIconAction } from "./toolbars";
+import { IconAction } from "./toolbars";
 
 /*
   The base tier's accessibility contract (docs/design/README.md, "The
@@ -25,8 +24,6 @@ describe("an accessible name is required", () => {
     const unnamed = [
       // @ts-expect-error — an icon-only action is named by its label.
       <IconAction key="1" onClick={noop} testId="t">x</IconAction>,
-      // @ts-expect-error — so is the Save-style toggle.
-      <ToggleIconAction key="2" onClick={noop} active={false} testId="t">x</ToggleIconAction>,
       // @ts-expect-error — a dialog is named by its title.
       <BaseDialog key="3" open onClose={noop} testId="t" />,
       // @ts-expect-error — and it cannot be switched off with `undefined`.
@@ -42,7 +39,7 @@ describe("an accessible name is required", () => {
       // @ts-expect-error — a list of choices by its ariaLabel.
       <PickerList key="9" items={[]} value={undefined} onChange={noop} testId="t" />,
     ];
-    expect(unnamed).toHaveLength(9);
+    expect(unnamed).toHaveLength(8);
   });
 
   it("and each is found by its role and that name", () => {
@@ -79,11 +76,6 @@ describe("live regions", () => {
       </StatusText>,
     );
     expect(screen.getByRole("alert")).toHaveTextContent("The save failed.");
-  });
-
-  it("announce a store still being read", () => {
-    render(<LoadingLine testId="l">Reading your orders…</LoadingLine>);
-    expect(screen.getByRole("status")).toHaveTextContent("Reading your orders…");
   });
 
   it("mark a busy confirm button, its spinner hidden from the name", () => {

@@ -39,37 +39,6 @@ gallery's `group`).
 - **Variations** — in a row; with a help caption that follows the choice; one
   under another, medium; cards with previews; a choice off and the whole group off.
 
-## SegmentedToggle
-
-- **Purpose** — two or three words side by side, one always on: an exclusive `ToggleButtonGroup` of word buttons that
-  is never empty (a click on the pressed one is swallowed). Its icon-only sibling, for a list's view, is
-  [`ViewToggle`](./toolbars.md#viewtoggle); a choice of more than a few, or one that needs a caption per choice, is
-  `RadioGroupField` or `SelectField`.
-- **Props** — generic over the value (`SegmentedToggle<V extends string>`, as `ViewToggle`): `options: { value,
-  label }[]`, `value: V`, `onChange(value: V)`, `ariaLabel` (the group's name, required), `size?` (default `small`),
-  `fullWidth?` (stretch over a form's row, the buttons sharing it), `disabled?`, `help?` (a caption under it that
-  describes the group, `aria-describedby`: what the choice changes), `testId` (an option `<testId>-<value>`, the help
-  `-help`).
-- **Variations** — two words; three, medium; with a help caption (a colour mode); full width with Hebrew words and a
-  caption; full width, disabled.
-
-## NumberField
-
-- **Purpose** — a number box that keeps exactly what is typed (a half-typed "1." or an empty box doesn't snap back)
-  and reports a number only when it is one the host can use. Until then the box is marked invalid
-  (`aria-invalid`) **and says why** — `invalidText` replaces the caption, read as the input's description
-  (WCAG 3.3.1) — and the host keeps its last number. Left to right (`dir="ltr"`) in either direction, its unit at the
-  end (`TextInputField`'s `end`). A new `value` from outside (an undo, a change of units) replaces the text, unless
-  the text already reads as that number.
-- **Props** — `label`, `value: number`, `onChange(number)`, `invalidText` (required: what it takes — "A whole number
-  from 1 to 99"), `min?` (inclusive), `aboveMin?` (`min` itself refused: a length above zero is `min={0} aboveMin`),
-  `max?` (inclusive), `integer?` (whole numbers only: a count), `helperText?` (while usable), `unit?`, `disabled?`,
-  `required?`, `id?`, `testId` (the input). The input carries `min`, `max` and `step` (`1` with `integer`, else
-  `any`), so the spin box's arrows and its announced range follow the rules. Also exports `usableNumber(text,
-  rules)`, the check itself.
-- **Variations** — a length above zero; a count from 1 to 99 with a caption; zero allowed, in Hebrew, with its unit;
-  disabled.
-
 ## SliderField
 
 - **Purpose** — a labelled slider: the label at the start, the value at the end
@@ -142,12 +111,6 @@ gallery's `group`).
 - **Props** — `value`, `onChange`, `placeholder?`, `label?`, `clearLabel`,
   `fullWidth?`, `autoFocus?`, `testId` (the input; `-clear`).
 
-## DateRangeFields
-
-- **Purpose** — two date fields side by side, each bounding the other.
-- **Props** — `value: { from, to }` (`YYYY-MM-DD`, `""` open), `onChange`,
-  `fromLabel`, `toLabel`, `disabled?`, `testId` (inputs `-from`, `-to`).
-
 ## FileInputButton
 
 - **Purpose** — a button that picks files: a `label` over a hidden
@@ -156,69 +119,6 @@ gallery's `group`).
   `multiple?`, `variant?`, `size?`, `startIcon?` (`null` for none),
   `disabled?`, `testId` (the button; the input is `-input`), `inputTestId?`
   ( — the input's own id, for a screen whose tests named it).
-
-## ImageSlot
-
-- **Purpose** — a titled tile for one picture: its heading and a caption ("Required"), the picture once chosen — a
-  sunken square until then — what it should show, the file's name (`dir="auto"`), and the buttons to choose, replace
-  or remove it (`FileInputButton` for the choosing). A picture may also be dropped on the tile (the outline turns
-  primary while one is dragged over; a file of another type is ignored) — a pointer's shortcut, the choose button
-  being the keyboard's way. The tile is a `group` named by its heading, and the remove button is named with it
-  ("Remove Front view"), so a grid of slots reads apart. The host holds the file; the tile makes the preview's object
-  URL and revokes it when the file changes or the tile goes.
-- **Props** — `title`, `headingComponent?: "h2" | "h3" | "h4"` (default `h2`), `caption?`, `help?`, `file: File |
-  undefined`, `previewAlt`, `accept` (a string or a list, as `FileInputButton`'s), `onFile(file)`, `chooseLabel`,
-  `replaceLabel?`, `onRemove?` with `removeLabel` (required together), `actions?` (more buttons after these — a
-  camera's), `aspectRatio?` (default square), `disabled?`, `testId` (the tile; `-preview`, `-name`, `-choose`, its
-  input `-choose-input`, `-remove`). Also exports `acceptsFile(file, accept)`.
-- **Variations** — empty and live (choose or drop); a picture chosen; Hebrew words, a wide preview and an extra
-  action; disabled.
-
-## SettingsSection / SettingsFrame (+ `useDraft`)
-
-- **Purpose** — a settings screen: sections (an overline heading over a
-  divider, then the fields) in the one scrolling region, over a fixed foot with
-  Save (contained) and Cancel (text). The frame is a form: Enter in a one-line
-  field saves.
-- **Props** — `SettingsSection`: `title`, `description?`, `children`,
-  `fold?` ( — `{ summary?, defaultExpanded? }`: the heading a
-  disclosure button, `aria-expanded` and `aria-controls` over the
-  description and the fields, which stay mounted while folded; the summary
-  one line after the title, cut where it runs short, the button's
-  description; folded at first unless `defaultExpanded`; absent, always
-  open), `testId` (`-title`; with `fold` `-toggle`, `-summary`, `-content`). `SettingsFrame`: `children`, `onSave`, `onCancel`,
-  `saveLabel`, `cancelLabel`, `saveDisabled?`, `busy?`, `footer?`, `testId`
-  (`-body`, `-save`, `-cancel`).
-- **`useDraft(initial, same?)`** → `{ draft, update(patch), dirty, reset,
-  commit }` — the draft Save and Cancel act on.
-
-## CopyField
-
-- **Purpose** — machine words to copy (an id, a token, a URL): its label over a
-  read-only field in the theme's monospace, `dir="ltr"`, and a copy button
-  that says it copied.
-- **Props** — `label`, `value`, `copyLabel`, `copiedLabel`, `failedLabel`,
-  `disabled?`, `disabledHint?`, `maxRows?`, `testId`.
-
-## ColorField
-
-- **Purpose** — a colour, picked or typed : a swatch over a checkerboard (a translucent colour shows as one)
-  that opens the system's colour picker, and a text input (`dir="ltr"`) that
-  takes `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()` or `rgba()` — the
-  forms a translucent token needs, which the native picker cannot write.
-  The picker keeps a translucent colour's alpha (`rgba(r, g, b, a)`, MUI's
-  own way of writing it). While the text is not a colour the field is
-  invalid, says so and reports nothing; a new `value` from outside (an undo)
-  replaces the text.
-- **Props** — `label`, `value`, `onChange(colour)` (only ever a valid one),
-  `pickerLabel` (the swatch's accessible name), `invalidText`, `help?` (a
-  caption that describes the input — the editor's contrast ratio),
-  `helpTone?: "success" | "error" | "warning" | "neutral"`, `disabled?`,
-  `id?` (for a host that moves focus to it), `testId` (the text input; the
-  parts `-picker` and `-swatch`).
-- **Variations** — opaque; translucent; a passing caption; a failing one;
-  disabled. The demos take their colours from the theme in view — a gallery
-  draws no colour literal.
 
 ## TextInputField
 
@@ -237,8 +137,7 @@ gallery's `group`).
   `password`, so the browser offers no saved one; a sign-in form passes
   `current-password`), `end?` (a unit at the box's end, inside it — "mm";
   shown, not part of the name or the value), `numberBounds?: { min?, max?, step? }` (with `type="number"`: the
-  input's own bounds and stride — the arrows' and the announced range; the host still judges what is typed, as
-  `NumberField` does), `testId` (the input).
+  input's own bounds and stride — the arrows' and the announced range; the host still judges what is typed), `testId` (the input).
 - **Variations** — a reader's words; machine words with a caption and a
   placeholder; invalid; disabled; several lines; a file to edit (twelve
   lines, monospace); required; a number; a number with its unit; a date; a
@@ -246,8 +145,6 @@ gallery's `group`).
 
 ## Later additions
 
-- `DateRangeFields` — `bounds?: { min?, max? }` (neither end leaves the span —
-  a collection's first and last record) and `inputTestIds?: { from?, to? }`.
 - `RadioGroupField` — `optionTestId?(value)`: a radio's own id.
 - `SelectField` — `testIdOn?: "input" | "display"`.
 - `SearchField` — the words box of a list or a table's filters.

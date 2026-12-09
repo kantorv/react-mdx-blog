@@ -7,9 +7,4 @@
  */
 export * from "./BaseDialog";
 export * from "./ConfirmDialog";
-export * from "./DeleteManyDialog";
 export * from "./FormDialog";
-export * from "./ProgressDialog";
-export * from "./FullScreenDialog";
-export * from "./SectionedDialog";
-export * from "./NoticeDialog";

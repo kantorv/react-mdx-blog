@@ -19,7 +19,7 @@ import { SkipLink } from './SkipLink';
  *
  * A route uses it as the children of a pathless route beside the shell's
  * (`routes.tsx`); a static path there ranks above the shell's not-found one.
- * No shipped route does today (the templates sit in the shell) — it stays
+ * No shipped route does today — it stays
  * for an app's own standalone pages, and its test renders it directly.
  * The window scrolls here, not `main`: there is no sidebar to keep in place.
  */

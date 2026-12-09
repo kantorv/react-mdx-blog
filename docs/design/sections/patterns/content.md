@@ -32,19 +32,6 @@ diagram is first on screen. After `yarn build`, `grep -l mermaid dist/assets/*.j
 - **Variations** — a document; web links in a new tab; a long code line scrolling or wrapping; a drawn diagram; dense;
   Hebrew; unsafe content; `htmlAsText`.
 
-## MarkdownField
-
-- **Purpose** — Markdown to write, with a preview: a `PanelTabs` pair (Write / Preview, each panel named by its tab)
-  over one area. Write is a `TextInputField` (`multiline`, `rows`, `monospace`, `dir="auto"`); Preview is
-  `MarkdownText` of the same text, or `labels.nothing` while it is blank. The text is the host's; switching tabs keeps
-  it.
-- **Props** — `label` (**required**: the box's), `value`, `onChange`, `labels: { write, preview, nothing, tabs }`,
-  `helperText?`, `actions?` (beside the tabs, at the inline end), `rows?` (default 12; the box grows to twice that),
-  `disabled?`, and the preview's `internalLink?`, `newTabLabel?`, `taskLabels?`, `diagramLabels?`, `codeLabel?`,
-  `tableLabel?`; `testId` (the box `-input`, the tabs `-tabs`, the drawn text `-preview`).
-- **Variations** — with an action and a caption; empty; Hebrew; disabled.
-- Written in the monospace face, the box is not spell-checked (`TextInputField`'s `monospace`).
-
 ## MermaidDiagram
 
 - **Purpose** — a Mermaid diagram drawn to SVG, `mermaid` loaded on first use. Its source is text from outside the

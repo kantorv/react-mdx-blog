@@ -32,7 +32,6 @@ export const SECTIONS = [
   },
   { id: "autocompletes", title: "Autocompletes" },
   { id: "feedback", title: "Feedback" },
-  { id: "states", title: "States" },
   {
     id: "toolbars",
     title: "Toolbars",
@@ -53,8 +52,6 @@ export const SECTIONS = [
   { id: "menus", title: "Menus" },
   { id: "lists", title: "Lists" },
   { id: "cards", title: "Cards" },
-  { id: "surfaces", title: "Surfaces" },
-  { id: "charts", title: "Charts" },
   { id: "content", title: "Content" },
 ] as const satisfies readonly GallerySectionEntry[];
 

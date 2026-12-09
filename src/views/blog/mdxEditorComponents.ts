@@ -7,8 +7,8 @@ import { MDX_EMBEDS } from "./mdxComponents";
  * **What the MDX editor offers of the Blog's embeds** (`.claude/rules/mdx-editor.md`) —
  * one entry per `MDX_EMBEDS` entry, in its order: how the editor's
  * Components dialog names it, the markup it inserts, and its props as a
- * form. App-owned, beside the embed list, so an app adding an embed (or a
- * domain one from `src/blocks/`) adds its editor entry here too; the editor
+ * form. App-owned, beside the embed list, so an app adding an embed adds its
+ * editor entry here too; the editor
  * itself (`src/mdxEditor/`) knows no component by name but `ArticleImage`,
  * which its Images dialog writes.
  *

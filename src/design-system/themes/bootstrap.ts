@@ -101,9 +101,8 @@ const commentOf = (request: BootstrapRequest, name: string): string =>
     `**${name}** — scaffolded by \`yarn theme:bootstrap\` as a copy of the "${request.from}" theme`,
     `(\`${themeFileNameOf(request.from)}\`): every token below is that theme's until you change it.`,
     "",
-    "Make it its own in the theme editor: run `yarn dev`, open",
-    `\`/dev/theme-editor?theme=${request.id}\`, tune the tokens against the live preview and`,
-    `the contrast report, then download \`${themeFileNameOf(request.id)}\` and replace this file with it.`,
+    "Make it its own: tune the tokens below, checking them in the app (Settings → Appearance,",
+    `\`?theme=${request.id}\` in the design gallery's theme switch) and against the contrast report.`,
     "Run the contrast test (`yarn vitest run src/design-system/themes/contrast.test.ts`)",
     "and `yarn test:run` before committing.",
   ].join("\n");

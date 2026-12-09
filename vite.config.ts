@@ -62,10 +62,10 @@ export default defineConfig({
   */
   optimizeDeps: { entries: ["index.html", "src/**/*.tsx", "!src/**/*.test.tsx", "!src/test/**"] },
   /*
-    The dev server (and Vitest) serve a `?url` import only from inside the
-    workspace. `Flag`'s flags are `?url` imports out of `node_modules`; where
-    `node_modules` is a link to another checkout's (a git worktree), its real
-    path is outside, so it is allowed by name. In a plain clone it adds nothing.
+    The dev server (and Vitest) serve files only from inside the workspace.
+    Where `node_modules` is a link to another checkout's (a git worktree), its
+    real path is outside, so it is allowed by name. In a plain clone it adds
+    nothing.
   */
   server: {
     fs: { allow: [searchForWorkspaceRoot(process.cwd()), ...(existsSync(nodeModules) ? [realpathSync(nodeModules)] : [])] },

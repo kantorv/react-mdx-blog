@@ -54,28 +54,3 @@ squares.
   (`-open`).
 - **Variations** — Home's cards in a medium grid; with a description, as a
   button.
-
-## StatTile
-
-- **Purpose** — one figure on a dashboard: what is counted in a small line,
-  the figure large under it (`dir="ltr"` inside, so a number or a duration
-  reads left to right in every language), and optionally its change, a
-  breakdown and the window's shape. With `onOpen` or a `link` the whole tile
-  is one action area, the way into the rows it counts (its parts are then
-  all `span`s, as a button's content must be).
-- **Props** — `label`, `value`, `unmeasured?` (the words in the figure's
-  place when it was never measured — not a 0; hides `value` and `change`),
-  `change?: { percent, label, riseIsGood? }` (a chip signed in text, "-15%",
-  followed out of sight by `label`, "against the previous 30 days"; green when
-  the change is good news, red when not, grey when it rounds to 0),
-  `trend?: { values, label, directionLabels }` (a `Sparkline` from `charts`,
-  coloured like the chip and saying the change's direction — or, with no
-  change, its own — in the caller's words), `detail?` (badges with counts, or
-  a line), `onOpen?` / `link?`, `testId` (`-open`, `-value`, `-change`,
-  `-detail`, `-trend`).
-- **Accessibility** — the change's sign is its text, so the colour never says
-  it alone; the sparkline is an image named by its label and described by its
-  direction.
-- **Variations** — figures only; with a breakdown, as a button or a link;
-  with a change and a trend (a rise that is good, a fall that is good, a
-  steep rise); never measured; a line of detail and a long label; Hebrew.

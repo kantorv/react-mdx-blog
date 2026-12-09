@@ -1,6 +1,6 @@
 /*
   Reading a source file's imports as text, for the boundary tests
-  (`src/design-system/boundary.test.ts`, `src/blocks/boundary.test.ts`). The
+  (`src/design-system/boundary.test.ts`). The
   project lints with oxlint, which has no import-boundary rule to configure,
   so the tests glob the files as text (`import.meta.glob(…, { query: "?raw" })`),
   pull out every specifier, resolve a relative one against the importing file

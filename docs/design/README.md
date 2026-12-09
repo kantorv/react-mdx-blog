@@ -1,7 +1,8 @@
 # The design system
 
-`src/design-system/` — the app's library of components, ported from chessapp-analyze-v1 without its chess parts, then
-grown with the generic parts of the apps cloned from this boilerplate (`.claude/rules/design-system.md` §5).
+`src/design-system/` — the app's library of components: the subset of `react-mui-app-boilerplate-2026`'s design system
+that the Blog, its MDX editor and the shell use (55 of its 131 components). To bring back one that was left out, port
+it from there (`.claude/rules/design-system.md` §5).
 Everything in it is **generic**: it knows no record, no store, no route and no catalog. Words arrive as props, a link
 as a `LinkTarget` (`components/link.ts`), and colours from the theme.
 
@@ -14,13 +15,11 @@ The gallery shows every component, every variation, under any theme, either colo
 | --- | --- | --- | --- |
 | **Base** | `components/<section>/<Name>/` | One MUI job, wrapped with the house rules: a dialog, a field, a table cell, a menu | MUI, `theme/`, other base sections |
 | **Patterns** | `patterns/<section>/<Name>/` | A whole generic widget composed from base components: a data table, a tree, an upload panel | MUI, `theme/`, base sections |
-| **Blocks** | `src/blocks/<family>/<Name>/` (outside the design system) | The app's own components: know its records, word themselves through `useTranslation()`, but take their data as props — a record's card, its status chip, a table of them. Ships empty: [blocks.md](./blocks.md) | the design system, `src/lib/`, MUI's layout atoms, `react-i18next` — no screen, router, API or data, none of the MUI atoms the design system wraps |
 | *(screens)* | `src/views/<module>/` | The app: reads routes, stores and the server, passes words through `t()` | anything |
 
-The decision, in order: reads a store/route/the server → a screen's part; knows the app's records and is wanted on
-more than one screen → a block; composes several base components into a widget → a pattern; wraps one MUI job → a
-base component. A base component never imports a pattern; nothing in the design system imports the app, a block or a
-catalog (`src/design-system/boundary.test.ts`, `src/blocks/boundary.test.ts`).
+The decision, in order: reads a store/route/the server → a screen's part; composes several base components into a
+widget → a pattern; wraps one MUI job → a base component. A base component never imports a pattern; nothing in the
+design system imports the app or a catalog (`src/design-system/boundary.test.ts`).
 
 Each section is a folder with an `index.ts` that is its **whole public surface**: import from
 `design-system/components/dialogs`, never from `.../dialogs/ConfirmDialog/ConfirmDialog`. The registries are
@@ -30,31 +29,21 @@ Each section is a folder with an `index.ts` that is its **whole public surface**
 
 | Section | Components | Doc |
 | --- | --- | --- |
-| Dialogs | `BaseDialog`, `ConfirmDialog`, `DeleteManyDialog`, `FormDialog`, `FullScreenDialog`, `ProgressDialog` (+ `useCancellableJob`), `SectionedDialog`, `NoticeDialog` (+ `useNoticeDismissal`) | [dialogs.md](./sections/dialogs.md) |
-| Tables | `TableFrame`, `SortHeaderCell`, `PickHeaderCell`, `PickCell`, `RowActionsCell`, `TablePager`, `EmptyTableRow`, `LoadingTableRow`, `NumberCell`, `DateCell`, `ResultMark`, `LabelChip`, `Flag`, `useTableUrlState` (+ `sortRows`) | [tables.md](./sections/tables.md) |
-| Forms | `TextInputField`, `SearchField`, `SelectField`, `CheckboxField`, `SwitchField`, `RadioGroupField`, `SliderField`, `ColorField`, `CopyField`, `NumberField`, `DateRangeFields`, `FileInputButton`, `ImageSlot`, `FieldLabel`, `SegmentedToggle`, `SettingsFrame` (+ `useDraft`), `SettingsSection` | [forms.md](./sections/forms.md) |
-| Autocompletes | `SelectAutocomplete`, `SuggestAutocomplete`, `ChipsAutocomplete` | [autocompletes.md](./sections/autocompletes.md) |
-| Feedback | `InlineAlert`, `FeedbackStrip`, `StatusText`, `SnackbarProvider` (+ `useSnackbar`), `StateBadge` (+ `STATE_PALETTE`, `STATE_ICON`), `DurationText` (+ `formatDuration`), `ToastStack`, `ChangesStrip` | [feedback.md](./sections/feedback.md) |
-| States | `EmptyState`, `MissState`, `LoadingLine`, `LoadingSpinnerLine`, `ProgressLine`, `ProgressChip` | [states.md](./sections/states.md) |
-| Toolbars | `IconAction`, `ToggleIconAction`, `HintButton`, `SplitMenuButton`, `PopoverIconAction`, `FloatingAction`, `ActionBar`, `SelectionBar`, `ListScreenHeader`, `ViewToggle` | [toolbars.md](./sections/toolbars.md) |
-| Navigation | `NavDrawer`, `NavRail`, `NavLinkList`, `IconLinkRow`, `SidebarFooter`, `Breadcrumbs`, `BackButton`, `FormSteps`, `ExpandToggle` | [navigation.md](./sections/navigation.md) |
+| Dialogs | `BaseDialog`, `ConfirmDialog`, `FormDialog` | [dialogs.md](./sections/dialogs.md) |
+| Tables | `TableFrame`, `SortHeaderCell`, `PickHeaderCell`, `PickCell`, `RowActionsCell`, `TablePager`, `EmptyTableRow`, `LoadingTableRow`, `NumberCell`, `DateCell`, `LabelChip`, `useTableUrlState` (+ `sortRows`) | [tables.md](./sections/tables.md) |
+| Forms | `TextInputField`, `SearchField`, `SelectField`, `CheckboxField`, `SwitchField`, `RadioGroupField`, `SliderField`, `FileInputButton`, `FieldLabel` | [forms.md](./sections/forms.md) |
+| Autocompletes | `ChipsAutocomplete` | [autocompletes.md](./sections/autocompletes.md) |
+| Feedback | `InlineAlert`, `StatusText`, `SnackbarProvider` (+ `useSnackbar`) | [feedback.md](./sections/feedback.md) |
+| Toolbars | `IconAction`, `FloatingAction`, `ActionBar`, `SelectionBar`, `ListScreenHeader`, `ViewToggle` | [toolbars.md](./sections/toolbars.md) |
+| Navigation | `NavDrawer`, `NavRail`, `Breadcrumbs`, `BackButton`, `ExpandToggle` | [navigation.md](./sections/navigation.md) |
 | Tabs | `PanelTabs` | [tabs.md](./sections/tabs.md) |
-| Menus | `AnchoredMenu`, `ContextMenu` | [menus.md](./sections/menus.md) |
-| Lists | `RecordRow`, `FolderRow`, `PickerList`, `KeyValueList`, `ExpandableRow`, `IconList`, `Checklist` | [lists.md](./sections/lists.md) |
-| Cards | `CardGrid`, `RecordCard`, `FolderCard`, `IconCard`, `StatTile` | [cards.md](./sections/cards.md) |
-| Surfaces | `Panel`, `PanelSection`, `PreviewFrame`, `PicturePane`, `WorkspaceColumns` — non-interactive containers | [surfaces.md](./sections/surfaces.md) |
-| Charts | `SeriesChart`, `Sparkline` (+ `trendDirection`), `StackedChart`, `ShareBars` — plain SVG in the theme's series colours | [charts.md](./sections/charts.md) |
+| Menus | `AnchoredMenu` | [menus.md](./sections/menus.md) |
+| Lists | `PickerList` | [lists.md](./sections/lists.md) |
+| Cards | `CardGrid`, `RecordCard`, `FolderCard`, `IconCard` | [cards.md](./sections/cards.md) |
 | Content | `CodeBlock`, `InlineCode`, `ProseTable`, `Figure` — the article kit: code, a table and an image in prose | [content.md](./sections/content.md) |
-| **Patterns:** Tables | `DataTable` — toolbar, filters, sortable/pickable columns, row actions, row links, groups, paging; `LocalDataTable` (+ `useLocalTableState`) — one that keeps its own sort and page; the competition tables `StandingsTable`, `CrossTable` and `Bracket` | [patterns/tables.md](./sections/patterns/tables.md) |
-| **Patterns:** Trees | `TreeView` (a WAI-ARIA tree with the keyboard), `TreePicker` (a tree hung from a button) | [patterns/trees.md](./sections/patterns/trees.md) |
-| **Patterns:** Forms | `UploadPanel` — a file picked or dropped, read, its problems shown | [patterns/forms.md](./sections/patterns/forms.md) |
-| **Patterns:** Folders | `FolderTree`, `FolderPicker`, `FolderActions`, `FolderNameDialog`, `FolderMoveDialog`, `FolderDeleteDialog` over the `FolderNode` model (`folderTree.ts`) — a reader's own nested folders | [patterns/folders.md](./sections/patterns/folders.md) |
-| **Patterns:** Layout | `SplitPanes` (resizable panes), `InspectorPanel` (a side panel with tabs), `DetailTabs` (a record's tabs beside an aside) | [patterns/layout.md](./sections/patterns/layout.md) |
-| **Patterns:** Toolbars | `ListToolbar` — a list's search, filters and actions in a sticky bar | [patterns/toolbars.md](./sections/patterns/toolbars.md) |
-| **Patterns:** Cards | `DetailCard` — a record as a card: header, picture, tags, facts, actions | [patterns/cards.md](./sections/patterns/cards.md) |
-| **Patterns:** Content | `MarkdownText` (+ `markdownComponents`, `isSafeHref`), `MarkdownField` (Write / Preview), `MermaidDiagram` (mermaid loaded on first use), `DocumentSections` ("On this page") | [patterns/content.md](./sections/patterns/content.md) |
-| **Patterns:** Timelines | `TimeAxis` (+ `createTimeScale`, `findIdleGaps`, `formatTick`), `TraceTimeline` (a Gantt-like WAI-ARIA tree, idle gaps compressed, zoom), `ReplayControls` (+ `useReplayClock`), `StatusTimeline` (a run's stages in order) | [patterns/timelines.md](./sections/patterns/timelines.md) |
-| **Patterns:** Graphs | `CommitGraph` (+ `layoutCommitGraph`) — a git history as lanes in the series colours | [patterns/graphs.md](./sections/patterns/graphs.md) |
+| **Patterns:** Tables | `DataTable` — toolbar, filters, sortable/pickable columns, row actions, row links, groups, paging | [patterns/tables.md](./sections/patterns/tables.md) |
+| **Patterns:** Trees | `TreeView` (a WAI-ARIA tree with the keyboard) | [patterns/trees.md](./sections/patterns/trees.md) |
+| **Patterns:** Content | `MarkdownText` (+ `markdownComponents`, `isSafeHref`), `MermaidDiagram` (mermaid loaded on first use), `DocumentSections` ("On this page") | [patterns/content.md](./sections/patterns/content.md) |
 
 The app's shell already uses some: `IconAction` (header), `NavDrawer` (narrow sidebar), `ConfirmDialog` (language
 switch), `SnackbarProvider` (in `AppThemeWithLang`, so any screen calls `useSnackbar()`).
@@ -97,9 +86,8 @@ Checked over the source by each tier's `conventions.test.ts` (`src/test/tierConv
   sections may carry `groups` (`groupGallery(modules, registry)` fills them from a registry that lists them).
 - **The preview** is its own theme — `buildTheme(theme, "light" | "dark", direction)`, one scheme, no CSS variables
   — with its own emotion cache and `dir`, so the switches (theme, scheme, LTR/RTL) change the preview only.
-- **Tiers from outside**: `DesignGallery` takes `tiers` — the route hands in the third, **Blocks**
-  (`src/views/dev/design/blocksTier.ts`, every `src/blocks/**/*.gallery.tsx` grouped by `BLOCK_FAMILIES`), at
-  `/dev/design/blocks/<family>/<Name>`. A tier with nothing in it (Blocks before the first block) is left out.
+- **Tiers from outside**: `DesignGallery` takes `tiers` (an app's own components, as the boilerplate's Blocks tier);
+  none is handed in here. A tier with nothing in it is left out.
 - The route (`src/views/dev/design/DesignMain.tsx`) is `lazy` and exists only under `import.meta.env.DEV`, so a
   production build has no gallery chunk.
 

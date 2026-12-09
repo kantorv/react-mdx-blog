@@ -1,12 +1,10 @@
 # Tables patterns — `src/design-system/patterns/tables/`
 
 `DataTable` — a whole table built from the [Tables section's parts](../tables.md):
-sort, picks, row actions, paging, filters — and the competition tables,
-`StandingsTable`, `CrossTable` and `Bracket`. Import from `patterns/tables`. Where a
+sort, picks, row actions, paging, filters. Import from `patterns/tables`. Where a
 pattern belongs in the hierarchy: [`README.md`](../../README.md).
 
-**Every table takes paging**: each table pattern — `DataTable`, `StandingsTable`, `CrossTable`
-and any table pattern to come — takes the
+**Every table takes paging**: each table pattern — `DataTable` and any table pattern to come — takes the
 optional `paging` prop, one shape for all (`TablePaging`,
 `patterns/tables/paging.ts`: `{ page, rowsPerPage, onPageChange,
 onRowsPerPageChange, labelRowsPerPage, labelDisplayedRows?, pageSizes? }`, controlled,
@@ -15,8 +13,7 @@ hides the choice, as `TablePager` does). Absent, every row shows; present,
 the rows are cut into pages and `TablePager` sits under the frame. The
 patterns' conventions test fails a `…Table` pattern that does not declare it.
 
-Gallery: `/dev/design/patterns/tables/DataTable`, `/dev/design/patterns/tables/StandingsTable`,
-`/dev/design/patterns/tables/CrossTable`, `/dev/design/patterns/tables/Bracket`.
+Gallery: `/dev/design/patterns/tables/DataTable`.
 
 ## DataTable
 
@@ -124,172 +121,3 @@ Gallery: `/dev/design/patterns/tables/DataTable`, `/dev/design/patterns/tables/S
   then align their labels to the top. The filtering stays the caller's (the
   rows arrive filtered, `filtered` for the no-match row). The Jobs queue's
   status and kind (`JobQueueTable`) are the first.
-
-## LocalDataTable
-
-- **Purpose** — a `DataTable` that **keeps its own sort and page**, for rows that arrive whole (a source's newest
-  500) on a screen whose table state need not outlive it — a panel's table, a dialog's. The three ways to hold a
-  table's state: `DataTable` alone (the caller's, fully controlled), `useTableUrlState` (in the URL — a list
-  screen's), `LocalDataTable` / `useLocalTableState` (in the component). It also says when the rows came cut: a
-  note under the table while `total` passes the rows given ("Showing the newest 500 of 812").
-- **Props** — every `DataTable` prop but `sort` and `sorted`, plus `defaultSort?` (absent, the rows show as they
-  come until a header is clicked), `localPaging?: { labelRowsPerPage, labelDisplayedRows?, pageSizes? }` (the
-  pager's words and sizes — absent, every row shows; the pager appears only once the rows need more than one page
-  of the first size; a new sort or size goes back to the first page), `paging?` (the table patterns' one shape: the
-  caller's paging after all, winning over `localPaging`), `hint` (required: the sort is always on), `picks?`,
-  `total?` + `truncatedLabel(shown, total)` (together or not at all), `fitContent?` (the frame takes its rows' height
-  and scrolls sideways only — the page scrolls; absent, it fills its parent's flex column as `DataTable` does),
-  `testId` (`DataTable`'s ids, and `-truncated`).
-- **`useLocalTableState({ defaultSort?, rowCount, paging? })`** — the hook under it, for a host drawing its own
-  table: `{ sort, onSort(column, direction), paging }`, `paging` `undefined` while one page holds every row; a page
-  past the last shows the last.
-- **Variations** — 80 rows with its own sort and pager; the source holding more (the note), fitting its rows;
-  Hebrew words, unsorted at first; empty.
-## StandingsTable
-
-- **Purpose** — a league's or a tournament's standings, round by round: a
-  row per competitor in rank order with the rank, the name, an optional
-  rating, **one cell per round**, the points and the tie-break columns.
-  Generic — a competitor is anything ranked by points (a club, a quiz team, a
-  player); it knows no sport. The one frame scrolls both ways, so many rows
-  scroll under a sticky header and many rounds sideways. It fills its
-  parent's flex column (`flex: 1; minHeight: 0`).
-- **A round's cell shows the result only** — `W`, `D`, `L` (or the caller's
-  own glyphs: a chess app's `1` / `½` / `0`), toned by its outcome, `*` for
-  an unfinished match, a dash for no match
-  ([`ResultMark`](../tables.md#resultmark)). Who it was against is in the
-  mark's `label`, read in the glyph's place.
-- **Rows** — `StandingsRow = Competitor & { rounds }`: `Competitor = { id,
-  rank, name, prefix?, suffix?, badge?, flag?, link?, rating?, points,
-  tieBreaks? }` (a `prefix` is a few muted words before the name — "FC"; a
-  `suffix` after it — where from; a `badge` is a `LabelChip` in the
-  prefix's place, `{ label, tone, name? }` — a status read in full,
-  "Defending champions"; a `flag` a [`Flag`](../tables.md#flag) in the
-  suffix's place, `{ code, label, before? }`, the suffix its fallback —
-  `before` sets it at the name's start instead, as a national team's country
-  is; a `link`, a `LinkTarget`, makes the name a link, the chip and the flag
-  outside it; `tieBreaks` the tie-break columns' values by column id), and
-  `rounds` one entry per round, each **every result of that round** as
-  `ResultEntry = { outcome, label, glyph?, link? }` (one, as a rule). A
-  round with no match is the caller's own `none` entry, so its words say so;
-  an entry left out is an empty cell. An entry's `link` makes its mark a link
-  to its match, read by its `label`, a target of 24 px at least
-  (`MIN_TARGET_PX`), the theme's ring on focus. The rows come ranked — the
-  table orders nothing.
-- **The tie-breaks are data** — `tieBreaks?: TieBreakColumn[]`, each `{ id,
-  header, name?, format? }`: a caller adds or removes one (goal difference,
-  the opponents' points, the wins) without changing the table.
-- **Props** — `rows`, `rounds` (how many round columns), `labels: { rank,
-  name, rating?, points, round(n) }` (`rank`, `rating` and `points` a
-  `ColumnHeading = { header, name? }` — an abbreviation in view, its full
-  `name` read in its place and shown on hover; no `rating` heading, no rating
-  column; `round(n)` a round column's full name, its header the number
-  alone), `tieBreaks?`, `formatPoints?` ("7.5"), `legend?: ResultEntry[]`
-  (under the table, out of its scroll, while it has rows: "* = unfinished
-  match"), `loading?` + `loadingLabel?`, `emptyLabel`, `density?`,
-  `stickyHeader?`, `paging?` (a page of rows, the pager under the frame;
-  each row keeps its own rank), a name — `ariaLabel` or `caption`
-  (`TableName`, **required**) — and `testId`.
-- **Accessible** — named by an `ariaLabel` or a `caption`; `aria-busy` while
-  `loading`; the name is its **row's header** (`th scope="row"`) and every
-  column has one; a result is read by its words and never told by its colour
-  alone; the scrolling frame takes the keyboard focus (`TableFrame`), the
-  table holding nothing else to focus. Names are `dir="auto"`, numbers and
-  results `dir="ltr"`; the table mirrors under RTL.
-- **Test ids** — `testId` (the root), `-frame` (its table `-frame-table`),
-  `-row-<id>` (`-name`, `-points`, `-<tie-break id>`, `-badge`, `-flag`,
-  `-link`), a round's cell `-round-<id>-<round>` (a result's link
-  `-link-<index>`), `-loading`, `-empty`, `-legend`, `-pager`.
-- **Variations** (one demo each) — every kind of cell with prefixes, cities,
-  ratings and two tie-breaks; the bare table (no rating, no tie-breaks, no
-  legend); loading; empty; one row; ninety-nine rows; ninety-nine rows paged;
-  statuses as chips and countries as flags; names and results as links;
-  thirty rounds (a sideways scroll); long names; Hebrew names under a caption
-  (RTL); the header not sticky.
-
-## CrossTable
-
-- **Purpose** — a round robin's crosstable, a **separate component** from
-  `StandingsTable`: a row **and** a column per competitor in rank order, the
-  cell where two meet holding **every result between them** (one in a single
-  round robin, two in a double — home and away), the diagonal blank; then the
-  points and the tie-break columns. Generic, as `StandingsTable` is, and
-  sharing its `Competitor`, `ResultEntry`, `TieBreakColumn` and
-  `CompetitorLabels` (`patterns/tables/competitors.ts`) and its cells
-  (`competitorCells.tsx`).
-- **A cell shows the results only** — the same glyphs and tones as
-  `StandingsTable`'s ([`ResultMark`](../tables.md#resultmark)), a space
-  between two; the round and the opponent are in each mark's `label`. An
-  unfinished competition is cells with fewer results than the rest.
-- **Rows** — `CrossTableRow = Competitor & { results }`: `results` every
-  result against another competitor, by that competitor's `id`, in order. A
-  pair with no match yet is an empty cell, or the caller's own `none` entry.
-  A competitor's column is headed by its **rank**, as a printed crosstable's
-  is, and read by its name. The columns follow the rows' order.
-- **Props** — `rows`, `labels: { rank, name, rating?, points }`,
-  `tieBreaks?`, `formatPoints?`, `legend?`, `loading?` + `loadingLabel?`
-  (while loading there are no competitors' columns), `emptyLabel`,
-  `density?`, `stickyHeader?`, `paging?` (the rows are paged, every
-  competitor keeps its column), a name — `ariaLabel` or `caption`
-  (`TableName`, **required**) — and `testId`.
-- **Accessible** — as `StandingsTable`; the rows' and the columns' headers
-  are real ones (`th` with `scope="row"` / `scope="col"`), so a screen reader
-  names **both** competitors of a cell.
-- **Test ids** — `testId` (the root), `-frame` (its table `-frame-table`),
-  `-row-<id>` (`-name`, `-points`, `-<tie-break id>`), a competitor's column
-  `-column-<id>`, the cell of a row against a column
-  `-cell-<row id>-<column id>` (the diagonal's too), `-loading`, `-empty`,
-  `-legend`, `-pager`.
-- **Variations** (one demo each) — a double round robin; a single one; an
-  unfinished double one; the bare table; loading; empty; long names; Hebrew
-  names under a caption (RTL); thirty clubs paged; dense with the header not
-  sticky.
-
-## Bracket
-
-- **Purpose** — a knockout's bracket: a **column per round**, left to right,
-  each a list of its matches; a match a box of two lines — a side's name (a
-  muted `prefix` before it), its score and a muted `detail` after it (a
-  shoot-out, "(4 p)"; the legs, "(2–1, 1–1)") — the side that went through
-  **bold and marked** with a bar at its start (`borderInlineStart`, so it
-  mirrors). The columns stretch to one height and space their matches
-  evenly, so a later round's match sits between the two that fed it — the
-  caller sends each round **in bracket order**. Generic — a competitor is
-  anything with a score; it knows no sport. A double elimination is two of
-  them, one per bracket.
-- **Data** — `BracketRound = { id, title, matches }`, `BracketMatch = { id,
-  sides: [BracketSide, BracketSide], label, caption?, legs? }` (`caption`: a
-  few muted words over the box — "Match for third place" — said in `label`
-  too; `legs`: `BracketLeg = { id, label, name, link }`, a row of links
-  under the lines — a two-legged tie's legs, a match's games or sets),
-  `BracketSide = { id, name, prefix?, badge?, flag?, score, detail?,
-  winner?, link? }` (`badge` and `flag` as a `Competitor`'s; `link` makes
-  the name a link). The scores are written by the caller ("3", "2½");
-  `label` is the match in words ("Northside Rovers 3, Harbour United 1:
-  Northside Rovers go through").
-- **Props** — `rounds`, `ariaLabel` (**required**), `emptyLabel`,
-  `loading?` + `loadingLabel?`, `density?`, `legsLabel?` (the name of a
-  match's list of legs — "Legs"; give it wherever a match has `legs`),
-  `testId`.
-- **Accessible** — a named `region` that takes the keyboard focus and
-  scrolls sideways (a bracket is two-dimensional: WCAG 1.4.10 allows it), its
-  ring the theme's; each round a `list` named by its title (`aria-labelledby`
-  — no heading, so a page's outline is its own); each match a list item read
-  by its `label` in place of its two lines, which are `aria-hidden` — so who
-  went through is said in words, never told by the weight or the bar alone.
-  **Links**: a side with a `link` hides all of its line but the name's link,
-  which is read after the label; a match's `legs` are a list named
-  `legsLabel`, each link read by its `name` (its visible `label` is a few
-  characters), at least 24 px, the theme's focus ring. `aria-busy` and a
-  `status` while `loading`. Names `dir="auto"`, scores `dir="ltr"`; the
-  columns run right to left under RTL.
-- **Test ids** — `testId` (the region), `-round-<id>` (`-title`),
-  `-match-<id>` (`-caption`), a side's line `-match-<id>-<side id>`
-  (`data-winner`; its name's link `-link`), the legs `-match-<id>-legs` (a
-  leg's link `-legs-<leg id>`), `-loading`, `-empty`.
-- **Variations** (one demo each) — a knockout of eight with a shoot-out;
-  two-legged ties with their legs; a final round with a captioned match for
-  third place; unfinished (a level final); loading; empty; long names; Hebrew
-  names (RTL); dense; half points as the score; linked (each name, each
-  match's legs).
-

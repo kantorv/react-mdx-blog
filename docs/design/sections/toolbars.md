@@ -18,28 +18,6 @@ Gallery: `/dev/design/toolbars`, listed by category — Buttons and actions, Bar
   carry none, ARIA 1.2).
 - **Variations** — default and error; disabled; a toggle; a link; its tooltip at the line's end.
 
-## HintButton
-
-- **Purpose** — a text button with a hint: a small `Button` under a
-  tooltip that says what it does. Its visible words are its name (WCAG 2.5.3);
-  the hint **describes** it — the button is `aria-describedby` a hidden copy of
-  the hint, read after the name, and the tooltip is for the eyes. It always
-  sits in an inline-flex `span`, so a **disabled** one still shows its tooltip.
-- **Props** — `children` (the words), `hint`, `onClick?`, `link?` (a
-  `LinkTarget`), `variant?: "text" | "outlined" | "contained"` (default text),
-  `color?: "primary" | "success" | "error"`, `startIcon?`, `disabled?`, `busy?`
-  (`aria-busy`, and a hidden spinner in the icon's place), `testId`.
-- **Variations** — outlined, contained and success; disabled; busy; a link.
-
-## ToggleIconAction
-
-- **Purpose** — a header's Save: primary and `aria-pressed` while
-  `active` (the record is dirty), quiet otherwise.
-- **Props** — `label`, `children`, `onClick`, `active`, `pressed?`, `disabled?`, `activeIcon?` (the icon while
-  active: ☆ → ★), `showLabel?` (its words beside the icon — an outlined button, `aria-pressed` kept: a filter's
-  ☆ Favorites), `testId`.
-- **Variations** — Save, quiet and active; its words beside it, the icon filled while on.
-
 ## ListScreenHeader
 
 - **Purpose** — a list screen's top bar: back, the title (`h1`) over its
@@ -78,7 +56,6 @@ Gallery: `/dev/design/toolbars`, listed by category — Buttons and actions, Bar
   it.
 - **Props** — `value`, `onChange`, `options` (`{ value, label, icon }`),
   `ariaLabel`, `testId` (each button `<testId>-<value>`).
-- **See also** — [`SegmentedToggle`](./forms.md#segmentedtoggle), the same group with words on its buttons.
 
 ## SelectionBar
 
@@ -100,26 +77,8 @@ Gallery: `/dev/design/toolbars`, listed by category — Buttons and actions, Bar
   than a menu (`aria-haspopup="dialog"` — a popover of settings in a top bar); `expanded?` for a disclosure — `aria-expanded`
   with no `aria-haspopup` (a panel folded to a rail and opened again: a
   table's filters).
-- `ToggleIconAction` — `pressed?: boolean | null`: `null` for a Save that
-  opens a dialog, so it carries no `aria-pressed`.
 - `ListScreenHeader` — used by every list screen; a title the tests read by
   its old id wraps it in a `span`.
-
-## SplitMenuButton
-
-- **Purpose** — a main button and an arrow beside it that opens a menu (`ButtonGroup`). What either does is the
-  host's: an entry may act at once (a language) or become the main button's action (Log in → Register, the host
-  passing `selected`).
-- **Props** — `label`, `startIcon?`, `onClick?` (absent, the main button opens the menu too — a unit picker, mm ▾
-  — and is the one control, named "`menuLabel` `label`"; the arrow is only drawn), `menuLabel` (the arrow's accessible
-  name, required), `options: { id, label, icon?, selected?, disabled? }[]`, `onSelect(id)`, `variant?` (`outlined` /
-  `contained`), `color?`, `size?` (default `small`), `fullWidth?`, `disabled?`, `testId` (`-main`, `-arrow`, `-menu`,
-  `-option-<id>`).
-- **Accessibility** — the arrow says `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`; with `selected` the
-  menu is a radio menu (`menuitemradio`, `aria-checked`). The menu is portalled with the page's direction (`dir`) and
-  hangs from the group's inline end; Escape and a click outside close it.
-- **Variations** — the entry picked becomes the button's action; an entry acts at once (a language); contained, large,
-  full width; disabled.
 
 ## FloatingAction
 
@@ -131,15 +90,3 @@ Gallery: `/dev/design/toolbars`, listed by category — Buttons and actions, Bar
   `--shell-footer-height`, so it never covers a footer, and 16 above the foot when there is none), `color?` (default `primary`),
   `disabled?`, `testId`.
 - **Variations** — a list's action; secondary, in Hebrew; disabled.
-
-## PopoverIconAction
-
-- **Purpose** — an icon action that opens a popover, with an optional count badge on the icon: a top bar's
-  notifications or inbox.
-- **Props** — `label` (the tooltip and the name; say the count in it), `icon`, `count?` (0 or absent: no badge),
-  `badgeMax?` (default 99, then `99+`), `children: (close) => ReactNode` (the popover's body), `width?` (px, default
-  400), `testId` (`-badge`, `-popover`).
-- **Rules** — the button says `aria-haspopup="dialog"` and `aria-expanded`; the popover hangs from the button's
-  inline-end edge (mirrored under RTL, as `AnchoredMenu`), carries the theme's `dir`, is at most 70% of the window
-  high; Escape or a click outside closes it.
-- **Variations** — with a count, none, over the cap; in Hebrew, narrow.
