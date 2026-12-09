@@ -5,6 +5,8 @@ paths:
   - "src/lib/articleFrontmatter.ts"
   - "src/lib/localizedText.ts"
   - "scripts/check-dist-blog.js"
+  - "scripts/mermaid.mjs"
+  - "src/lib/mermaidBlocks.ts"
 ---
 
 # The Blog — articles as MDX files
@@ -127,3 +129,22 @@ the English fallback, the route in the shell, the sidebar), `blogPages.test.tsx`
 The Blog is this repository's purpose (a project's documentation site, `CLAUDE.md`): it is not removed here. The
 boilerplate it came from (`react-mui-app-boilerplate-2026`) keeps the removal list in its own `blog.md` §8. The names
 (`views/blog/`, `/blog/*`, `BLOG_*`, `blog.*`) are kept on purpose, so fixes port between the two as they are.
+
+## 9. Diagrams — `scripts/mermaid.mjs`
+
+One way to check and draw Mermaid, here and in any project started from this template (the people's version is the
+article `writing-an-article/diagrams.mdx`):
+
+- **In an article**: a ```` ```mermaid ```` block with an `accTitle` (required: `src/lib/mermaidBlocks.test.ts` fails
+  without it, and on any diagram in the repository that does not parse). Hebrew: `flowchart RL`, and a label in one
+  script — Hebrew mixed with Latin words in one SVG label can come out reversed. Drawn by the design system's
+  `MermaidDiagram` (`drawMermaid.ts`: strict, no HTML labels, the `default` / `dark` theme).
+- **Check**: `yarn -s diagrams:check [paths]` — every ```` ```mermaid ```` block (CommonMark fences:
+  `src/lib/mermaidBlocks.ts`, so an example inside a longer fence is skipped) and `.mmd` file parsed by the repo's own
+  `mermaid` in Node over jsdom; `file:line` for each error; a missing `accTitle` warns (`--require-title`: fails).
+- **Draw**: `yarn -s diagrams:render <file|-> [--out f|dir] [--format svg|png] [--theme light|dark] [--background c]
+  [--scale n] [--block n]` — the site's settings, natural size; default out `mermaid-out/` (git-ignored). A browser is
+  needed for layout: any Chrome/Chromium/Edge found (`CHROME_PATH`, `PUPPETEER_EXECUTABLE_PATH`, the PATH, install
+  folders, the Playwright and puppeteer caches; `node scripts/mermaid.mjs which-browser` says which), driven over the
+  DevTools protocol with Node's global `WebSocket` — no puppeteer/Playwright package, no download, no version match.
+- **Never** `npx @mermaid-js/mermaid-cli` (it fetches puppeteer and a Chrome; the failure every project hit).

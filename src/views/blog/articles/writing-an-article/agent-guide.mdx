@@ -51,7 +51,7 @@ A translation repeating a structural key (`order`, `date`, `updated`, `tags`, `d
 - **MDX is JSX.** A bare `{` or `<` in prose starts an expression or a tag; write it inside backticks or escape it. Code spans and fenced blocks are literal.
 - **Tables** need a header row. **Links** inside the app are root-relative (`/blog/...`), never with `/he`.
 - **Images**: `import x from "./x.png";` after the frontmatter, then `<ArticleImage src={x} alt="..." />`. `alt` is required.
-- **Diagrams**: a fenced `mermaid` block, with an `accTitle` line.
+- **Diagrams**: a fenced `mermaid` block, with an `accTitle` line; a label in one script (Hebrew and Latin mixed may reverse). Check with `yarn -s diagrams:check <file>`; draw to a file with `yarn -s diagrams:render <file> --out <path>`. Never `npx @mermaid-js/mermaid-cli` — [Drawing diagrams](/blog/writing-an-article/diagrams).
 
 ## 4. Components
 

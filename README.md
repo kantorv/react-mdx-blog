@@ -48,6 +48,8 @@ yarn theme:bootstrap ocean   # a new theme: its file, its registry entry, its na
 yarn check:blog-build        # after yarn build: no draft in dist/, each article in its own chunk
 VITE_SITE_URL=https://docs.example.org yarn build:static   # + a static index.html per page
 yarn check:static-build      # after yarn build:static: every page's head, language and content; the sitemap
+yarn diagrams:check          # every ```mermaid block parses (the site's own mermaid, no browser)
+yarn diagrams:render <file>  # a diagram to SVG/PNG through any local Chrome; nothing downloaded
 ```
 
 | Variable | Default | What |
