@@ -210,6 +210,17 @@ script outside this repo (`/tmp/...`) and collect console errors as well as scre
 `document.title`, `dir`, roles and names) to screenshots; take screenshots for layout and RTL questions, and wait
 out MUI's transitions before one.
 
-## Git
+## Git workflow
 
-Branch `main`. Commit and push only when asked.
+Decided with the user 2026-12-09.
+
+- **Every piece of work has a key in `kanban.jsonl`** (`T…`). Before starting a new feature or fix, add its line
+  (`status: "doing"`) or move an existing one to `doing`.
+- **Each feature gets its own branch** from `main`, named `feature/<KEY>-<slug>`: the key, then a short kebab-case
+  slug of the title (`feature/T08-start-page-tab-title`).
+- **Commit after each logical change**, without waiting to be asked. Start the message with the key (`T08: …`) and
+  put the change's `kanban.jsonl` update in the same commit. Run the checks the change needs ("Commands", above) before
+  committing.
+- **When the feature is done** and its checks pass, mark its line `done` (with `commit` and `result`), merge the
+  branch into `main` with `git merge --no-ff`, and delete the branch.
+- **Push only when asked.** There is no remote yet (`kanban.jsonl` T05).
