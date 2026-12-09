@@ -126,11 +126,12 @@ describe("the home page", () => {
   it("is the start page (`articles/start.mdx`) as an article: its own h1 and sections, the docs alone in the sidebar", async () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome" })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("Home — My App"));
+    await waitFor(() => expect(document.title).toBe("Welcome — My App"));
+    expect(screen.getByRole("main")).toHaveAccessibleName("Welcome");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     // No trail above it: it is the root.
     expect(screen.queryByRole("navigation", { name: "Where this is in the Blog" })).toBeNull();
-    expect(screen.getByRole("heading", { level: 2, name: "Where to begin" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "Where to begin" })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/blog/getting-started");
     expect(within(nav).queryByRole("link", { name: "Blog" })).toBeNull();

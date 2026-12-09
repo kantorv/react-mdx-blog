@@ -52,14 +52,16 @@ export const blogRoutePreload = (match: UIMatch, language: AppLanguage): Promise
 /**
  * **The start page's `handle.meta`** (`/`, `routes.tsx`): its description,
  * languages and share image (its own, else the Blog's) from
- * `articles/start.mdx`. No `title`: the page's title is the screen's
- * ("Home — My App"), and a preview's headline on `/` is the site's name.
+ * `articles/start.mdx`, and its title: the tab's ("Welcome — My App", the
+ * screen's name dropped at `/` by `shellPage.tsx`). A preview's headline on
+ * `/` stays the site's name.
  */
 export const startRouteMeta = (_match: UIMatch, language: AppLanguage): PageMeta => {
   if (START_PAGE === undefined) return {};
   const own = START_PAGE.image !== undefined ? START_PAGE : BLOG_ROOT?.image !== undefined ? BLOG_ROOT : undefined;
   const image = own?.image === undefined ? undefined : blogImageUrl(localizedText(own.image, language));
   return {
+    title: localizedText(START_PAGE.title, language),
     description: localizedText(START_PAGE.description ?? START_PAGE.summary, language),
     languages: START_PAGE.languages,
     path: "/",
