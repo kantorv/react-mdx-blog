@@ -64,9 +64,11 @@ export type ShellHandle = {
   /**
    * The folder whose contents alone fill the sidebar (its sub-folders and
    * screens, without the folder row itself or the rest of the tree), with
-   * every folder in it open. Only `"templates"` is scoped today.
+   * every folder in it open — a folder id from `navFolders.ts` (`"blog"` for a
+   * documentation site whose sidebar is the articles alone). No shipped route
+   * is scoped.
    */
-  sidebarScope?: "templates";
+  sidebarScope?: string;
   /**
    * The screen's description — a catalog key — for its
    * `<meta name="description">` and its link previews. Absent: the app's own

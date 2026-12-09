@@ -1,5 +1,5 @@
 {
-  "name": "react-mui-app-boilerplate-2026",
+  "name": "react-mdx-blog",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -20,8 +20,6 @@
     "check:static-build": "node scripts/check-dist-pages.js"
   },
   "dependencies": {
-    "@conversationjs/core": "file:./vendor/conversationjs/conversationjs-core-0.1.0.tgz",
-    "@conversationjs/react": "file:./vendor/conversationjs/conversationjs-react-0.1.0.tgz",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
@@ -62,8 +60,5 @@
     "typescript": "~6.0.3",
     "vite": "^8.3.4",
     "vitest": "^4.1.11"
-  },
-  "resolutions": {
-    "@conversationjs/core": "file:./vendor/conversationjs/conversationjs-core-0.1.0.tgz"
   }
 }

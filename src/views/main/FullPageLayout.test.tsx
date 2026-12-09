@@ -7,22 +7,29 @@ import i18n from "../../i18n";
 import AppThemeWithLang from "../../theme/AppThemeWithLang";
 import { expectNoAxeViolations, PAGE_STRUCTURE_RULES } from "../../test/axe";
 import { stubNarrowViewport } from "../../test/viewport";
-import SignInMain from "../templates/SignInMain";
+import { useTranslation } from "react-i18next";
+
+import ScreenHeader from "../shared/ScreenHeader";
 import { FullPageLayout } from "./FullPageLayout";
 
 /*
-  The layout with no sidebar (`FullPageLayout.tsx`), rendered directly with
-  the sign-in template under it: no shipped route uses it today (the
-  templates sit in the shell), it stays for an app's own standalone pages.
+  The layout with no sidebar (`FullPageLayout.tsx`), rendered directly with a
+  stand-in screen under it (its own `h1`, as a real one has): no shipped route
+  uses it today, it stays for an app's own standalone pages (a landing page).
 */
-const renderFullPage = (path = "/templates/sign-in") => {
+function StandaloneScreen() {
+  const { t } = useTranslation();
+  return <ScreenHeader title={t("pages.settings")} />;
+}
+
+const renderFullPage = (path = "/standalone") => {
   const router = createMemoryRouter(
     [
       {
         element: <FullPageLayout />,
         children: [
-          { path: "/", element: <Link to="/templates/sign-in">Go to sign in</Link>, handle: { title: "pages.home" } },
-          { path: "/templates/sign-in", element: <SignInMain />, handle: { title: "pages.signIn" } },
+          { path: "/", element: <Link to="/standalone">Go to the page</Link>, handle: { title: "pages.home" } },
+          { path: "/standalone", element: <StandaloneScreen />, handle: { title: "pages.settings" } },
         ],
       },
     ],
@@ -50,25 +57,25 @@ describe("a page with no sidebar", () => {
 
   it("titles the page from the route, names main by it, and has the screen's one h1", async () => {
     renderFullPage();
-    await waitFor(() => expect(document.title).toBe("Sign in — My App"));
-    expect(screen.getByRole("main", { name: "Sign in" })).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Sign in"]);
+    await waitFor(() => expect(document.title).toBe("Settings — My App"));
+    expect(screen.getByRole("main", { name: "Settings" })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Settings"]);
     expect(screen.queryByTestId("layout-page-heading")).toBeNull();
   });
 
   it("titles the page in Hebrew under Hebrew, right to left", async () => {
     await i18n.changeLanguage("he");
     renderFullPage();
-    await waitFor(() => expect(document.title).toBe("התחברות — האפליקציה שלי"));
+    await waitFor(() => expect(document.title).toBe("הגדרות — האפליקציה שלי"));
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
-    expect(screen.getByRole("heading", { level: 1, name: "התחברות" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "הגדרות" })).toBeInTheDocument();
   });
 
   it("moves the focus to the page's heading when a link brings the reader to it, and back", async () => {
     const user = userEvent.setup();
     renderFullPage("/");
-    await user.click(screen.getByRole("link", { name: "Go to sign in" }));
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Sign in" })).toHaveFocus());
+    await user.click(screen.getByRole("link", { name: "Go to the page" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toHaveFocus());
     await user.click(screen.getByRole("link", { name: "My App" }));
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Home" })).toHaveFocus());
   });

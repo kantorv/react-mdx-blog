@@ -23,9 +23,8 @@ afterEach(() => {
 const manifestCode = (
   command: "build" | "serve",
   context = { warn: vi.fn(), error: vi.fn((message: string) => { throw new Error(message); }) },
-  appPages?: boolean,
 ) => {
-  const plugin = blogArticles({ dir: join(dir, "articles"), appPages });
+  const plugin = blogArticles({ dir: join(dir, "articles") });
   (plugin.configResolved as (config: unknown) => void)({ root: dir, command });
   const id = (plugin.resolveId as (id: string) => string | undefined)("virtual:blog-articles");
   expect(id).toBe("\0virtual:blog-articles");
@@ -55,26 +54,6 @@ describe("the Blog's manifest plugin", () => {
     expect(code).toContain("Out now");
     expect(code).not.toContain("soon");
     expect(code).not.toContain("Coming soon");
-  });
-
-  it("lists the in-app pages only in a build that has them — its site operator configured", () => {
-    write({
-      ...ARTICLES,
-      "articles/app-pages/index.mdx": "---\ntitle: In-app pages\n---\n",
-      "articles/app-pages/privacy.mdx": "---\ntitle: Privacy Policy\nsummary: S\n---\n\n## Data controller\n\n%PRIVACY_EMAIL%\n",
-    });
-    expect(manifestCode("build")).toContain('import("/articles/app-pages/privacy.mdx")');
-    for (const command of ["build", "serve"] as const) {
-      const code = manifestCode(command, undefined, false);
-      expect(code, command).not.toContain("app-pages");
-      expect(code, command).not.toContain("Privacy Policy");
-      expect(code, command).toContain("Out now");
-    }
-  });
-
-  it("checks the in-app pages even when it leaves them out", () => {
-    write({ ...ARTICLES, "articles/app-pages/privacy.mdx": "---\nsummary: S\n---\n\nWords.\n" });
-    expect(() => manifestCode("build", undefined, false)).toThrow(/articles\/app-pages\/privacy\.mdx/);
   });
 
   it("fails the build naming the file, and warns of a folder with no index", () => {

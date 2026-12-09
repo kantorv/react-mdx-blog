@@ -173,16 +173,6 @@
   resolved "https://registry.yarnpkg.com/@chevrotain/utils/-/utils-13.2.0.tgz#87111f7fa043331083adb0e65ec4d8e66ff98688"
   integrity sha512-SzKYY68rseOrb9KILVzPsl6SjkQtdWw01SRGB5aCVI5kFcHltQsOYV3JB0Ffst72DgkvHCyDQ0NLwxtmCCf97Q==
 
-"@conversationjs/core@0.1.0", "@conversationjs/core@file:./vendor/conversationjs/conversationjs-core-0.1.0.tgz":
-  version "0.1.0"
-  resolved "file:./vendor/conversationjs/conversationjs-core-0.1.0.tgz#91edab4005701b6c435fca532647fe4a53212eb2"
-
-"@conversationjs/react@file:./vendor/conversationjs/conversationjs-react-0.1.0.tgz":
-  version "0.1.0"
-  resolved "file:./vendor/conversationjs/conversationjs-react-0.1.0.tgz#2113425b34814df2d289dd899b5a42bc589acc87"
-  dependencies:
-    "@conversationjs/core" "0.1.0"
-
 "@csstools/color-helpers@^6.1.2":
   version "6.1.2"
   resolved "https://registry.yarnpkg.com/@csstools/color-helpers/-/color-helpers-6.1.2.tgz#41d1c66d9e5885a750d6512c786b3c45d5de3034"

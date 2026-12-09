@@ -1,14 +1,6 @@
 import type { SvgIconComponent } from "@mui/icons-material";
 import ConstructionRoundedIcon from "@mui/icons-material/ConstructionRounded";
-import InfoRoundedIcon from "@mui/icons-material/InfoRounded";
-import LibraryBooksRoundedIcon from "@mui/icons-material/LibraryBooksRounded";
-import ForumRoundedIcon from "@mui/icons-material/ForumRounded";
-import RocketLaunchRoundedIcon from "@mui/icons-material/RocketLaunchRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
-import StorefrontRoundedIcon from "@mui/icons-material/StorefrontRounded";
-import ViewQuiltRoundedIcon from "@mui/icons-material/ViewQuiltRounded";
-import WebRoundedIcon from "@mui/icons-material/WebRounded";
-import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
 
 import type { LocalizedText } from "../../lib/localizedText";
 import { BLOG_FOLDERS, blogNavFolderId, blogParentOf } from "../blog/articles";
@@ -79,28 +71,6 @@ const blogNavFolders = (parent: string): NavFolder[] =>
  * when the tree is asked for.
  */
 export const navFolders = (): readonly NavFolder[] => [
-  // The example screens (`views/items/`): a folder of two screens.
-  {
-    id: "examples",
-    labelKey: "nav.folders.examples",
-    icon: WidgetsRoundedIcon,
-  },
-  // The templates (`views/templates/`): whole pages to start from, each opening in the shell with this folder's sidebar.
-  {
-    id: "templates",
-    labelKey: "nav.folders.templates",
-    icon: ViewQuiltRoundedIcon,
-    // A destination too: its index (`/templates`), a card per section. Each section with a lobby links there.
-    to: "/templates",
-    // A template of several pages gets a sub-folder of its own.
-    children: [
-      { id: "skills-marketplace", labelKey: "nav.folders.skillsMarketplace", icon: StorefrontRoundedIcon },
-      { id: "product-page", labelKey: "nav.folders.productPage", icon: WebRoundedIcon, to: "/templates/product-page" },
-      { id: "libraries", labelKey: "nav.folders.libraries", icon: LibraryBooksRoundedIcon, to: "/templates/libraries" },
-      { id: "startups", labelKey: "nav.folders.startups", icon: RocketLaunchRoundedIcon, to: "/templates/startups" },
-      { id: "ai-chat", labelKey: "nav.folders.aiChat", icon: ForumRoundedIcon, to: "/templates/ai-chat" },
-    ],
-  },
   // The Blog (`views/blog/`): a destination of its own (`/blog`), its sub-folders the articles' folders and its
   // screens the articles (`navItems`), all read off the articles' frontmatter.
   {
@@ -111,14 +81,7 @@ export const navFolders = (): readonly NavFolder[] => [
     to: "/blog",
     children: blogNavFolders(""),
   },
-  // A single-entry folder: drawn as one row, straight to its one screen.
-  {
-    id: "about",
-    labelKey: "nav.folders.about",
-    icon: InfoRoundedIcon,
-    singleEntry: true,
-  },
-  // The Development section — dev-only: the design gallery and the theme editor (`routes.tsx`'s `devRoutes`).
+  // The Development section — dev-only: the design gallery and the MDX editor (`routes.tsx`'s `devRoutes`).
   ...(import.meta.env.DEV
     ? [{ id: "development", labelKey: "nav.folders.development", icon: ConstructionRoundedIcon }]
     : []),

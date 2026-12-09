@@ -25,52 +25,44 @@ const folder = (name: string) => within(nav()).getByRole("button", { name });
 const link = (name: string) => within(nav()).queryByRole("link", { name });
 
 describe("the shipped sidebar", () => {
-  it("shows the top level: the Examples folder, the Blog, About as one row, the Development folder", () => {
+  it("shows the top level: the Blog (a page of its own) and the Development folder", () => {
     renderAt("/");
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "false");
     expect(link("Blog")).toHaveAttribute("href", "/blog");
     expect(folder("Open Blog")).toHaveAttribute("aria-expanded", "false");
-    expect(link("About")).toHaveAttribute("href", "/about");
     expect(folder("Development")).toHaveAttribute("aria-expanded", "false");
-    expect(link("Items")).toBeNull();
+    expect(link("Design system")).toBeNull();
   });
 
   it("opens the chain to the route's screen and marks it the current page", () => {
-    renderAt("/items/new");
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "true");
-    expect(link("New item")).toHaveAttribute("aria-current", "page");
-    expect(link("Items")).not.toHaveAttribute("aria-current");
-    expect(folder("Development")).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("marks a top-level row current by an exact match only", () => {
-    renderAt("/about");
-    expect(link("About")).toHaveAttribute("aria-current", "page");
+    renderAt("/dev/design");
+    expect(folder("Development")).toHaveAttribute("aria-expanded", "true");
+    expect(link("Design system")).toHaveAttribute("aria-current", "page");
+    expect(folder("Open Blog")).toHaveAttribute("aria-expanded", "false");
   });
 
   it("opens one folder at a time, and a second click shuts it", async () => {
     const user = userEvent.setup();
     renderAt("/");
-    await user.click(folder("Examples"));
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "true");
+    await user.click(folder("Open Blog"));
+    expect(folder("Close Blog")).toHaveAttribute("aria-expanded", "true");
     await user.click(folder("Development"));
     expect(folder("Development")).toHaveAttribute("aria-expanded", "true");
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "false");
+    expect(folder("Open Blog")).toHaveAttribute("aria-expanded", "false");
     await user.click(folder("Development"));
     expect(folder("Development")).toHaveAttribute("aria-expanded", "false");
   });
 
   it("follows a navigation to a screen under another folder", async () => {
     const user = userEvent.setup();
-    renderAt("/items", undefined, <Link to="/dev/design">go to the gallery</Link>);
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "true");
+    renderAt("/blog/getting-started/first-steps", undefined, <Link to="/dev/design">go to the gallery</Link>);
+    expect(folder("Close Blog")).toHaveAttribute("aria-expanded", "true");
     await user.click(screen.getByRole("link", { name: "go to the gallery" }));
     expect(folder("Development")).toHaveAttribute("aria-expanded", "true");
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "false");
+    expect(folder("Open Blog")).toHaveAttribute("aria-expanded", "false");
   });
 
   it("has no WCAG A / AA violations, folders open", async () => {
-    renderAt("/items/new");
+    renderAt("/blog/getting-started/first-steps");
     await expectNoAxeViolations(nav());
   });
 });
@@ -117,15 +109,15 @@ describe("a deeper tree", () => {
     {
       kind: "folder",
       id: "top",
-      labelKey: "nav.folders.examples",
+      labelKey: "nav.folders.blog",
       icon,
       children: [
         {
           kind: "folder",
           id: "inner",
-          labelKey: "nav.folders.about",
+          labelKey: "nav.folders.development",
           icon,
-          children: [{ kind: "screen", id: "/deep", labelKey: "nav.newItem", icon, to: "/deep" }],
+          children: [{ kind: "screen", id: "/deep", labelKey: "nav.designSystem", icon, to: "/deep" }],
         },
       ],
     },
@@ -133,9 +125,9 @@ describe("a deeper tree", () => {
 
   it("opens every folder above a nested screen, and nests each level's rows as a list in its item", () => {
     renderAt("/deep", tree);
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "true");
-    expect(folder("About")).toHaveAttribute("aria-expanded", "true");
-    const row = link("New item")!;
+    expect(folder("Blog")).toHaveAttribute("aria-expanded", "true");
+    expect(folder("Development")).toHaveAttribute("aria-expanded", "true");
+    const row = link("Design system")!;
     expect(row).toHaveAttribute("aria-current", "page");
     // ul > li > ul > li > ul > li > a
     expect(row.closest("li")?.parentElement?.closest("li")?.parentElement?.closest("li")).not.toBeNull();
@@ -144,20 +136,20 @@ describe("a deeper tree", () => {
   it("closes a folder's descendants with it", async () => {
     const user = userEvent.setup();
     renderAt("/deep", tree);
-    await user.click(folder("Examples"));
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "false");
-    await user.click(folder("Examples"));
-    expect(folder("About")).toHaveAttribute("aria-expanded", "false");
+    await user.click(folder("Blog"));
+    expect(folder("Blog")).toHaveAttribute("aria-expanded", "false");
+    await user.click(folder("Blog"));
+    expect(folder("Development")).toHaveAttribute("aria-expanded", "false");
   });
 
   it("with expandAll, opens every folder and toggles each on its own", async () => {
     const user = userEvent.setup();
     renderAt("/nowhere", tree, undefined, true);
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "true");
-    expect(folder("About")).toHaveAttribute("aria-expanded", "true");
-    expect(link("New item")).toHaveAttribute("href", "/deep");
-    await user.click(folder("About"));
-    expect(folder("About")).toHaveAttribute("aria-expanded", "false");
-    expect(folder("Examples")).toHaveAttribute("aria-expanded", "true");
+    expect(folder("Blog")).toHaveAttribute("aria-expanded", "true");
+    expect(folder("Development")).toHaveAttribute("aria-expanded", "true");
+    expect(link("Design system")).toHaveAttribute("href", "/deep");
+    await user.click(folder("Development"));
+    expect(folder("Development")).toHaveAttribute("aria-expanded", "false");
+    expect(folder("Blog")).toHaveAttribute("aria-expanded", "true");
   });
 });

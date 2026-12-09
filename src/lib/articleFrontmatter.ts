@@ -69,19 +69,6 @@ export type ArticleFrontmatter = {
 
 export type ArticleFileKind = "article" | "folder";
 
-/**
- * **The in-app pages' folder** — `articles/app-pages/`: MDX the app links to
- * itself (the optional Privacy Policy and Cookies Notice,
- * `.claude/rules/legal-pages.md`), checked and compiled like an article (and
- * opened by an MDX editor like one) but **not part of the Blog**: not in its
- * index, its sidebar folder or at `/blog/app-pages/…`. Their pages are
- * `/privacy` and `/cookies` (`views/legal/`).
- */
-export const APP_PAGES_FOLDER = "app-pages";
-
-/** Whether an article's or a folder's path is an in-app page's (or the folder itself). */
-export const isAppPagePath = (path: string): boolean => path === APP_PAGES_FOLDER || path.startsWith(`${APP_PAGES_FOLDER}/`);
-
 /** Every key the schema knows, in the order a file lists them. */
 export const FRONTMATTER_KEYS = [
   "title",

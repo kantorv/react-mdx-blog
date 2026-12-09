@@ -8,10 +8,6 @@ import { searchForWorkspaceRoot } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
 
 import { blogArticles } from './plugins/blogArticles.ts'
-import { loadSiteEnv, siteOperator } from './plugins/siteOperator.ts'
-import { defaultLanguage, supportedLanguages } from './src/languages.ts'
-import { legalPagesConfigured, unknownSiteVariables } from './src/lib/siteOperator.ts'
-import { TEST_SITE_ENV } from './src/test/siteOperator.ts'
 import { mdxEditorStorage } from './plugins/mdxEditorStorage.ts'
 
 const nodeModules = fileURLToPath(new URL('./node_modules', import.meta.url))
@@ -22,24 +18,6 @@ const nodeModules = fileURLToPath(new URL('./node_modules', import.meta.url))
   `blogArticles` reads it instead, into `virtual:blog-articles`.
 */
 const mdxPlugin = mdx({ mdExtensions: [], include: /\.mdx$/, remarkPlugins: [remarkFrontmatter, remarkGfm] })
-
-/*
-  The optional legal pages (`.claude/rules/legal-pages.md`): the privacy
-  address they give comes from `SITE_*` variables — the environment, or
-  `.env` / `.env.local` — never from the repository. Without them the build
-  has no legal pages (no route, no chunk, no link: `__LEGAL_PAGES__`); some
-  but not all fails here. A language's own value is `<VARIABLE>_<LANG>`; a
-  `SITE_*` variable read by none (a typo) is warned of. Vitest reads fixed
-  values (`src/test/siteOperator.ts`), so the tests are the same everywhere.
-*/
-const siteEnv = process.env.VITEST ? TEST_SITE_ENV : loadSiteEnv(process.cwd())
-const legalPages = legalPagesConfigured(siteEnv)
-if (!process.env.VITEST) {
-  const unknown = unknownSiteVariables(siteEnv, supportedLanguages, defaultLanguage)
-  if (unknown.length > 0) {
-    console.warn(`SITE_* variables the build reads none of, ignored: ${unknown.join(', ')} — a language's own value is <VARIABLE>_<LANG> (.claude/rules/legal-pages.md).`)
-  }
-}
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
@@ -64,9 +42,7 @@ export default defineConfig({
     editor reads an article's source that way) — then React, over `.mdx` too.
   */
   plugins: [
-    blogArticles({ dir: 'src/views/blog/articles', appPages: legalPages }),
-    // Ahead of the MDX compiler: it fills the legal pages' placeholders in their source.
-    siteOperator({ dir: 'src/views/blog/articles', env: siteEnv, enabled: legalPages }),
+    blogArticles({ dir: 'src/views/blog/articles' }),
     {
       ...mdxPlugin,
       enforce: 'pre',
@@ -76,8 +52,8 @@ export default defineConfig({
     // The MDX editor's storage (`.claude/rules/mdx-editor.md`): the dev server only, and only under `yarn mdx-editor`.
     mdxEditorStorage({ dir: 'src/views/blog/articles' }),
   ],
-  // The footer's version, and whether the build has the legal pages (`src/globals.d.ts`). Vitest honours `define` too.
-  define: { __APP_VERSION__: JSON.stringify(version), __LEGAL_PAGES__: JSON.stringify(legalPages) },
+  // The footer's version (`src/globals.d.ts`). Vitest honours `define` too.
+  define: { __APP_VERSION__: JSON.stringify(version) },
   /*
     Pre-bundle what every screen imports, not only what `index.html` reaches:
     the design gallery is a lazy, dev-only route, so without this its MUI

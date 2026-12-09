@@ -12,14 +12,6 @@
  * 3. **One chunk per article** — every published article's phrase is in the
  *    chunk named after its file (`assets/<name>-<hash>.js`).
  *
- * The legal pages (`app-pages/` — the optional Privacy Policy and Cookies
- * Notice, `.claude/rules/legal-pages.md`) ship only in a build whose site
- * operator is configured — read here as the build reads it, so run this with
- * the same `SITE_*` environment (or `.env.local`) as `yarn build`. With them,
- * each is in its own chunk with no placeholder left; without them, nothing of
- * their text and no chunk of theirs (nor the screen's) ships, as a draft's
- * does not.
- *
  * A phrase is the first line of a body's prose, cut where the compiled output
  * would split or escape it. Node runs the shared frontmatter reader as it is
  * (type stripping), so this reads the files exactly as the build does.
@@ -30,9 +22,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { readArticlesDir } from "../plugins/blogArticles.ts";
-import { loadSiteEnv } from "../plugins/siteOperator.ts";
-import { isAppPagePath, readArticleFiles, splitFrontmatter } from "../src/lib/articleFrontmatter.ts";
-import { legalPagesConfigured, OPERATOR_PLACEHOLDERS } from "../src/lib/siteOperator.ts";
+import { readArticleFiles, splitFrontmatter } from "../src/lib/articleFrontmatter.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIST = join(ROOT, "dist");
@@ -40,7 +30,6 @@ const DIST = join(ROOT, "dist");
 const files = readArticlesDir(join(ROOT, "src/views/blog/articles"));
 const textOf = new Map(files.map((file) => [file.name.replace(/\.mdx$/, ""), file.text]));
 const { entries } = readArticleFiles(files);
-const legalPages = legalPagesConfigured(loadSiteEnv(ROOT));
 
 /**
  * A phrase from a body as the build writes it: the first line of prose (not
@@ -93,30 +82,8 @@ for (const draft of drafts) {
   }
 }
 
-// The legal pages. Without a site operator: nothing of theirs ships — no body, no chunk, not the screen's.
-const appPages = entries.filter((entry) => isAppPagePath(entry.path) && entry.hasBody && entry.kind === "article");
-const chunkOf = (file) => (name) => name.startsWith(`assets/${file.split("/").at(-1)}-`) && name.endsWith(".js");
-const unshipped = legalPages ? [] : appPages;
-for (const page of unshipped) {
-  const phrase = phraseOf(page.file);
-  if (phrase !== undefined) for (const name of where(phrase)) problems.push(`a legal page is in a build without its site operator — ${name}: "${phrase}" (articles/${page.file}.mdx)`);
-}
-const legalChunks = built.filter((file) => chunkOf("LegalMain")(file.name) || appPages.some((page) => chunkOf(page.file)(file.name)));
-if (!legalPages) {
-  for (const file of legalChunks) problems.push(`a legal page's chunk is in a build without its site operator — ${file.name}`);
-  if (problems.length > 0) problems.push("(was dist/ built with SITE_PRIVACY_EMAIL? Then run this with it too.)");
-} else {
-  // With one: the screen's chunk, and no placeholder left in any of theirs (the bodies' own chunks: 2 and 3 below).
-  if (!legalChunks.some((file) => chunkOf("LegalMain")(file.name))) problems.push("a build with the legal pages has no LegalMain chunk");
-  for (const file of legalChunks) {
-    for (const placeholder of Object.keys(OPERATOR_PLACEHOLDERS)) {
-      if (file.text.includes(`%${placeholder}%`)) problems.push(`${file.name}: %${placeholder}% is left unfilled`);
-    }
-  }
-}
-
 // 2 and 3. Each published body in a chunk of its own — the one named after its file — and none in the entry.
-const published = entries.filter((entry) => !entry.draft && entry.hasBody && entry.kind === "article" && !unshipped.includes(entry));
+const published = entries.filter((entry) => !entry.draft && entry.hasBody && entry.kind === "article");
 let measured = 0;
 for (const article of published) {
   const phrase = phraseOf(article.file, { quoted: true });
@@ -132,6 +99,5 @@ for (const article of published) {
 
 if (problems.length > 0) fail(`\n${problems.join("\n")}`);
 console.log(
-  `check-dist-blog: ${drafts.length} draft file(s) absent; ${measured} of ${published.length} published bodies measured, each in its own chunk, none in ${entryName}; ` +
-    (legalPages ? `the legal pages in, ${legalChunks.length} chunk(s), every placeholder filled.` : `no legal page (no SITE_PRIVACY_EMAIL): ${appPages.length} document(s) absent.`),
+  `check-dist-blog: ${drafts.length} draft file(s) absent; ${measured} of ${published.length} published bodies measured, each in its own chunk, none in ${entryName}.`,
 );

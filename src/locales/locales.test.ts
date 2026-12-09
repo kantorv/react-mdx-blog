@@ -35,21 +35,9 @@ describe("translation catalogs", () => {
   });
 
   it("leave no string untranslated in Hebrew", () => {
-    // Language names are written in each catalog's language, so `language.*` differs anyway.
-    // Brands, written alike in every language: the sample marketplace's name, its product page's and its skill's.
-    const identicalOnPurpose = new Set<string>([
-      "templates.skills.brand",
-      "pages.skillsProduct",
-      "pages.skillsSkill",
-      "templates.skills.skill.name",
-      // The library pages': a product name, and a unit written alike in both.
-      "templates.libraries.os.windows",
-      "templates.libraries.kb",
-      // The startup sites': a unit written alike in both.
-      "templates.startups.pictures.ms",
-      // The AI chat apps': a draft's place among its drafts, "2 / 3", written alike in both.
-      "templates.aiChat.draftOf",
-    ]);
+    // Language names are written in each catalog's language, so `language.*` differs anyway. A brand or unit
+    // written alike in every language goes here.
+    const identicalOnPurpose = new Set<string>([]);
     const untranslated = leafKeys(en).filter((key) => !identicalOnPurpose.has(key) && read(en, key) === read(he, key));
     expect(untranslated).toEqual([]);
   });

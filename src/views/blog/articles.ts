@@ -3,7 +3,7 @@ import type { MDXContent } from "mdx/types";
 import { articles as manifest } from "virtual:blog-articles";
 
 import { supportedLanguages, type AppLanguage } from "../../languages";
-import { APP_PAGES_FOLDER, isAppPagePath, type ArticleFrontmatter } from "../../lib/articleFrontmatter";
+import { type ArticleFrontmatter } from "../../lib/articleFrontmatter";
 import type { LocalizedText } from "../../lib/localizedText";
 
 /**
@@ -35,11 +35,6 @@ import type { LocalizedText } from "../../lib/localizedText";
  * The article's title is its page's `h1` (the screen renders it), so the
  * document itself starts below it, at `##`. The how-to is itself an article:
  * `articles/writing-an-article/guide.mdx`.
- *
- * **`articles/app-pages/` is not the Blog's** (`isAppPagePath`): the legal
- * pages live there, so they are checked and compiled like articles, but no
- * list here holds them — `appPageFiles` / `appPageDocument` are their way in
- * (`views/legal/`).
  */
 
 export type BlogFolder = {
@@ -151,7 +146,7 @@ const compareBlogFolders = (a: BlogFolder, b: BlogFolder): number =>
   (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY) || byEnglishTitle(a, b);
 
 export const BLOG_ARTICLES: readonly BlogArticleEntry[] = [...grouped]
-  .filter(([key]) => key.startsWith("article:") && !isAppPagePath(key.slice("article:".length)))
+  .filter(([key]) => key.startsWith("article:"))
   .map(([, files]): BlogArticleEntry => {
     const english = englishOf(files);
     return {
@@ -180,7 +175,7 @@ export const BLOG_FOLDERS: readonly BlogFolder[] = (() => {
     const parts = parentOf(article.path).split("/").filter(Boolean);
     for (let depth = 1; depth <= parts.length; depth += 1) paths.add(parts.slice(0, depth).join("/"));
   }
-  for (const entry of manifest) if (entry.kind === "folder" && entry.path !== "" && !isAppPagePath(entry.path)) paths.add(entry.path);
+  for (const entry of manifest) if (entry.kind === "folder" && entry.path !== "") paths.add(entry.path);
   return [...paths]
     .map((path): BlogFolder => {
       const files = grouped.get(`folder:${path}`);
@@ -244,17 +239,11 @@ for (const entry of manifest) {
   documents.get(key)!.set(entry.language, lazyDocument(entry.load));
 }
 
-/** The Blog's article files' paths and languages, translations with no body included — for the registry's test. The in-app pages (`app-pages/`) are not the Blog's. */
+/** The Blog's article files' paths and languages, translations with no body included — for the registry's test. */
 export const articleFiles = (): { path: string; language: AppLanguage; hasBody: boolean }[] =>
   manifest
-    .filter((entry) => entry.kind === "article" && !isAppPagePath(entry.path))
+    .filter((entry) => entry.kind === "article")
     .map(({ path, language, hasBody }) => ({ path, language, hasBody }));
-
-/** The in-app pages' files — `app-pages/privacy`, in each language it has — for the legal pages and their tests. Empty in a build without them. */
-export const appPageFiles = (): { path: string; language: AppLanguage; hasBody: boolean; title: string; summary?: string }[] =>
-  manifest
-    .filter((entry) => entry.kind === "article" && isAppPagePath(entry.path))
-    .map(({ path, language, hasBody, meta }) => ({ path, language, hasBody, title: meta.title, summary: meta.summary }));
 
 const documentOf = (
   key: string,
@@ -273,9 +262,6 @@ const documentOf = (
  * which it is, so the screen can pin an English fallback left to right.
  */
 export const articleDocument = (path: string, language: AppLanguage) => documentOf(`article:${path}`, language);
-
-/** An in-app page's document — `app-pages/<page>` — in `language`, or its English one. The Blog does not list these. */
-export const appPageDocument = (page: string, language: AppLanguage) => documentOf(`article:${APP_PAGES_FOLDER}/${page}`, language);
 
 /** A folder's introduction — its `index.mdx`'s body (`""`, the Blog's own index) — or `undefined` for none. */
 export const folderDocument = (path: string, language: AppLanguage) => documentOf(`folder:${path}`, language);

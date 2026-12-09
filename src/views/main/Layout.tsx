@@ -18,7 +18,6 @@ import { SHELL_OPTIONS } from './shellOptions';
 import { useShellCompact } from './shellCompact';
 import { asksCollapsedSidebar, asksExpandedSidebar, screenIdOf, sidebarScopeOf } from './routeHandle';
 import { folderContents } from './navTree';
-import { TemplateNavigator } from '../templates/catalog/TemplateNavigator';
 import { BrandLink } from './BrandLink';
 import { SkipLink } from './SkipLink';
 import { useShellPage } from './shellPage';
@@ -141,8 +140,8 @@ const DefaultLayout = () => {
         asksCollapsedSidebar(matches),
         asksExpandedSidebar(matches),
     );
-    // A scoped screen (the Templates pages) shows only that folder's contents, every folder open.
-    const sidebarTree = sidebarScope === 'templates' ? folderContents('templates') : undefined;
+    // A scoped screen (`handle.sidebarScope`) shows only that folder's contents, every folder open.
+    const sidebarTree = sidebarScope !== undefined ? folderContents(sidebarScope) : undefined;
     const sidebarExpandAll = sidebarScope !== undefined;
 
     const footer = SHELL_OPTIONS.footer;
@@ -236,8 +235,6 @@ const DefaultLayout = () => {
                     </Box>
                 </Box>
 
-                {/* On the Templates pages, the floating previous/next navigator (`TemplateNavigator`). */}
-                {sidebarScope === 'templates' && <TemplateNavigator />}
                 {footer && <Footer />}
             </Box>
         </PageTitleContext.Provider>

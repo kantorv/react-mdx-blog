@@ -12,7 +12,7 @@ import { SHELL_OPTIONS } from "./shellOptions";
 
 describe("the shell", () => {
   it("renders the header, the sidebar and one main — and no footer, which the boilerplate leaves off", () => {
-    renderApp("/items");
+    renderApp("/settings/appearance");
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getAllByRole("main")).toHaveLength(1);
@@ -31,18 +31,17 @@ describe("the shell", () => {
     });
 
     it("shows the footer with the app's version, and publishes its height", () => {
-      renderApp("/items");
+      renderApp("/settings/appearance");
       expect(screen.getByRole("contentinfo")).toBeInTheDocument();
-      // The legal pages' links come before it when the build has them (`views/legal/legalPages.test.tsx`).
       expect(screen.getByTestId("layout-footer-version")).toHaveTextContent(/^v\d+\.\d+\.\d+$/);
       expect(getComputedStyle(screen.getByTestId("layout-root")).getPropertyValue(SHELL_FOOTER_HEIGHT_VAR)).toBe(`${FOOTER_HEIGHT_PX}px`);
     });
   });
 
   it("titles the page from the route, and names main by it", async () => {
-    renderApp("/items/new");
-    await waitFor(() => expect(document.title).toBe("New item — My App"));
-    expect(screen.getByRole("main", { name: "New item" })).toBeInTheDocument();
+    renderApp("/no/such/page");
+    await waitFor(() => expect(document.title).toBe("Page not found — My App"));
+    expect(screen.getByRole("main", { name: "Page not found" })).toBeInTheDocument();
   });
 
   it("adds the record a screen reports: a Settings tab", async () => {
@@ -51,17 +50,17 @@ describe("the shell", () => {
   });
 
   it("has exactly one h1: the screen's own when it renders one", () => {
-    renderApp("/items");
+    renderApp("/settings/appearance");
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent("Items");
+    expect(headings[0]).toHaveTextContent("Settings");
     expect(screen.queryByTestId("layout-page-heading")).toBeNull();
   });
 
   it("titles the page in Hebrew under Hebrew", async () => {
     await i18n.changeLanguage("he");
-    renderApp("/about");
-    await waitFor(() => expect(document.title).toBe("אודות — האפליקציה שלי"));
+    renderApp("/settings/appearance");
+    await waitFor(() => expect(document.title).toBe("מראה — הגדרות — האפליקציה שלי"));
   });
 
   it("answers an unknown address with the not-found page, inside the shell", async () => {
@@ -73,14 +72,14 @@ describe("the shell", () => {
 
   it("moves the focus to the new page's heading after a navigation", async () => {
     const user = userEvent.setup();
-    renderApp("/items");
-    await user.click(screen.getByRole("link", { name: "About" }));
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "About" })).toHaveFocus());
+    renderApp("/settings/appearance");
+    await user.click(screen.getByRole("link", { name: "Blog" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Blog" })).toHaveFocus());
   });
 
   it("sends the skip link's focus to main", async () => {
     const user = userEvent.setup();
-    renderApp("/items");
+    renderApp("/settings/appearance");
     await user.click(screen.getByRole("link", { name: "Skip to main content" }));
     expect(screen.getByRole("main")).toHaveFocus();
   });
@@ -96,7 +95,7 @@ describe("the shell", () => {
   });
 
   it("has a page's structure and no WCAG A / AA violations", async () => {
-    renderApp("/items/new");
+    renderApp("/settings/appearance");
     await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
   });
 });
@@ -105,14 +104,14 @@ describe("under the breakpoint", () => {
   it("puts the sidebar in a drawer the header opens, and closes it on a navigation", async () => {
     stubNarrowViewport();
     const user = userEvent.setup();
-    const { router } = renderApp("/items");
+    const { router } = renderApp("/settings/appearance");
     expect(screen.queryByRole("navigation", { name: "Main navigation" })).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Open navigation" }));
     const drawer = await screen.findByRole("dialog", { name: "Main navigation" });
-    await user.click(within(drawer).getByRole("link", { name: "About" }));
+    await user.click(within(drawer).getByRole("link", { name: "Blog" }));
 
-    expect(router.state.location.pathname).toBe("/about");
+    expect(router.state.location.pathname).toBe("/blog");
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Main navigation" })).toBeNull());
   });
 
@@ -127,12 +126,10 @@ describe("the home page", () => {
   it("links a card to each section's first screen", () => {
     renderApp("/");
     const main = screen.getByRole("main");
-    expect(within(main).getByRole("link", { name: "Examples" })).toHaveAttribute("href", "/items");
-    // The Templates folder is a page of its own too, its index: its card goes there.
-    expect(within(main).getByRole("link", { name: "Templates" })).toHaveAttribute("href", "/templates");
     // The Blog's folder is a page of its own: its card goes there.
     expect(within(main).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
-    expect(within(main).getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
+    // A plain folder's card goes to its first screen (Vitest runs in dev, so Development is there).
+    expect(within(main).getByRole("link", { name: "Development" })).toHaveAttribute("href", "/dev/design");
     // Settings is the app's own chrome, not a section.
     expect(within(main).queryByRole("link", { name: "Settings" })).toBeNull();
   });

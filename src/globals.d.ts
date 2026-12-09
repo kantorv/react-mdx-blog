@@ -1,9 +1,6 @@
 /** The app's version, from `package.json` — defined by `vite.config.ts`. */
 declare const __APP_VERSION__: string;
 
-/** Whether this build has the legal pages (`SITE_PRIVACY_EMAIL` set) — defined by `vite.config.ts`; read through `views/legal/legalPages.ts`. */
-declare const __LEGAL_PAGES__: boolean;
-
 /** The Blog's manifest, made by `plugins/blogArticles.ts` from `src/views/blog/articles/` (`.claude/rules/blog.md`). */
 declare module "virtual:blog-articles" {
   import type { ArticleManifestEntry } from "./lib/articleFrontmatter";

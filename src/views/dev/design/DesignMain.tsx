@@ -5,9 +5,8 @@ import { useParams } from "react-router";
 import DesignGallery from "../../../design-system/gallery/DesignGallery";
 import { useThemeChoice } from "../../../theme/themeChoice";
 import { useOwnPageHeading } from "../../main/pageTitle";
-import { blocksTier } from "./blocksTier";
 
-/** A page — `/dev/design/<section>/<component>`, `/dev/design/patterns/<section>/<component>`, `/dev/design/blocks/<family>/<block>`. */
+/** A page — `/dev/design/<section>/<component>`, `/dev/design/patterns/<section>/<component>`. */
 const sectionPath = (page: string) => `/dev/design/${page.split("/").map(encodeURIComponent).join("/")}`;
 
 /**
@@ -15,11 +14,8 @@ const sectionPath = (page: string) => `/dev/design/${page.split("/").map(encodeU
  * of the design system and its variations, one page each, opened on the
  * reader's own theme and scheme. `/dev/design` and an unknown page land on
  * the first. Reached only through `routes.tsx`'s Development routes, so it
- * never ships. The app's own components (`src/blocks/`) are a third tier,
- * Blocks, discovered here (`blocksTier.ts`) and handed in as `tiers`.
+ * never ships.
  */
-/** The tiers the route hands the gallery after its own Base and Patterns. */
-const TIERS = [blocksTier];
 
 export default function DesignMain() {
   const page = useParams()["*"]?.replace(/\/+$/, "");
@@ -36,7 +32,6 @@ export default function DesignMain() {
         startPath="/dev/design"
         initialThemeId={themeId}
         initialMode={resolved === "dark" ? "dark" : "light"}
-        tiers={TIERS}
       />
     </Box>
   );

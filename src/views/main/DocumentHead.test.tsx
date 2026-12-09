@@ -28,12 +28,12 @@ afterEach(() => {
 
 describe("the document's head", () => {
   it("gives a screen with nothing of its own the app's description, the site's share image words, and its name", async () => {
-    renderApp("/about");
-    await waitFor(() => expect(document.title).toBe("About — My App"));
+    renderApp("/settings/appearance");
+    await waitFor(() => expect(document.title).toBe("Appearance — Settings — My App"));
     expect(document.head.querySelectorAll("title")).toHaveLength(1);
     expect(content('meta[name="description"]')).toBe(en.app.description);
     expect(content('meta[property="og:type"]')).toBe("website");
-    expect(content('meta[property="og:title"]')).toBe("About");
+    expect(content('meta[property="og:title"]')).toBe("Appearance");
     expect(content('meta[property="og:site_name"]')).toBe("My App");
     expect(content('meta[property="og:locale"]')).toBe("en_US");
     expect(all('meta[property="og:locale:alternate"]')).toEqual(["he_IL"]);
@@ -50,14 +50,14 @@ describe("the document's head", () => {
 
   it("with VITE_SITE_URL, writes the canonical, the alternates and the site's share image, absolute", async () => {
     vi.stubEnv("VITE_SITE_URL", "https://example.org");
-    renderApp("/about");
-    await waitFor(() => expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://example.org/about/"));
+    renderApp("/settings/appearance");
+    await waitFor(() => expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://example.org/settings/appearance/"));
     expect(hrefs('link[rel="alternate"]')).toEqual([
-      ["en", "https://example.org/about/"],
-      ["he", "https://example.org/he/about/"],
-      ["x-default", "https://example.org/about/"],
+      ["en", "https://example.org/settings/appearance/"],
+      ["he", "https://example.org/he/settings/appearance/"],
+      ["x-default", "https://example.org/settings/appearance/"],
     ]);
-    expect(content('meta[property="og:url"]')).toBe("https://example.org/about/");
+    expect(content('meta[property="og:url"]')).toBe("https://example.org/settings/appearance/");
     expect(content('meta[property="og:image"]')).toMatch(/^https:\/\/example\.org\/.*default.*\.png(\?.*)?$/);
     expect(content('meta[property="og:image:alt"]')).toBe(en.app.shareImageAlt);
     expect(content('meta[name="twitter:card"]')).toBe("summary_large_image");
@@ -91,7 +91,7 @@ describe("the document's head", () => {
 
   it("gives a Hebrew screen the app's Hebrew description", async () => {
     await i18n.changeLanguage("he");
-    renderApp("/about");
+    renderApp("/settings/appearance");
     await waitFor(() => expect(content('meta[name="description"]')).toBe(he.app.description));
   });
 

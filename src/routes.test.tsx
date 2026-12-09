@@ -44,28 +44,6 @@ describe("the route table", () => {
     expect(children[children.length - 1].path).toBe("*");
   });
 
-  it("serves a template's page by the shell, inside the templates' frame, not the shell's not-found", () => {
-    const matches = matchRoutes(appRoutes, "/templates/sign-in") ?? [];
-    const frame = appRoutes[1].children?.[0];
-    expect(matches.map((match) => match.route)).toEqual([appRoutes[1], frame, frame?.children?.find((route) => route.path === "/templates/sign-in")]);
-    expect(frame?.handle).toMatchObject({ sidebar: "expanded", sidebarScope: "templates" });
-  });
-
-  it("serves the Templates folder's pages — the index and each section's lobby — by routes of their own", () => {
-    const folderPages = (nodes: readonly NavTreeNode[]): string[] =>
-      nodes.flatMap((node) => [...(node.kind === "folder" && node.to !== undefined ? [node.to] : []), ...folderPages(node.children ?? [])]);
-    const pages = folderPages(navTree()).filter((to) => to.startsWith("/templates"));
-    expect(pages).toEqual(["/templates", "/templates/product-page", "/templates/libraries", "/templates/startups", "/templates/ai-chat"]);
-    for (const to of pages) {
-      const matches = matchRoutes(appRoutes, to) ?? [];
-      expect(matches[matches.length - 1]?.route.path, to).toBe(to);
-    }
-  });
-
-  it("ranks /items/new above /items/:itemId", () => {
-    const matches = matchRoutes(appRoutes, "/items/new") ?? [];
-    expect(matches[matches.length - 1].route.path).toBe("/items/new");
-  });
 });
 
 /*

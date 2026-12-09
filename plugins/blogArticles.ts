@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import type { Plugin } from "vite";
 
-import { isAppPagePath, readArticleFiles, type ArticleSourceFile } from "../src/lib/articleFrontmatter.ts";
+import { readArticleFiles, type ArticleSourceFile } from "../src/lib/articleFrontmatter.ts";
 
 /**
  * **The Blog's manifest** — a Vite plugin that reads every file
@@ -37,10 +37,6 @@ import { isAppPagePath, readArticleFiles, type ArticleSourceFile } from "../src/
  *   the error overlay; a folder without an `index.mdx` is a warning.
  * - **In `yarn dev`** adding, removing or editing an article reloads the
  *   manifest.
- * - **The in-app pages** (`app-pages/` — the optional Privacy Policy and
- *   Cookies Notice) are checked always but listed only with `appPages`: a
- *   build whose site operator is not configured has no legal pages, so no
- *   entry and no chunk (`src/lib/siteOperator.ts`, `.claude/rules/legal-pages.md`).
  */
 
 const MODULE_ID = "virtual:blog-articles";
@@ -52,7 +48,7 @@ export const readArticlesDir = (dir: string): ArticleSourceFile[] =>
     .filter((name) => name.endsWith(".mdx"))
     .map((name) => ({ name: name.split(sep).join("/"), text: readFileSync(join(dir, name), "utf8") }));
 
-export function blogArticles({ dir, appPages = true }: { dir: string; appPages?: boolean }): Plugin {
+export function blogArticles({ dir }: { dir: string }): Plugin {
   const articlesDir = resolve(dir);
   let root = process.cwd();
   let includeDrafts = true;
@@ -79,7 +75,7 @@ export function blogArticles({ dir, appPages = true }: { dir: string; appPages?:
       if (errors.length > 0) this.error(`The Blog's articles do not pass (src/views/blog/articles/):\n${errors.join("\n")}`);
 
       const lines = entries
-        .filter((entry) => (includeDrafts || !entry.draft) && (appPages || !isAppPagePath(entry.path)))
+        .filter((entry) => includeDrafts || !entry.draft)
         .map(({ file, path, language, kind, meta, hasBody, draft }) => {
           const source = `/${relative(root, join(articlesDir, `${file}.mdx`)).split(sep).join("/")}`;
           const load = hasBody ? `() => import(${JSON.stringify(source)})` : "undefined";

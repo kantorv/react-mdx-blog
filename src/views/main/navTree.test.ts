@@ -99,17 +99,10 @@ describe("folderPath and folderChain", () => {
 
 describe("folderContents and allFolderIds", () => {
   it("is a folder's sub-folders and screens without the folder itself, and every folder id under them", () => {
-    const contents = folderContents("templates");
-    expect(contents.some((node) => node.id === "templates")).toBe(false);
-    expect(contents.filter((node) => node.kind === "folder").map((node) => node.id)).toEqual([
-      "skills-marketplace",
-      "product-page",
-      "libraries",
-      "startups",
-      "ai-chat",
-    ]);
-    expect(contents.some((node) => node.kind === "screen" && node.to === "/templates/sign-in")).toBe(true);
-    expect(allFolderIds(contents)).toEqual(["skills-marketplace", "product-page", "libraries", "startups", "ai-chat"]);
+    const contents = folderContents("blog");
+    expect(contents.some((node) => node.id === "blog")).toBe(false);
+    expect(contents.filter((node) => node.kind === "folder").map((node) => node.id)).toEqual(["blog/getting-started", "blog/writing-an-article"]);
+    expect(allFolderIds(contents)).toEqual(["blog/getting-started", "blog/writing-an-article"]);
     expect(folderContents("nope")).toEqual([]);
   });
 });
@@ -173,14 +166,11 @@ describe("the shipped tree", () => {
     expect(new Set(routes).size).toBe(routes.length);
   });
 
-  it("is Examples, Templates, the Blog, About as one row, then Development (dev-only); Settings is not in it", () => {
+  it("is the Blog, then Development (dev-only); Settings is not in it", () => {
     const shipped = navTree();
     // Vitest runs with `import.meta.env.DEV` on, so the dev-only folder is there.
-    expect(ids(shipped)).toEqual(["folder:examples", "folder:templates", "folder:blog", "screen:/about", "folder:development"]);
-    expect(folderPath("/templates/sign-in")).toEqual(["templates"]);
+    expect(ids(shipped)).toEqual(["folder:blog", "folder:development"]);
     expect(folderPath("/dev/design")).toEqual(["development"]);
-    expect(folderPath("/dev/theme-editor")).toEqual(["development"]);
-    expect(folderPath("/items/new")).toEqual(["examples"]);
   });
 
   it("files the Blog's articles in its folders, read off the articles: each folder a page, the draft marked", () => {
