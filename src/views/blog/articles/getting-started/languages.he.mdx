@@ -1,0 +1,123 @@
+---
+title: הוספת שפה
+summary: שינויי הקוד, התרגומים והבדיקות שמוסיפים שפה לאתר — שלב אחר שלב.
+description: איך מוסיפים שפה לאתר תיעוד שהתחיל מהתבנית הזו — רשימת השפות, הקטלוג, המילים של MUI, תצוגות מקדימות של קישורים, המאמרים — והבדיקות שמוכיחות את זה.
+---
+
+שפה היא כמה שינויי קוד קטנים ועוד התרגומים, והבנייה מובילה אתכם דרך הקוד. האתר מגיע באנגלית ובעברית; העמוד הזה מוסיף שפה שלישית — ערבית, מימין לשמאל, כדוגמה — כפי שהיא נוסתה ונבדקה. שימו את קוד השפה שלכם בכל מקום שכתוב `ar`.
+
+## 1. ממה שפה עשויה
+
+| חלק | איפה | מה |
+| --- | --- | --- |
+| הרשימה | `src/languages.ts` | הקוד שלה, והאם היא נכתבת מימין לשמאל |
+| הקטלוג | `src/locales/ar.ts` | כל מילה בממשק של האתר עצמו |
+| הרישום | `src/i18n.ts` | הקטלוג, מחובר לאפליקציה |
+| השם שלה | `language.ar` בכל **אחד** מהקטלוגים | מה שבורר השפה מציג |
+| המילים של MUI | `src/theme/AppThemeWithLang.tsx` | מילים שהרכיבים של MUI אומרים בעצמם |
+| תצוגות מקדימות של קישורים | `src/views/main/documentHead.ts` | ה-`og:locale` של העמוד |
+| המאמרים | `*.ar.mdx` לצד כל מאמר | התיעוד עצמו |
+
+כל השאר בא מעצמו: הקידומת בכתובת (`/ar/...`), בורר השפה, כיוון העמוד והשיקוף שלו, התאריכים, העמודים הסטטיים, מפת האתר וקישורי `hreflang`, ועורך ה-MDX.
+
+## 2. הקוד, שלב אחר שלב
+
+**1. הוסיפו אותה לרשימה.** ב-`src/languages.ts`:
+
+```ts
+export const supportedLanguages = ["en", "he", "ar"] as const;
+export const rtlLanguages: readonly AppLanguage[] = ["he", "ar"]; // only if it reads right to left
+```
+
+עכשיו הריצו `yarn build`. הוא נכשל, וזו בדיוק הכוונה: כל שלב שנשאר הוא אחת השגיאות שלו, ב-`src/i18n.ts`,‏ `src/locales/en.ts`,‏ `src/theme/AppThemeWithLang.tsx` ו-`src/views/main/documentHead.ts`. כשהבנייה עוברת שוב, הקוד גמור.
+
+**2. כתבו את הקטלוג שלה.** העתיקו את הקטלוג העברי — הצורה שלו כבר נכונה — ושנו שתי שורות:
+
+```bash
+cp src/locales/he.ts src/locales/ar.ts
+```
+
+```ts
+const ar: typeof en = {   // was: const he: typeof en = {
+// …
+export default ar;        // was: export default he;
+```
+
+אחר כך החליפו כל מחרוזת עברית בשפה שלכם, כשהאנגלית לצדכם ב-`src/locales/en.ts`. הקטלוג מוקלד מול האנגלי, כך שמפתח חסר או מיותר מפיל את הבנייה. כתבו משפטים טבעיים ולא תרגום מילה במילה, והשאירו שמות מוצרים (MUI,‏ GitHub) באותיות לטיניות.
+
+**3. רשמו אותה.** ב-`src/i18n.ts`, ייבאו את הקטלוג והוסיפו אותו ל-`catalogs`:
+
+```ts
+import ar from "./locales/ar";
+// …
+const catalogs: Record<AppLanguage, typeof en> = { en, he, ar };
+```
+
+**4. תנו לה שם בכל קטלוג.** תחת `language`, כל קטלוג קורא לכל שפה במילים שלו:
+
+```ts
+language: { en: "English", he: "Hebrew", ar: "Arabic" },   // src/locales/en.ts
+language: { en: "אנגלית", he: "עברית", ar: "ערבית" },      // src/locales/he.ts
+language: { en: "الإنجليزية", he: "العبرية", ar: "العربية" }, // src/locales/ar.ts
+```
+
+**5. המילים של MUI עצמו.** כמה מילים באות מ-MUI עצמו — דפדוף בטבלה, חודשים בבורר תאריכים. ב-`src/theme/AppThemeWithLang.tsx`, הוסיפו את ה-locale של MUI לשפה:
+
+```ts
+import { arEG, enUS, heIL, type Localization } from "@mui/material/locale";
+// …
+const MUI_LOCALES: Record<AppLanguage, Localization> = { en: enUS, he: heIL, ar: arEG };
+```
+
+[מדריך הלוקליזציה של MUI](https://mui.com/material-ui/guides/localization/) מפרט את ה-locales שלו (`frFR`,‏ `deDE`,‏ `ruRU`,‏ `zhCN` ועוד הרבה). אם השפה שלכם לא שם, השתמשו ב-`enUS`: רק המילים המעטות האלה יישארו באנגלית.
+
+**6. תצוגות מקדימות של קישורים.** ב-`src/views/main/documentHead.ts`, הוסיפו את ה-`og:locale` שלה — השפה ומדינה, מחוברות בקו תחתון:
+
+```ts
+export const OG_LOCALES: Record<AppLanguage, string> = { en: "en_US", he: "he_IL", ar: "ar_AR" };
+```
+
+עכשיו `yarn build` עובר. הריצו `yarn dev`: בורר השפה מציג ערבית, ו-`/ar` מציג את האתר בה.
+
+## 3. המאמרים
+
+כל מאמר מקבל תרגום לצדו, שנקרא בקוד השפה לפני `.mdx`:
+
+```text
+src/views/blog/articles/
+  start.mdx             start.ar.mdx          the start page at /
+  index.mdx             index.ar.mdx          the Blog's own introduction
+  getting-started/
+    index.mdx           index.ar.mdx          the folder's name and summary
+    first-steps.mdx     first-steps.ar.mdx    an article
+```
+
+ה-frontmatter של תרגום מחזיק רק את המילים שלו — `title`,‏ `summary`, ואם יש לאנגלי, `description` ו-`imageAlt`. התאריך, התגיות, הסדר ותמונת השיתוף באים מהקובץ האנגלי; כתיבה שלהם בתרגום מפילה את הבנייה. בעורך ה-MDX, *Save as* עם שם שמסתיים ב-`.ar` (`first-steps.ar`) שומר את התרגום לצד הקובץ האנגלי שלו.
+
+עד שמאמר מתורגם, הקוראים עדיין מקבלים משהו:
+
+| מה קיים | מה קורא בערבית רואה |
+| --- | --- |
+| `first-steps.ar.mdx` עם גוף | המאמר בערבית |
+| `first-steps.ar.mdx` עם frontmatter בלבד | הכותרת בערבית מעל הטקסט האנגלי |
+| כלום | המאמר האנגלי, מסומן כאנגלית |
+
+**הבדיקות דורשות כל מאמר בכל שפה.** `src/views/blog/articles.test.ts` ‏("has every published article and folder in every language the app ships") נכשלת עד שלכל מאמר מפורסם יש תרגום עם גוף. זה הכלל הנכון לשפה גמורה. בזמן שתרגום בעבודה, אפשר להקל את הבדיקה הזו — זו בחירה של הפרויקט שלכם — אבל החזירו אותה כשהשפה גמורה.
+
+**תרשימים** במאמר מימין לשמאל נקראים טוב יותר כשהם זורמים באותו כיוון: כתבו `flowchart RL`, ותנו לכל תווית שפה אחת ([ציור תרשימים](/blog/writing-an-article/diagrams)).
+
+## 4. בדיקה
+
+```bash
+yarn test:run && yarn lint && yarn build && yarn check:blog-build
+VITE_SITE_URL=https://example.org yarn build:static && yarn check:static-build
+```
+
+הבנייה הסטטית כותבת עכשיו כל עמוד פעם אחת לכל שפה — עם ערבית, פי שלושה עמודים — והבדיקה מחזיקה כל אחד מהם בשפה, בכיוון ובתוכן שלו. אחר כך הסתכלו בדפדפן: עברו לשפה מהכותרת העליונה, ובדקו שהעמוד משתקף אם צריך, שהתאריכים נקראים בטבעיות, ושהטקסט בגופן שיש בו את האותיות שלה.
+
+## 5. כדאי לדעת
+
+- **גופנים.** אם בגופן של ערכת הנושא אין אותיות לכתב שלכם, הדפדפן נופל לגופן של המערכת. לגופן טוב יותר, הוסיפו חבילת גופן עם הכתב הזה וציינו אותה בערכת הנושא.
+- **ערכת נושא חדשה** (`yarn theme:bootstrap`) כותבת את השם שלה רק לקטלוגים האנגלי והעברי: הוסיפו אותו לשלכם ביד — הבנייה מציינת את המקום.
+- **אנגלית נשארת ברירת המחדל**, בכתובות בלי קידומת; השפות האחרות תחת `/<code>/`.
+- **הסרת שפה** — אתר בשפה אחת — היא שינוי גדול יותר מהוספה: הקוד של האפליקציה מצפה לשפה שנייה, ובדיקות רבות משתמשות בעברית בתור השפה השנייה שלהן. העמוד הזה עוד לא מכסה אותה.

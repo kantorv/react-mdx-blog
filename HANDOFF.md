@@ -14,7 +14,8 @@ tip / warning / danger). Since then: the API/props table stays a plain Markdown 
 are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — My App" (T08); the Git workflow rule is in `CLAUDE.md`
 (T09); the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10); and Mermaid has one way
 in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no downloads) with the article
-`writing-an-article/diagrams.mdx` (T12). Nothing is in progress and no decision is open.
+`writing-an-article/diagrams.mdx` (T12); and adding a language is a guided, compile-checked path with the article
+`getting-started/languages.mdx` (T13). Nothing is in progress and no decision is open.
 
 ## How we work (agreed with the user)
 
@@ -44,7 +45,11 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 ## Done
 
-- D01–D06 and T01–T04, T07–T10, T12 in `kanban.jsonl`, each with its result.
+- D01–D06 and T01–T04, T07–T10, T12, T13 in `kanban.jsonl`, each with its result.
+- Languages (T13): every place a language needs something is a `Record<AppLanguage, …>` (catalogs in `i18n.ts`,
+  `language` names in `en.ts`, `MUI_LOCALES` in `AppThemeWithLang.tsx`, `OG_LOCALES`), so adding one to
+  `languages.ts` makes `yarn build` list the rest. Proven by adding Arabic in a throwaway worktree. The how-to:
+  `getting-started/languages.mdx`; the agents' version: `theming-and-languages.md` §5. Removing one is T14.
 - Diagrams (T12): `scripts/mermaid.mjs` (check in Node over jsdom; render through any local Chrome over the DevTools
   protocol — `node scripts/mermaid.mjs which-browser` says which), `src/lib/mermaidBlocks.ts` (+ test: every diagram
   in the repo parses and has an `accTitle`), `blog.md` §9, the article `writing-an-article/diagrams.mdx`. Never
@@ -75,12 +80,14 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 ## To do, in order
 
-1. T11: the MDX editor lists a tag inside inline code as a component — fix in `contentElements.ts`, here and upstream.
-2. T05: push, when asked.
-3. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
+1. T14: one-language sites — removing Hebrew is not guided yet (`theming-and-languages.md` §5 lists what breaks).
+2. T11: the MDX editor lists a tag inside inline code as a component — fix in `contentElements.ts`, here and upstream.
+3. T05: push, when asked.
+4. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
    the start page and the samples, and bring anything it lacked back here.
-4. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
-  `sidebarScope` taking any folder id with pinned folders kept, `sidebarOpenAll`.
+5. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
+  `sidebarScope` taking any folder id with pinned folders kept, `sidebarOpenAll`, the compile-checked language
+  `Record`s and the Blog list's date columns no longer forced LTR (T13).
 
 ## Environment and gotchas
 

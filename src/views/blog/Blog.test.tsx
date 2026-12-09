@@ -110,7 +110,7 @@ describe("the Blog's list", () => {
 
   it("lists only what is under a folder's page", () => {
     renderAt("/blog/getting-started", "index");
-    expect(links()).toEqual([FIRST_STEPS]);
+    expect([...links()].sort()).toEqual([FIRST_STEPS, "/blog/getting-started/languages"]);
   });
 
   it("switches to the cards and remembers it", async () => {

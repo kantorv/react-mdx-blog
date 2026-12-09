@@ -144,9 +144,25 @@ for another hue. Never rename a theme's `id`: it is the stored choice.
 
 ## 5. Adding a language
 
-1. `src/locales/<lang>.ts` typed `typeof en`; register it in `resources` in `i18n.ts`.
-2. Add it to `supportedLanguages` in `languages.ts`, and to `rtlLanguages` if it is right-to-left.
-3. Its MUI locale in `getLocale` (`AppThemeWithLang.tsx`).
-4. Its name under `language.<lang>` in **every** catalog.
+The people's how-to, step by step with Arabic, is the article `getting-started/languages.mdx`; it was proven by adding
+Arabic to a throwaway copy (2026-12-10). Every code step is a **compile error until done**:
 
-Its URL prefix, the switch's list and the direction follow with no other edit.
+1. `supportedLanguages` in `languages.ts` (+ `rtlLanguages` if right to left). `yarn build` then names the rest:
+2. `src/locales/<code>.ts` — copy `he.ts`, rename `he` in its `const` and `export default` lines, translate.
+3. `catalogs` in `i18n.ts` (`Record<AppLanguage, typeof en>`): import and add it.
+4. `language.<code>` in **every** catalog (`en.ts`'s `language` `satisfies Record<AppLanguage, string>`), each in
+   the catalog's own language.
+5. `MUI_LOCALES` in `theme/AppThemeWithLang.tsx` — a bundle from `@mui/material/locale` (`arEG`, `frFR`…), else `enUS`.
+6. `OG_LOCALES` in `views/main/documentHead.ts` (`ar_AR`).
+
+Then the articles: a `<name>.<code>.mdx` beside each published article, folder `index`, `articles/index` and
+`start` — text keys only. `articles.test.ts` "has every published article and folder in every language" requires a
+**body** in each (the registry counts a language only where its file has one). The URL prefix, the switch, direction,
+dates, the static pages, sitemap and `hreflang`, and the MDX editor (`<name>.<code>` in Save as) follow with no edit.
+Tests that mean "every language" read `supportedLanguages`; those about the sample articles ask for at least `en` and
+`he`. `yarn theme:bootstrap` writes a theme's name to `en` and `he` only: a third catalog needs it by hand (the build
+says where).
+
+**Removing a language** (one-language site) is not a recipe yet (`kanban.jsonl` T14): with `supportedLanguages =
+["en"]` the compiler names `i18n.ts`, `en.ts`, `AppThemeWithLang.tsx`, `documentHead.ts` and two places in
+`views/blog/articles.ts` that assume a second language, and about 15 test files use Hebrew as their second language.

@@ -82,9 +82,9 @@ export default function BlogLobbyList({ root }: { root: string }) {
       ) : null },
     { id: "languages", header: t("blog.lobby.columns.languages"), dir: "ltr",
       render: (row) => row.kind === "article" ? row.article.languages.map((l) => l.toUpperCase()).join(" · ") : null },
-    { id: "date", header: t("blog.lobby.columns.date"), sortable: true, firstDirection: "desc", dir: "ltr",
+    { id: "date", header: t("blog.lobby.columns.date"), sortable: true, firstDirection: "desc",
       render: (row) => row.kind === "folder" ? date(row.date, true) : date(row.article.date, false) },
-    { id: "updated", header: t("blog.lobby.columns.updated"), sortable: true, firstDirection: "desc", dir: "ltr",
+    { id: "updated", header: t("blog.lobby.columns.updated"), sortable: true, firstDirection: "desc",
       render: (row) => row.kind === "folder" ? date(row.updated, true) : date(row.article.updated, false) },
   ];
 

@@ -57,14 +57,14 @@ describe("the Blog's registry", () => {
   });
 
   it("reads titles, dates, tags and share images from frontmatter, in each language", () => {
-    expect(BLOG_ROOT?.title).toEqual({ en: "Blog", he: "בלוג" });
-    expect(BLOG_FOLDERS.find((f) => f.path === "writing-an-article")?.title).toEqual({ en: "Writing an article", he: "כתיבת מאמר" });
-    expect(BLOG_FOLDERS.find((f) => f.path === "getting-started")?.title).toEqual({ en: "Getting started", he: "תחילת העבודה" });
+    expect(BLOG_ROOT?.title).toMatchObject({ en: "Blog", he: "בלוג" });
+    expect(BLOG_FOLDERS.find((f) => f.path === "writing-an-article")?.title).toMatchObject({ en: "Writing an article", he: "כתיבת מאמר" });
+    expect(BLOG_FOLDERS.find((f) => f.path === "getting-started")?.title).toMatchObject({ en: "Getting started", he: "תחילת העבודה" });
     expect(BLOG_ARTICLES.find((a) => a.path === FIRST_STEPS)).toMatchObject({
       title: { en: "First steps", he: "צעדים ראשונים" },
       date: "2026-11-28",
       tags: ["start", "shell"],
-      languages: ["en", "he"],
+      languages: expect.arrayContaining(["en", "he"]),
       // Relative to `articles/`; the Hebrew file has its own words for it, not its own file.
       image: { en: "getting-started/cover.png" },
       imageAlt: { en: expect.stringMatching(/^A sketch/), he: expect.stringMatching(/^סקיצה/) },
@@ -87,7 +87,7 @@ describe("the Blog's tree", () => {
     // Folders by their `order`: Getting started (10), then Writing an article (90).
     expect(blogFolderContents("").folders.map((f) => f.path)).toEqual(["getting-started", "writing-an-article"]);
     expect(pathsIn("")).toEqual([]);
-    expect(pathsIn("getting-started")).toEqual([FIRST_STEPS]);
+    expect(pathsIn("getting-started")).toEqual([FIRST_STEPS, "getting-started/languages"]);
     // Pinned by `order`: the tour (5), the guide (10), then the draft and the agent guide (both 20: by title, "A draft" first).
     expect(pathsIn("writing-an-article")).toEqual([TOUR, GUIDE, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
     expect(blogArticleCount("writing-an-article")).toBe(6);
@@ -153,7 +153,7 @@ describe("what an article may embed", () => {
 
 describe("the start page", () => {
   it("is articles/start.mdx, in both languages — and none of the Blog's", () => {
-    expect(START_PAGE).toMatchObject({ path: START_PAGE_PATH, title: { en: "Welcome", he: "ברוכים הבאים" }, languages: ["en", "he"] });
+    expect(START_PAGE).toMatchObject({ path: START_PAGE_PATH, title: { en: "Welcome", he: "ברוכים הבאים" }, languages: expect.arrayContaining(["en", "he"]) });
     expect(BLOG_ARTICLES.some((article) => article.path === START_PAGE_PATH)).toBe(false);
     expect(findBlogArticle(START_PAGE_PATH)).toBeUndefined();
     expect(findArticleEntry(START_PAGE_PATH)).toBe(START_PAGE);

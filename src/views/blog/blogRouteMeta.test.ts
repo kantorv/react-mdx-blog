@@ -16,7 +16,7 @@ describe("blogRouteMeta", () => {
       published: "2026-11-28",
       modified: "2026-11-28",
       tags: ["start", "shell"],
-      languages: ["en", "he"],
+      languages: expect.arrayContaining(["en", "he"]),
       path: "/blog/getting-started/first-steps",
       image: blogImageUrl("getting-started/cover.png"),
       imageAlt: expect.stringMatching(/^A sketch of the app's window/),
@@ -26,7 +26,7 @@ describe("blogRouteMeta", () => {
 
   it("describes a folder and the Blog's index as websites, with a trailing slash tolerated", () => {
     expect(blogRouteMeta(at("/blog/getting-started/"), "he")).toMatchObject({ kind: "website", path: "/blog/getting-started", title: expect.any(String) });
-    expect(blogRouteMeta(at("/blog"), "en")).toMatchObject({ kind: "website", path: "/blog", languages: ["en", "he"] });
+    expect(blogRouteMeta(at("/blog"), "en")).toMatchObject({ kind: "website", path: "/blog", languages: expect.arrayContaining(["en", "he"]) });
   });
 
   it("gives an old address its article's canonical path", () => {

@@ -62,13 +62,13 @@ const initialLanguage = (): AppLanguage => {
  * Catalogs are inlined rather than fetched: the app ships a handful of shell
  * strings, so a request per language would only add a loading state.
  */
+/** Every shipped language's catalog: a language added to `languages.ts` without its `locales/<code>.ts` here fails the build. */
+const catalogs: Record<AppLanguage, typeof en> = { en, he };
+
 i18n
   .use(initReactI18next)
   .init({
-    resources: {
-      en: { translation: en },
-      he: { translation: he },
-    },
+    resources: Object.fromEntries(Object.entries(catalogs).map(([language, catalog]) => [language, { translation: catalog }])),
     lng: initialLanguage(),
     fallbackLng: defaultLanguage,
     supportedLngs: [...supportedLanguages],

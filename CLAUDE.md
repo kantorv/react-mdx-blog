@@ -94,7 +94,8 @@ What ships:
    name the sample articles and the start page (`blog.md` §7, `Layout.test.tsx` "the home page"). An embed the docs
    need (an API table) is a component in `views/blog/embeds.tsx`, an `MDX_EMBEDS` entry and its editor entry
    (`blog.md` §4).
-5. Optionally: one language only (`theming-and-languages.md` §5); the footer on (`SHELL_OPTIONS.footer`); the whole
+5. Optionally: **another language** — the article `getting-started/languages.mdx` (`/blog/getting-started/languages`)
+   walks through it, `theming-and-languages.md` §5 for agents (one language only is not a recipe yet, T14); the footer on (`SHELL_OPTIONS.footer`); the whole
    tree in the sidebar instead of the docs alone (drop `sidebarScope` from `/` and `/blog/*` in `routes.tsx`).
 6. `yarn test:run && yarn lint && yarn build`, then `VITE_SITE_URL=<url> yarn build:static && yarn
    check:static-build`; then `git init -b main`, commit, add the remote, push.
