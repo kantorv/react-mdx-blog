@@ -1,0 +1,126 @@
+---
+title: Adding a language
+summary: The code changes, the translations and the checks that add a language to the site — step by step.
+description: How to add a language to a documentation site started from this template — the language list, the catalog, MUI's words, link previews, the articles — and the checks that prove it.
+order: 20
+date: 2026-12-10
+tags: [languages, translation, guide]
+---
+
+A language is a handful of small code changes plus the translations, and the build walks you through the code. The site ships English and Hebrew; this page adds a third — Arabic, right to left, as the example — the way it was tried and checked. Put your language's code wherever it says `ar`.
+
+## 1. What a language is made of
+
+| Part | Where | What |
+| --- | --- | --- |
+| The list | `src/languages.ts` | Its code, and whether it reads right to left |
+| The catalog | `src/locales/ar.ts` | Every word of the site's own interface |
+| Its registration | `src/i18n.ts` | The catalog, joined to the app |
+| Its name | `language.ar` in **every** catalog | What the language switch lists |
+| MUI's words | `src/theme/AppThemeWithLang.tsx` | Words MUI's components say themselves |
+| Link previews | `src/views/main/documentHead.ts` | The page's `og:locale` |
+| The articles | `*.ar.mdx` beside each article | The documentation itself |
+
+Everything else follows by itself: the address prefix (`/ar/...`), the language switch, the page's direction and mirroring, dates, the static pages, the sitemap and the `hreflang` links, and the MDX editor.
+
+## 2. The code, step by step
+
+**1. Add it to the list.** In `src/languages.ts`:
+
+```ts
+export const supportedLanguages = ["en", "he", "ar"] as const;
+export const rtlLanguages: readonly AppLanguage[] = ["he", "ar"]; // only if it reads right to left
+```
+
+Now run `yarn build`. It fails, and that is the point: each remaining step is one of its errors, in `src/i18n.ts`, `src/locales/en.ts`, `src/theme/AppThemeWithLang.tsx` and `src/views/main/documentHead.ts`. When the build passes again, the code is done.
+
+**2. Write its catalog.** Copy the Hebrew one — it already has the right shape — and rename two lines:
+
+```bash
+cp src/locales/he.ts src/locales/ar.ts
+```
+
+```ts
+const ar: typeof en = {   // was: const he: typeof en = {
+// …
+export default ar;        // was: export default he;
+```
+
+Then replace every Hebrew string with your language, reading the English beside it in `src/locales/en.ts`. The catalog is typed against the English one, so a missing or extra key fails the build. Write natural sentences rather than word-for-word ones, and keep product names (MUI, GitHub) in Latin letters.
+
+**3. Register it.** In `src/i18n.ts`, import the catalog and add it to `catalogs`:
+
+```ts
+import ar from "./locales/ar";
+// …
+const catalogs: Record<AppLanguage, typeof en> = { en, he, ar };
+```
+
+**4. Name it in every catalog.** Under `language`, each catalog names every language in its own words:
+
+```ts
+language: { en: "English", he: "Hebrew", ar: "Arabic" },   // src/locales/en.ts
+language: { en: "אנגלית", he: "עברית", ar: "ערבית" },      // src/locales/he.ts
+language: { en: "الإنجليزية", he: "العبرية", ar: "العربية" }, // src/locales/ar.ts
+```
+
+**5. MUI's own words.** A few words come from MUI itself — a table's paging, a date picker's months. In `src/theme/AppThemeWithLang.tsx`, add the language's MUI locale:
+
+```ts
+import { arEG, enUS, heIL, type Localization } from "@mui/material/locale";
+// …
+const MUI_LOCALES: Record<AppLanguage, Localization> = { en: enUS, he: heIL, ar: arEG };
+```
+
+[MUI's localization guide](https://mui.com/material-ui/guides/localization/) lists its locales (`frFR`, `deDE`, `ruRU`, `zhCN` and many more). If yours is not there, use `enUS`: only those few words stay English.
+
+**6. Link previews.** In `src/views/main/documentHead.ts`, add its `og:locale` — the language and a country, joined by an underscore:
+
+```ts
+export const OG_LOCALES: Record<AppLanguage, string> = { en: "en_US", he: "he_IL", ar: "ar_AR" };
+```
+
+`yarn build` passes now. Run `yarn dev`: the language switch lists Arabic, and `/ar` shows the site in it.
+
+## 3. The articles
+
+Each article gets a translation beside it, named with the language's code before `.mdx`:
+
+```text
+src/views/blog/articles/
+  start.mdx             start.ar.mdx          the start page at /
+  index.mdx             index.ar.mdx          the Blog's own introduction
+  getting-started/
+    index.mdx           index.ar.mdx          the folder's name and summary
+    first-steps.mdx     first-steps.ar.mdx    an article
+```
+
+A translation's frontmatter holds only its own words — `title`, `summary`, and if the English has them, `description` and `imageAlt`. The date, tags, order and share image come from the English file; writing them in a translation fails the build. In the MDX editor, *Save as* a name ending in `.ar` (`first-steps.ar`) saves the translation beside its English file.
+
+Until an article is translated, readers still get something:
+
+| What exists | What an Arabic reader sees |
+| --- | --- |
+| `first-steps.ar.mdx` with a body | The article in Arabic |
+| `first-steps.ar.mdx` with frontmatter only | The Arabic title over the English text |
+| Nothing | The English article, marked as English |
+
+**The tests ask for every article in every language.** `src/views/blog/articles.test.ts` ("has every published article and folder in every language the app ships") fails until each published article has a translation with a body. That is the right rule for a finished language. While a translation is in progress, you may relax that one test — it is your project's choice — but put it back when the language is done.
+
+**Diagrams** in a right-to-left article read better flowing the same way: write `flowchart RL`, and keep each label in one script ([Drawing diagrams](/blog/writing-an-article/diagrams)).
+
+## 4. Check it
+
+```bash
+yarn test:run && yarn lint && yarn build && yarn check:blog-build
+VITE_SITE_URL=https://example.org yarn build:static && yarn check:static-build
+```
+
+The static build now writes every page once per language — with Arabic, three times as many pages — and the check holds each one to its language, its direction and its content. Then look in a browser: switch to the language from the header, and check that the page mirrors if it should, that the dates read naturally, and that the text uses a font that has its letters.
+
+## 5. Good to know
+
+- **Fonts.** If the theme's font has no letters for your script, the browser falls back to a system font. For a better one, add a font package with that script and name it in the theme.
+- **A new theme** (`yarn theme:bootstrap`) writes its name into the English and Hebrew catalogs only: add it to yours by hand — the build names the place.
+- **English stays the default**, at addresses without a prefix; the other languages are under `/<code>/`.
+- **Removing a language** — a site in one language — is a bigger change than adding one: the app's code expects a second language, and many tests use Hebrew as theirs. It is not covered here yet.

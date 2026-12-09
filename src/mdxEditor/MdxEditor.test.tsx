@@ -324,7 +324,7 @@ describe("the MDX editor's Metadata", () => {
     await user.click(metadataTab());
     expect(screen.getByRole("textbox", { name: "Title (required)" })).toHaveValue("צעדים ראשונים");
     expect(screen.queryByTestId("mdx-editor-meta-date")).not.toBeInTheDocument();
-    expect(screen.getByTestId("mdx-editor-meta-english")).toHaveTextContent("From the English file: date 2026-11-28 · tags start, shell.");
+    expect(screen.getByTestId("mdx-editor-meta-english")).toHaveTextContent("From the English file: order 10 · date 2026-11-28 · tags start, shell.");
   });
 
   it("offers to move a --- block pasted into Content into Metadata", async () => {

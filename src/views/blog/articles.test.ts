@@ -87,7 +87,7 @@ describe("the Blog's tree", () => {
     // Folders by their `order`: Getting started (10), then Writing an article (90).
     expect(blogFolderContents("").folders.map((f) => f.path)).toEqual(["getting-started", "writing-an-article"]);
     expect(pathsIn("")).toEqual([]);
-    expect(pathsIn("getting-started")).toEqual([FIRST_STEPS]);
+    expect(pathsIn("getting-started")).toEqual([FIRST_STEPS, "getting-started/languages"]);
     // Pinned by `order`: the tour (5), the guide (10), then the draft and the agent guide (both 20: by title, "A draft" first).
     expect(pathsIn("writing-an-article")).toEqual([TOUR, GUIDE, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
     expect(blogArticleCount("writing-an-article")).toBe(6);

@@ -179,7 +179,7 @@ describe("the shipped tree", () => {
     expect(ids(blog.children)).toEqual(["folder:blog/getting-started", "folder:blog/writing-an-article"]);
     const [gettingStarted, writing] = blog.children!;
     expect(gettingStarted).toMatchObject({ to: "/blog/getting-started", label: { en: "Getting started", he: "תחילת העבודה" } });
-    expect(ids(gettingStarted.children)).toEqual(["screen:/blog/getting-started/first-steps"]);
+    expect(ids(gettingStarted.children)).toEqual(["screen:/blog/getting-started/first-steps", "screen:/blog/getting-started/languages"]);
     expect(ids(writing.children)).toEqual([
       "screen:/blog/writing-an-article/the-blog-and-its-tools",
       "screen:/blog/writing-an-article/guide",
