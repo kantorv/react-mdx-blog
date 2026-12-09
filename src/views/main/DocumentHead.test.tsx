@@ -5,6 +5,8 @@ import i18n from "../../i18n";
 import { renderApp } from "../../test/renderApp";
 import en from "../../locales/en";
 import he from "../../locales/he";
+import { supportedLanguages } from "../../languages";
+import { OG_LOCALES } from "./documentHead";
 
 /*
   The document's head, as the shell renders it (`DocumentHead.tsx`, React 19
@@ -36,7 +38,8 @@ describe("the document's head", () => {
     expect(content('meta[property="og:title"]')).toBe("Appearance");
     expect(content('meta[property="og:site_name"]')).toBe("My App");
     expect(content('meta[property="og:locale"]')).toBe("en_US");
-    expect(all('meta[property="og:locale:alternate"]')).toEqual(["he_IL"]);
+    expect(all('meta[property="og:locale:alternate"]')).toEqual(supportedLanguages.filter((language) => language !== "en").map((language) => OG_LOCALES[language]));
+    expect(all('meta[property="og:locale:alternate"]')).toContain("he_IL");
     expect(content('meta[name="twitter:card"]')).toBe("summary");
     // No site address in the tests: nothing absolute.
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
@@ -53,10 +56,10 @@ describe("the document's head", () => {
     renderApp("/settings/appearance");
     await waitFor(() => expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://example.org/settings/appearance/"));
     expect(hrefs('link[rel="alternate"]')).toEqual([
-      ["en", "https://example.org/settings/appearance/"],
-      ["he", "https://example.org/he/settings/appearance/"],
+      ...supportedLanguages.map((language) => [language, `https://example.org${language === "en" ? "" : `/${language}`}/settings/appearance/`]),
       ["x-default", "https://example.org/settings/appearance/"],
     ]);
+    expect(hrefs('link[rel="alternate"]')).toContainEqual(["he", "https://example.org/he/settings/appearance/"]);
     expect(content('meta[property="og:url"]')).toBe("https://example.org/settings/appearance/");
     expect(content('meta[property="og:image"]')).toMatch(/^https:\/\/example\.org\/.*default.*\.png(\?.*)?$/);
     expect(content('meta[property="og:image:alt"]')).toBe(en.app.shareImageAlt);

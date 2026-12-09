@@ -16,7 +16,7 @@ describe("blogPageMeta", () => {
       published: "2026-11-28",
       modified: "2026-11-28",
       tags: ["start", "shell"],
-      languages: ["en", "he"],
+      languages: expect.arrayContaining(["en", "he"]),
     });
   });
 
@@ -38,10 +38,10 @@ describe("blogPageMeta", () => {
 
   it("describes a folder by its name and summary, and the Blog's own index by its description alone", () => {
     expect(blogPageMeta("writing-an-article", "he")).toEqual({
-      kind: "folder", path: "writing-an-article", title: "כתיבת מאמר", description: "איך כותבים מאמר, לאנשים ולסוכני קוד.", languages: ["en", "he"],
+      kind: "folder", path: "writing-an-article", title: "כתיבת מאמר", description: "איך כותבים מאמר, לאנשים ולסוכני קוד.", languages: expect.arrayContaining(["en", "he"]),
     });
     const root = blogPageMeta("", "en");
-    expect(root).toMatchObject({ kind: "folder", path: "", languages: ["en", "he"] });
+    expect(root).toMatchObject({ kind: "folder", path: "", languages: expect.arrayContaining(["en", "he"]) });
     expect(root.title).toBeUndefined();
     expect(root.description).toMatch(/^The Blog of this app/);
   });

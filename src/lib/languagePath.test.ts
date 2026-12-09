@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { defaultLanguage, supportedLanguages } from "../languages";
 
 import {
   appPathOf,
@@ -12,7 +13,8 @@ import {
 
 describe("prefixedLanguages", () => {
   it("is every language but the default", () => {
-    expect(prefixedLanguages).toEqual(["he"]);
+    expect(prefixedLanguages).toContain("he");
+    expect(prefixedLanguages).toEqual(supportedLanguages.filter((language) => language !== defaultLanguage));
   });
 });
 

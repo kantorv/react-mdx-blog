@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { supportedLanguages } from "../languages";
 
 import {
   articleFileName, joinFrontmatter, keysFor, parseFrontmatterYaml, readArticleFiles, splitFrontmatter,
@@ -113,7 +114,7 @@ describe("the files held to each other", () => {
     ]);
     expect(errors).toEqual([
       "articles/a.mdx: has no body — the English file is the article's document, which every language falls back to",
-      'articles/b.fr.mdx: "fr" is not a language the app ships (en, he)',
+      `articles/b.fr.mdx: "fr" is not a language the app ships (${supportedLanguages.join(", ")})`,
       expect.stringMatching(/^articles\/d\.mdx: its frontmatter does not parse \(line \d+\)/),
       'articles/g.mdx: has a # heading ("# G") — the page\'s title is its h1, so the document starts at ##',
       "articles/c.he.mdx: is a translation with no English file (c.mdx)",

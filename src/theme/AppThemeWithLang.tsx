@@ -1,7 +1,7 @@
 import * as React from "react";
 import { CacheProvider } from "@emotion/react";
 import { ThemeProvider } from "@mui/material/styles";
-import { enUS, heIL } from "@mui/material/locale";
+import { enUS, heIL, type Localization } from "@mui/material/locale";
 import { useTranslation } from "react-i18next";
 import { asAppLanguage, rtlLanguages, type AppLanguage } from "../i18n";
 import { buildTheme, ltrCache, rtlCache, usePrefersReducedMotion } from "../design-system/theme";
@@ -14,7 +14,14 @@ import {
   type ThemeChoice,
 } from "./themeChoice";
 
-const getLocale = (language: AppLanguage) => (language === "he" ? heIL : enUS);
+/**
+ * MUI's own words (a table's "Rows per page", a picker's month names) per language: one of MUI's locale bundles
+ * (`@mui/material/locale`, e.g. `arEG`, `frFR`, `ruRU`). A language added to `languages.ts` without its entry here
+ * fails the build.
+ */
+const MUI_LOCALES: Record<AppLanguage, Localization> = { en: enUS, he: heIL };
+
+const getLocale = (language: AppLanguage) => MUI_LOCALES[language];
 
 /**
  * The single owner of every axis of the look: the theme (the reader's choice

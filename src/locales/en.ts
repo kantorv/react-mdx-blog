@@ -1,3 +1,5 @@
+import type { AppLanguage } from "../languages";
+
 /**
  * UI chrome — the app shell's brand, navigation labels, page names, the
  * screens' words and the accessible names of controls. `he.ts` is typed
@@ -52,7 +54,7 @@ const en = {
   language: {
     en: "English",
     he: "Hebrew",
-  },
+  } satisfies Record<AppLanguage, string>, // every shipped language named, or the build fails
   /** Every screen's name — its route's `handle.title`: the page title, the `main` landmark's name and its `h1`. */
   pages: {
     home: "Home",
