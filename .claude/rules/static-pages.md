@@ -101,6 +101,7 @@ yarn check:static-build                                         holds dist/ to i
 | `BASE_PATH` | `vite.config.ts` (`base`) | `/` | The sub-path the site is served under (`/my-app/` for a GitHub Pages project site). Every asset URL, the router's basename (`App.tsx` → `appRouter.ts`, `routerBasename`) and the page URLs follow it. Each base is a build of its own. |
 | `DEPLOY_TARGET` | `scripts/prerender.mjs` | unset | unset — any static host: the pages, `404.html`, `app-shell.html`, refresh pages. `gh` — GitHub Pages: also `.nojekyll`, `app-shell.html` dropped (its fallback is `404.html`). `swa` — Azure Static Web Apps: `staticwebapp.config.json` (`navigationFallback` to `app-shell.html`, `/blog/*` excluded so an unknown article is a real 404, the 301s, `nosniff`, a year's cache on `/assets/*`), no refresh pages. |
 
+The deploy (`.github/workflows/deploy-pages.yml`, `releases.md`) sets all three from GitHub Pages' own answer.
 Example: `BASE_PATH=/my-app/ DEPLOY_TARGET=gh VITE_SITE_URL=https://me.github.io yarn build:static && yarn
 check:static-build`, then upload `dist/` (never `dist-ssr/`). A project site on GitHub Pages cannot serve
 `robots.txt` at the host's root, so search engines will not read it there; submit the sitemap by hand. Check with

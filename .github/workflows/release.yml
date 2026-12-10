@@ -1,0 +1,240 @@
+# Releases on every pull request merged into main from a release/* or hotfix/*
+# branch, in this order:
+#   1. resolve the version (release/<X.Y.Z> -> from the branch name; hotfix/* ->
+#      the latest vX.Y.Z tag + patch; a malformed release name fails the job)
+#   2. tag the merge commit vX.Y.Z
+#   3. publish the GitHub Release: the commits since the previous tag, and
+#      GitHub's generated notes
+#   4. set package.json's version on main and commit it
+#   5. merge main back into development (--no-ff; on a conflict, push a sync/
+#      branch and open a pull request instead, never force-push)
+#   6. delete the release/hotfix branch
+#   7. (a job of its own) dispatch deploy-pages.yml against main
+#
+# A feature pull request merged straight into main releases nothing (the job's
+# `if:`), and deploys nothing.
+#
+# A hotfix: branch hotfix/<slug> off main, pull request into main; on its merge
+# this releases the next patch and merges it back into development.
+#
+# Ported from the chess app's release.yml (there `release/sprint-<X.Y.Z>`, and
+# two hosts deployed).
+#
+# Auth: the default GITHUB_TOKEN pushes the tag, the version commit and the
+# back-merge straight to main / development. If those branches are protected
+# later, give GitHub Actions a bypass in the ruleset.
+#
+# One case this cannot finish: when the release changed a file under
+# .github/workflows/, GitHub refuses a GITHUB_TOKEN push that carries it, so
+# step 5 fails. Finish that release by hand: `git switch development && git
+# merge --no-ff origin/main && git push`.
+name: Release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: write        # the tag, the GitHub Release, the version commit, the back-merge
+  pull-requests: write   # the sync pull request on a conflict
+  actions: write         # dispatch the Pages deploy
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag, release, sync main into development, clean up
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.pull_request.merged == true
+      && (
+        startsWith(github.event.pull_request.head.ref, 'release/')
+        || startsWith(github.event.pull_request.head.ref, 'hotfix/')
+      )
+    outputs:
+      version: ${{ steps.version.outputs.next }}
+    steps:
+      - name: Check out the merge commit (full history and tags)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Configure the git identity
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Resolve the version
+        id: version
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          # The previous release: the latest plain vX.Y.Z tag reachable from
+          # the merge commit; the notes start there.
+          prev="$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-*' 2>/dev/null || true)"
+          case "${HEAD_REF}" in
+            release/*)
+              # The branch name is the source of truth: release/<X.Y.Z>, no
+              # leading v. Anything else fails loudly.
+              if ! [[ "${HEAD_REF}" =~ ^release/([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+                echo "::error::Release branch '${HEAD_REF}' is not 'release/<X.Y.Z>' (no leading 'v'). Re-cut it with the Cut release workflow."
+                exit 1
+              fi
+              next="v${BASH_REMATCH[1]}"
+              ;;
+            hotfix/*)
+              # Always the next patch of the latest release; a hotfix cannot
+              # come before the first release.
+              if [ -z "${prev}" ]; then
+                echo "::error::hotfix/* merged but there is no release tag yet; a hotfix cannot precede the first release."
+                exit 1
+              fi
+              IFS=. read -r maj min pat <<< "${prev#v}"
+              next="v${maj}.${min}.$((pat + 1))"
+              ;;
+          esac
+          echo "prev=${prev}" >> "$GITHUB_OUTPUT"
+          echo "next=${next}" >> "$GITHUB_OUTPUT"
+          echo "previous: ${prev:-none, the first release}; next: ${next}"
+
+      - name: Tag the merge commit
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/${NEXT}" >/dev/null; then
+            echo "::error::Tag ${NEXT} already exists; not overwriting it."
+            exit 1
+          fi
+          git tag -a "${NEXT}" -m "Release ${NEXT}" "${MERGE_SHA}"
+          git push origin "${NEXT}"
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREV: ${{ steps.version.outputs.prev }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          set -euo pipefail
+          # Features are merged into development locally, not always through
+          # pull requests, so GitHub's generated notes (pull request titles)
+          # can be thin: the notes start with the commits since the previous
+          # release ("T16: ...", the board's keys), cut markers and version
+          # bumps left out.
+          range="${NEXT}"
+          [ -n "${PREV}" ] && range="${PREV}..${NEXT}"
+          {
+            echo "## Changes"
+            echo ""
+            git log --no-merges --format='- %s' "${range}" | grep -v '^- chore: ' || echo "- (no commits besides the release's own)"
+          } > "${RUNNER_TEMP}/notes.md"
+          args=(--title "${NEXT}" --notes-file "${RUNNER_TEMP}/notes.md" --generate-notes)
+          [ -n "${PREV}" ] && args+=(--notes-start-tag "${PREV}")
+          gh release create "${NEXT}" "${args[@]}"
+
+      - name: Set package.json's version on main
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          set -euo pipefail
+          version="${NEXT#v}"
+          git checkout -B main origin/main
+          # Written by node, not `yarn version`, which errors when the version
+          # is already the target (a re-run) and would abort the release.
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.version = process.argv[1];
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+          ' "${version}"
+          if git diff --quiet -- package.json; then
+            echo "::notice::package.json is already at ${version}"
+          else
+            git add package.json
+            git commit -m "chore: set the version to ${version}"
+            git push origin main
+          fi
+
+      - name: Merge main back into development
+        id: sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEXT: ${{ steps.version.outputs.next }}
+        run: |
+          set -euo pipefail
+          git fetch origin development
+          git checkout -B development origin/development
+          if git merge --no-ff origin/main -m "chore: sync main into development after ${NEXT}"; then
+            git push origin development
+            echo "synced=pushed" >> "$GITHUB_OUTPUT"
+          else
+            # A conflict: never force-push. Push main as a sync branch and open
+            # a pull request for a person to resolve.
+            git merge --abort
+            sync_branch="sync/main-to-development-${NEXT}"
+            git checkout -B "${sync_branch}" origin/main
+            git push -u origin "${sync_branch}"
+            url=$(gh pr create --base development --head "${sync_branch}" \
+              --title "chore: sync main into development after ${NEXT}" \
+              --body "Opened by release.yml: merging main back into development after ${NEXT} conflicted. Resolve it so development carries the release's fixes.")
+            echo "synced=${url}" >> "$GITHUB_OUTPUT"
+            echo "::warning::The back-merge conflicted; opened ${url}"
+          fi
+
+      - name: Delete the release/hotfix branch
+        # The pull request's head, already held to release/* or hotfix/* by the
+        # job's `if:`, so main and development can never be named here.
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: git push origin --delete "${HEAD_REF}"
+
+      - name: Job summary
+        env:
+          NEXT: ${{ steps.version.outputs.next }}
+          PREV: ${{ steps.version.outputs.prev }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          SYNCED: ${{ steps.sync.outputs.synced }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "## Release ${NEXT}"
+            echo ""
+            echo "- merged: \`${HEAD_REF}\` into main (previous release: ${PREV:-none})"
+            echo "- release: https://github.com/${REPO}/releases/tag/${NEXT}"
+            case "${SYNCED}" in
+              pushed) echo "- main merged back into development" ;;
+              *)      echo "- back-merge pull request: ${SYNCED}" ;;
+            esac
+            echo "- deleted \`${HEAD_REF}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # A push made with GITHUB_TOKEN starts no workflow, and a called workflow
+  # would run in this one's pull_request context (github.ref
+  # refs/pull/<n>/merge), which the github-pages environment refuses. A
+  # dispatch is the documented exception: its own run, at refs/heads/main.
+  # THE NAME IS A CONTRACT: "Deploy to GitHub Pages" is deploy-pages.yml's.
+  deploy:
+    name: Deploy the release to GitHub Pages
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the Pages deploy against main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh workflow run "Deploy to GitHub Pages" --ref main --repo "${{ github.repository }}"
+          echo "::notice::Dispatched 'Deploy to GitHub Pages' on main for ${{ needs.release.outputs.version }}."

@@ -1,0 +1,97 @@
+name: CI
+
+# The gate: every pull request (into development, main or a release branch) and
+# every push to development runs the checks CLAUDE.md asks for before a change
+# is done — the tests, lint, and the static build with both of its dist checks.
+# Ported from the chess app's ci.yml, cut down to this repository's size: the
+# whole suite runs in one job in well under a minute locally, so no shards.
+#
+# Skipping it:
+#
+#   paths-ignore  — a change that touches nothing but documentation (docs/,
+#                   any .md, .claude/, the board) or an article's images skips
+#                   the gate: the run is skipped only when EVERY changed file
+#                   matches. Articles (.mdx) are NOT in the list: a bad
+#                   frontmatter fails the build.
+#   skip-ci label — skips this workflow only, for a pull request carrying it
+#                   (create it once: gh label create skip-ci --color '#5319e7'
+#                   --description "Skips the CI gate for this PR").
+#   [skip ci]     — GitHub's own marker in the head commit or the PR title
+#                   skips EVERY push/pull_request workflow, so a release merge
+#                   carrying it would never be tagged (cut-release.yml's marker
+#                   commit guards against that). Avoid it.
+on:
+  pull_request:
+    paths-ignore: &docs-only
+      - "docs/**"
+      - "**.md"
+      - ".claude/**"
+      - "kanban.jsonl"
+      - "src/views/blog/articles/**/*.png"
+      - "src/views/blog/articles/**/*.jpg"
+      - "src/views/blog/articles/**/*.jpeg"
+      - "src/views/blog/articles/**/*.webp"
+      - "src/views/blog/articles/**/*.gif"
+      - "src/views/blog/articles/**/*.svg"
+  push:
+    branches: [development]
+    paths-ignore: *docs-only
+  workflow_dispatch:
+
+# A new push to a pull request's branch makes its running checks moot.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, static pages, dist checks
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-ci') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # 24, not the newest: jsdom's `engines` skips odd-numbered Node.
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      # `tsc -b` (the app and the tests), the browser bundle, the server bundle
+      # and the pre-render, with a site address so the absolute tags, the
+      # sitemap and robots.txt are written and checked too (CLAUDE.md,
+      # "Commands"). The real address is the deploy's: deploy-pages.yml.
+      - run: yarn build:static
+        env:
+          VITE_SITE_URL: https://example.org
+      # No draft in dist/, each article body its own chunk, none in the entry.
+      - run: yarn check:blog-build
+      # Every page in every language: its head, its language, its content.
+      - run: yarn check:static-build
+
+  lint:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-ci') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+
+  test:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-ci') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      # Both groups (`unit`, `ui`); every ```mermaid block parsing is one of them.
+      - run: yarn test:run

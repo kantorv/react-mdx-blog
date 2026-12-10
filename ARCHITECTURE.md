@@ -120,6 +120,9 @@ flowchart TB
   right from the first frame.
 - Two checks hold `dist/` to this: `yarn check:blog-build` (no draft ships; each body in its own chunk, none in the
   entry) and `yarn check:static-build` (every page's head, language, content and one `h1`; the sitemap).
+- On GitHub (`.github/workflows/`, `.claude/rules/releases.md`): `ci.yml` runs the tests, lint and both checks on every
+  pull request; *Cut release* branches `release/<X.Y.Z>` off `development`, and its merge into `main` tags, publishes,
+  merges back and dispatches *Deploy to GitHub Pages*, which builds with the base path and origin Pages reports.
 
 ## 7. The MDX editor
 

@@ -98,7 +98,11 @@ What ships:
    walks through it, `theming-and-languages.md` §5 for agents (one language only is not a recipe yet, T14); the footer on (`SHELL_OPTIONS.footer`); the whole
    tree in the sidebar instead of the docs alone (drop `sidebarScope` from `/` and `/blog/*` in `routes.tsx`).
 6. `yarn test:run && yarn lint && yarn build`, then `VITE_SITE_URL=<url> yarn build:static && yarn
-   check:static-build`; then `git init -b main`, commit, add the remote, push.
+   check:static-build`; then `git init -b main`, commit, add the remote, push, and `git switch -c development && git
+   push -u origin development`.
+7. On GitHub (`releases.md` §4): Settings → Pages → Source **GitHub Actions**; Settings → Actions → General → **Allow
+   GitHub Actions to create and approve pull requests**. Then Actions → *Cut release*, merge its pull request, and the
+   site is on Pages. The workflows name no repository, so nothing in `.github/` needs editing.
 
 ## Where the detail is
 
@@ -114,6 +118,7 @@ its `paths:`, so **Read one by hand** when the question is its subject but the f
 | [`theming-and-languages.md`](.claude/rules/theming-and-languages.md) | `src/theme/`, `src/design-system/theme(s)/`, `src/i18n.ts`, `src/languages.ts`, `src/lib/languagePath.ts`, `src/locales/`, `src/main.tsx` | The themes and the stored choice, light/dark, direction and RTL, the language in the URL, the catalogs, **adding a theme or a language** |
 | [`design-system.md`](.claude/rules/design-system.md) | `src/design-system/`, `src/views/shared/`, `src/views/dev/`, `docs/design/` | **Use it before writing UI**; tiers and imports; the house rules the conventions tests enforce; the gallery; porting more |
 | [`screens.md`](.claude/rules/screens.md) | `src/views/**` | How a screen is written: its title, strings, unsaved work, mirroring |
+| [`releases.md`](.claude/rules/releases.md) | `.github/` | The branches (`development`, `release/*`, `hotfix/*`, `main`), CI, **cutting a release**, the GitHub Pages deploy, the repository settings they need |
 | [`testing.md`](.claude/rules/testing.md) | `src/**/*.test.ts(x)`, `src/test/`, `vite.config.ts` | Vitest's two groups, the helpers, what each test covers, how to test a screen, what jsdom can't check |
 
 ## Commands
@@ -221,16 +226,20 @@ out MUI's transitions before one.
 
 ## Git workflow
 
-Decided with the user 2026-12-09.
+Decided with the user 2026-12-09; `development` and the release workflows 2026-12-11 (T16, [`releases.md`](.claude/rules/releases.md)).
 
 - **Every piece of work has a key in `kanban.jsonl`** (`T…`). Before starting a new feature or fix, add its line
   (`status: "doing"`) or move an existing one to `doing`.
-- **Each feature gets its own branch** from `main`, named `feature/<KEY>-<slug>`: the key, then a short kebab-case
+- **Each feature gets its own branch** from `development`, named `feature/<KEY>-<slug>`: the key, then a short kebab-case
   slug of the title (`feature/T08-start-page-tab-title`).
 - **Commit after each logical change**, without waiting to be asked. Start the message with the key (`T08: …`) and
   put the change's `kanban.jsonl` update in the same commit. Run the checks the change needs ("Commands", above) before
   committing.
 - **When the feature is done** and its checks pass, mark its line `done` (with `done` and `result`; no `commit`, which
-  a commit can't name itself — `git log --grep '^T08:'` lists a key's commits), merge the branch into `main` with
-  `git merge --no-ff`, and delete the branch.
-- **Push only when asked.** There is no remote yet (`kanban.jsonl` T05).
+  a commit can't name itself — `git log --grep '^T08:'` lists a key's commits), merge the branch into `development`
+  with `git merge --no-ff`, and delete the branch.
+- **`main` changes only by a release** (or a `hotfix/*` pull request): Actions → *Cut release* opens a pull request from
+  `release/<X.Y.Z>`; merging it tags, publishes the GitHub Release, merges `main` back into `development` and deploys
+  the site to GitHub Pages (`releases.md` §3). Never merge a feature into `main` by hand.
+- **Push only when asked.** The remote is `origin` (`git@github.com:kantorv/react-mdx-blog.git`); CI runs on every pull
+  request and every push to `development`.

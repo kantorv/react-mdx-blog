@@ -1,0 +1,96 @@
+# Builds the site as static pages and deploys it to GitHub Pages.
+#
+# THE NAME IS A CONTRACT: release.yml's deploy job dispatches this workflow by
+# its `name:`, "Deploy to GitHub Pages". Rename both together.
+#
+# One trigger, workflow_dispatch: release.yml fires it against main after each
+# release (a GITHUB_TOKEN push starts no workflow, so a `push` trigger would
+# never see the release), and a person runs it by hand to redeploy or recover
+# (Actions -> Deploy to GitHub Pages -> Run workflow, from main). So the site
+# is what the latest release shipped, not whatever was last pushed.
+#
+# Nothing here names the repository: actions/configure-pages answers the
+# site's origin and base path (https://<owner>.github.io and /<repo>/ for a
+# project site; the domain and / with a custom domain), and they become
+# VITE_SITE_URL and BASE_PATH (.claude/rules/static-pages.md §3). A site
+# started from this template deploys with no edit.
+#
+# GitHub Pages serves no SPA fallback: DEPLOY_TARGET=gh writes 404.html (the
+# app's template, which boots the app at any address no page is written for)
+# and .nojekyll. A project site's robots.txt is not at the host's root, so
+# search engines do not read it there; submit the sitemap by hand.
+#
+# PRECONDITION, a repository setting: Settings -> Pages -> Build and
+# deployment -> Source must be "GitHub Actions". Until it is, configure-pages
+# fails with "Get Pages site failed". The github-pages environment allows the
+# default branch (main) only, which is why this runs at refs/heads/main.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+# Serialize deploys without cancelling one in flight: a half-deployed site is
+# worse than a slightly stale one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: Build the static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # tsc -b, the browser bundle, the server bundle and the pre-render: every
+      # page of src/staticPages.ts in every language as its own index.html,
+      # with the sitemap, robots.txt, 404.html and .nojekyll.
+      - name: Build and pre-render
+        run: yarn build:static
+        env:
+          DEPLOY_TARGET: gh
+          VITE_SITE_URL: ${{ steps.pages.outputs.origin }}
+          # configure-pages gives "/<repo>" (or "" at a domain's root); Vite's
+          # base wants the trailing slash.
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+
+      - name: Check the build
+        run: |
+          yarn check:blog-build
+          yarn check:static-build
+
+      - name: Upload dist/ as the Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
