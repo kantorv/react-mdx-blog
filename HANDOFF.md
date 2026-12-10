@@ -19,7 +19,9 @@ in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no do
 placeholder key in a gallery demo was blocked by push protection, now `demo_key_…`, T15, also in the boilerplate on its
 unpushed branch `feature/placeholder-api-key`); and GitHub Actions (T16): CI on pull requests, *Cut release* /
 *Release* with a `development` branch, each release deployed to GitHub Pages (`.claude/rules/releases.md`). The first
-release has not been cut: it needs the two repository settings of `releases.md` §4 and `development` pushed.
+release, **v0.1.0**, went through end to end on 2026-12-11 (PR #1; tag, GitHub Release, version commit, back-merge,
+deploy) and is live at https://kantorv.github.io/react-mdx-blog/. It showed that the release pull request got no CI
+(opened by `GITHUB_TOKEN`); fixed in T17, which ships with the next release.
 
 ## How we work (agreed with the user)
 
@@ -88,8 +90,8 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 1. T14: one-language sites — removing Hebrew is not guided yet (`theming-and-languages.md` §5 lists what breaks).
 2. T11: the MDX editor lists a tag inside inline code as a component — fix in `contentElements.ts`, here and upstream.
-3. The first release (T16 follow-up): push `development` and `main`, set the two repository settings (`releases.md`
-   §4), Actions → *Cut release*, merge its pull request, check the site on Pages.
+3. The next release carries T17's workflow change: watch that its back-merge into `development` goes through
+   (`releases.md` §5 if it does not).
 4. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
    the start page and the samples, and bring anything it lacked back here.
 5. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
