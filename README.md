@@ -59,6 +59,11 @@ yarn diagrams:render <file>  # a diagram to SVG/PNG through any local Chrome; no
 | `BASE_PATH` | `/` | The sub-path the site is served under (`/my-project/` on a GitHub Pages project site). |
 | `DEPLOY_TARGET` | unset | `yarn build:static` only: `gh` (GitHub Pages) or `swa` (Azure Static Web Apps, `staticwebapp.config.json`). |
 
+Releases and the deploy: features merge into `development`; Actions → *Cut release* opens a pull request from
+`release/<X.Y.Z>` into `main`, and merging it tags the release, publishes it and deploys the site to GitHub Pages
+(`.github/workflows/`, `.claude/rules/releases.md`). Once per repository: Settings → Pages → Source *GitHub Actions*,
+and Settings → Actions → General → *Allow GitHub Actions to create and approve pull requests*.
+
 ## Starting a project's docs site
 
 1. Copy without history: `git archive HEAD | tar -x -C ../my-project-docs`, then `cd ../my-project-docs && yarn`.

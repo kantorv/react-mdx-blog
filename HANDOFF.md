@@ -15,7 +15,11 @@ are fine" — nothing built), and `/`'s tab reads the start article's title, "We
 (T09); the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10); and Mermaid has one way
 in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no downloads) with the article
 `writing-an-article/diagrams.mdx` (T12); and adding a language is a guided, compile-checked path with the article
-`getting-started/languages.mdx` (T13). Nothing is in progress and no decision is open.
+`getting-started/languages.mdx` (T13). On 2026-12-10/11: the repository is on GitHub (T05; a fake Stripe-shaped
+placeholder key in a gallery demo was blocked by push protection, now `demo_key_…`, T15, also in the boilerplate on its
+unpushed branch `feature/placeholder-api-key`); and GitHub Actions (T16): CI on pull requests, *Cut release* /
+*Release* with a `development` branch, each release deployed to GitHub Pages (`.claude/rules/releases.md`). The first
+release has not been cut: it needs the two repository settings of `releases.md` §4 and `development` pushed.
 
 ## How we work (agreed with the user)
 
@@ -28,15 +32,17 @@ in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no do
 - Git workflow (`CLAUDE.md`, "Git workflow", the user 2026-12-09: "After each logical change, make commit. Each new
   feature starts with issue key from kanban.jsonl and create a branch like feature/issue key-slug"): a kanban key per
   piece of work, a `feature/<KEY>-<slug>` branch, a commit per logical change (message starting with the key), merged
-  `--no-ff` into `main` when done. Push only when asked; there is no remote, so don't create one.
+  `--no-ff` into `development` when done (since T16, 2026-12-11: `main` changes only by a release,
+  `.claude/rules/releases.md`). Push only when asked.
 
 ## Git state
 
-- Branch `main`; feature branches are merged and deleted when done. No remote, no stash, one worktree. Nothing uncommitted after this handoff's commit.
+- Branches `development` (features merge here) and `main` (releases only); feature branches are merged and deleted
+  when done. Remote `origin` = `git@github.com:kantorv/react-mdx-blog.git` (T05, pushed by the user 2026-12-10).
 - Commits: `e58ba0a` import, `d431f7f` strip, `48abf76` design-system prune, `508bde8` docs, `52975cf` handoff files,
   then the commit with the start page, the scoped sidebar, the callout and this file.
-- To publish, when the user says so (T05): create the GitHub repo (name and visibility are the user's call), `git
-  remote add origin <url>`, `git push -u origin main`.
+- Releases and the GitHub Pages deploy: Actions → *Cut release*, then merge its pull request (`releases.md` §3; the
+  repository settings it needs, §4).
 
 ## Open decisions (waiting on the user)
 
@@ -82,7 +88,8 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 1. T14: one-language sites — removing Hebrew is not guided yet (`theming-and-languages.md` §5 lists what breaks).
 2. T11: the MDX editor lists a tag inside inline code as a component — fix in `contentElements.ts`, here and upstream.
-3. T05: push, when asked.
+3. The first release (T16 follow-up): push `development` and `main`, set the two repository settings (`releases.md`
+   §4), Actions → *Cut release*, merge its pull request, check the site on Pages.
 4. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
    the start page and the samples, and bring anything it lacked back here.
 5. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,
