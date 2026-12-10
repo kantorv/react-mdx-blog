@@ -32,6 +32,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write   # dispatch CI on the new branch
 
 concurrency:
   group: release
@@ -126,6 +127,15 @@ jobs:
             --title "Release v${NEXT}" --body "${body}")
           echo "url=${url}" >> "$GITHUB_OUTPUT"
 
+      # The pull request above was opened with GITHUB_TOKEN, which starts no
+      # workflow, so CI would not run for it until the draft is marked ready.
+      # A dispatch is the exception: CI runs on the branch now.
+      - name: Run CI on the release branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.create.outputs.branch }}
+        run: gh workflow run CI --ref "${BRANCH}" --repo "${{ github.repository }}"
+
       - name: Job summary
         env:
           NEXT: ${{ steps.resolve.outputs.next }}
@@ -140,6 +150,7 @@ jobs:
             echo "- bump: ${BUMP} (from ${PREV:-no release yet})"
             echo "- branch: \`${BRANCH}\` (from \`development\`)"
             echo "- draft pull request: ${URL}"
+            echo "- CI: dispatched on \`${BRANCH}\` (Actions tab); marking the draft ready runs it as the pull request's check"
             echo ""
             echo "Next: check the site on the branch, then merge the pull request into \`main\`; \`release.yml\` does the rest."
           } >> "$GITHUB_STEP_SUMMARY"
