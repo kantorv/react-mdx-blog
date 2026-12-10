@@ -16,7 +16,7 @@ const gallery: GalleryModule = {
       render: () => (
         <Box>
           <FieldLabel htmlFor="gallery-field-label-key">API key</FieldLabel>
-          <TextField id="gallery-field-label-key" size="small" fullWidth defaultValue="sk_live_51NxR2fQ8vT0aZ4mH7kYpL3c" slotProps={{ htmlInput: { dir: "ltr" } }} />
+          <TextField id="gallery-field-label-key" size="small" fullWidth defaultValue="demo_key_51NxR2fQ8vT0aZ4mH7kYpL3c" slotProps={{ htmlInput: { dir: "ltr" } }} />
         </Box>
       ),
     },
