@@ -38,6 +38,7 @@ const he: typeof en = {
     collapseNav: "צמצום הניווט",
     settings: "הגדרות",
     expandNav: "הרחבת הניווט",
+    sourceCode: "קוד המקור ב-GitHub (נפתח בלשונית חדשה)",
   },
   language: {
     en: "אנגלית",

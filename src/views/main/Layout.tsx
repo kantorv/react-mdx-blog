@@ -19,6 +19,7 @@ import { useShellCompact } from './shellCompact';
 import { asksCollapsedSidebar, asksExpandedSidebar, asksSidebarOpenAll, screenIdOf, sidebarScopeOf } from './routeHandle';
 import { scopedNavTree } from './navTree';
 import { BrandLink } from './BrandLink';
+import { RepositoryLink } from './RepositoryLink';
 import { SkipLink } from './SkipLink';
 import { useShellPage } from './shellPage';
 import { useSidebarCollapsed } from './sidebarState';
@@ -83,6 +84,7 @@ const Header = ({ compact, onOpenNav }: { compact: boolean; onOpenNav: () => voi
                     >
                         <SettingsRoundedIcon fontSize="small" />
                     </IconAction>
+                    <RepositoryLink />
                 </Stack>
             </Toolbar>
         </AppBar>

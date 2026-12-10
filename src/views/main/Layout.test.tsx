@@ -94,6 +94,31 @@ describe("the shell", () => {
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-mui-color-scheme", "light"));
   });
 
+  it("links to the site's source repository at the header's end, in a new tab", () => {
+    renderApp("/settings/appearance");
+    const link = within(screen.getByRole("banner")).getByRole("link", { name: "Source code on GitHub (opens in a new tab)" });
+    expect(link).toHaveAttribute("href", SHELL_OPTIONS.repositoryUrl);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("leaves the repository link out when SHELL_OPTIONS names none", () => {
+    const saved = SHELL_OPTIONS.repositoryUrl;
+    SHELL_OPTIONS.repositoryUrl = undefined;
+    try {
+      renderApp("/settings/appearance");
+      expect(screen.queryByTestId("layout-repository-link")).toBeNull();
+    } finally {
+      SHELL_OPTIONS.repositoryUrl = saved;
+    }
+  });
+
+  it("names the repository link in Hebrew under /he", async () => {
+    await i18n.changeLanguage("he");
+    renderApp("/settings/appearance");
+    expect(await screen.findByRole("link", { name: "קוד המקור ב-GitHub (נפתח בלשונית חדשה)" })).toBeInTheDocument();
+  });
+
   it("has a page's structure and no WCAG A / AA violations", async () => {
     renderApp("/settings/appearance");
     await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
