@@ -49,6 +49,8 @@ const en = {
     collapseNav: "Collapse navigation",
     settings: "Settings",
     expandNav: "Expand navigation",
+    /** The header's link to the site's source repository (`SHELL_OPTIONS.repositoryUrl`); opens in a new tab. */
+    sourceCode: "Source code on GitHub (opens in a new tab)",
   },
   /** Each language's name in this catalog's language — the language switch's list. */
   language: {

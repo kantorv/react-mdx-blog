@@ -44,12 +44,13 @@ const renderFullPage = (path = "/standalone") => {
 };
 
 describe("a page with no sidebar", () => {
-  it("has a header with the brand, the language and light / dark — and no sidebar, no Settings", () => {
+  it("has a header with the brand, the language, light / dark and the source link — and no sidebar, no Settings", () => {
     renderFullPage();
     const header = screen.getByRole("banner");
     expect(within(header).getByRole("link", { name: "My App" })).toHaveAttribute("href", "/");
     expect(within(header).getByRole("button", { name: "Toggle light and dark mode" })).toBeInTheDocument();
     expect(within(header).getByRole("combobox", { name: "Switch language" })).toBeInTheDocument();
+    expect(within(header).getByRole("link", { name: "Source code on GitHub (opens in a new tab)" })).toHaveAttribute("target", "_blank");
     expect(screen.queryByRole("navigation", { name: "Main navigation" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
     expect(screen.queryByTestId("layout-sidebar-container")).toBeNull();

@@ -17,7 +17,7 @@ machinery.
 
 ```text
 SkipLink                         first tab stop, visually hidden until focused; moves focus to <main>
-Header (AppBar)                  [menu button, compact only] brand link to "/" ... LanguageSwitch, ColorModeIconDropdown, Settings
+Header (AppBar)                  [menu button, compact only] brand link to "/" ... LanguageSwitch, ColorModeIconDropdown, Settings, GitHub
 row
   sidebar rail, 280 px (56 px collapsed)  or, under the breakpoint, NavDrawer opened from the header (same <SideBar/> inside)
   <main id="main-content">       the screen; it scrolls, not the window; p: { xs: 2, md: 3 }
@@ -42,7 +42,8 @@ Footer                           only when SHELL_OPTIONS.footer (off here): the 
 ### A page with no sidebar — `FullPageLayout.tsx`
 
 The second layout, for pages that stand alone (a landing page, a sign-in): a slim `header`
-(the brand, which is the way back home, then the language switch and light/dark; no Settings, no sidebar or drawer)
+(the brand, which is the way back home, then the language switch, light/dark and the GitHub link; no Settings, no
+sidebar or drawer)
 and the screen centred in `main`. The **window** scrolls here, not `main`. A route uses it as the children of a
 pathless route beside the shell's in `routes.tsx`; a static path there ranks above the shell's `*`. No shipped
 route uses it today, and its test renders it directly.
@@ -130,6 +131,9 @@ MDX editor's two entries are a further spread inside it, gated on `MDX_EDITOR_EN
 - **Settings is not in the sidebar**: it is the app's own chrome, a gear icon at the header's end
   (`layout-settings-link`, to `/settings`). The header's start is the brand's alone (plus, under the breakpoint, the
   button that opens the drawer).
+- **The source link** is last in both headers (`RepositoryLink.tsx`, `layout-repository-link`): a GitHub icon to
+  `SHELL_OPTIONS.repositoryUrl`, in a new tab, its name saying so ("Source code on GitHub (opens in a new tab)",
+  `shell.sourceCode`). `undefined` leaves it out; a site from the template sets its own repository there.
 - **One chain of folders is open at a time, and the route decides which.** It is re-derived from the pathname during
   render (not in an effect); a path that is no screen in the tree (`/`, Settings) leaves it alone.
   Clicking a folder opens the chain down to it; clicking the open one closes it and everything below. The one

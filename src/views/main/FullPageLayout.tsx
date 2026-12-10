@@ -5,6 +5,7 @@ import { paletteVar } from '../../design-system/theme';
 import ColorModeIconDropdown from '../../theme/ColorModeIconDropdown';
 import LanguageSwitch from '../../theme/LanguageSwitch';
 import { BrandLink } from './BrandLink';
+import { RepositoryLink } from './RepositoryLink';
 import { PageTitleContext } from './pageTitle';
 import { useShellCompact } from './shellCompact';
 import { useShellPage } from './shellPage';
@@ -52,6 +53,7 @@ const FullPageLayout = () => {
                     <Stack direction="row" spacing={compact ? 0.5 : 1} sx={{ alignItems: 'center' }}>
                         <LanguageSwitch compact={compact} />
                         <ColorModeIconDropdown />
+                        <RepositoryLink />
                     </Stack>
                 </Box>
                 <Box
