@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 
 import { expectNoAxeViolations } from "../../../../test/axe";
 import { stubReducedMotion } from "../../../../test/reducedMotion";
-import DocumentSections from "./DocumentSections";
+import DocumentSections, { type DocumentSectionsRelated } from "./DocumentSections";
 
 const LABELS = {
   title: "On this page",
@@ -15,20 +16,53 @@ const LABELS = {
   collapse: (name: string) => `Collapse ${name}`,
 };
 
-function Host({ compact = false, onCount }: { compact?: boolean; onCount?: (n: number) => void }) {
+const RELATED: DocumentSectionsRelated = {
+  title: "Guides",
+  items: [
+    { id: "setup", label: "Setting up", link: { href: "#setup" } },
+    { id: "guide", label: "The guide", link: { href: "#guide" }, current: true },
+    { id: "faq", label: "שאלות נפוצות", link: { href: "#faq" } },
+  ],
+};
+
+function Host({
+  compact = false,
+  onCount,
+  related,
+  body,
+}: {
+  compact?: boolean;
+  onCount?: (n: number) => void;
+  related?: DocumentSectionsRelated;
+  body?: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(true);
   return (
     <div style={{ display: "flex" }}>
       <div ref={ref}>
-        <h2>Why</h2>
-        <p>…</p>
-        <h3>The problem</h3>
-        <p>…</p>
-        <h2>How</h2>
-        <p>…</p>
+        {body ?? (
+          <>
+            <h2>Why</h2>
+            <p>…</p>
+            <h3>The problem</h3>
+            <p>…</p>
+            <h2>How</h2>
+            <p>…</p>
+          </>
+        )}
       </div>
-      <DocumentSections containerRef={ref} documentKey="guide:en" open={open} onOpenChange={setOpen} onCountChange={onCount} compact={compact} labels={LABELS} testId="sections" />
+      <DocumentSections
+        containerRef={ref}
+        documentKey="guide:en"
+        open={open}
+        onOpenChange={setOpen}
+        onCountChange={onCount}
+        compact={compact}
+        labels={LABELS}
+        related={related}
+        testId="sections"
+      />
     </div>
   );
 }
@@ -121,6 +155,42 @@ describe("DocumentSections", () => {
     }
     render(<Empty />);
     expect(screen.queryByTestId("sections")).toBeNull();
+  });
+
+  it("lists the related pages under the sections, a navigation of their own, this page marked", async () => {
+    render(<Host related={RELATED} />);
+    await screen.findByRole("navigation", { name: "Sections" });
+    const nav = screen.getByRole("navigation", { name: "Guides" });
+    expect(within(nav).getByRole("heading", { level: 2, name: "Guides" })).toBeInTheDocument();
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual(["Setting up", "The guide", "שאלות נפוצות"]);
+    expect(within(nav).getByRole("link", { name: "The guide" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Setting up" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByTestId("sections-related-setup")).toHaveAttribute("href", "#setup");
+    await expectNoAxeViolations(screen.getByTestId("sections"));
+  });
+
+  it("with no section, shows the related pages alone, their title the panel's heading", async () => {
+    render(<Host related={RELATED} body={<p>Only words.</p>} />);
+    const nav = await screen.findByRole("navigation", { name: "Guides" });
+    expect(screen.queryByRole("navigation", { name: "Sections" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "On this page" })).toBeNull();
+    expect(screen.getAllByRole("heading", { level: 2, name: "Guides" })).toHaveLength(1);
+    expect(within(nav).getAllByRole("link")).toHaveLength(3);
+    await expectNoAxeViolations(screen.getByTestId("sections"));
+  });
+
+  it("shows nothing with an empty related list and no section", () => {
+    render(<Host related={{ title: "Guides", items: [] }} body={<p>Only words.</p>} />);
+    expect(screen.queryByTestId("sections")).toBeNull();
+  });
+
+  it("compact, closes once a related page is picked", async () => {
+    const user = userEvent.setup();
+    render(<Host compact related={RELATED} />);
+    const drawer = await screen.findByTestId("sections");
+    await user.click(within(drawer).getByRole("link", { name: "Setting up" }));
+    await waitFor(() => expect(screen.queryByRole("navigation", { name: "Guides" })).toBeNull());
   });
 
   it("needs its labels", () => {

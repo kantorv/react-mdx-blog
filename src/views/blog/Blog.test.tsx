@@ -9,6 +9,7 @@ import { expectNoAxeViolations } from "../../test/axe";
 import { renderApp } from "../../test/renderApp";
 import BlogArticle from "./BlogArticle";
 import BlogIndex, { VIEW_KEY } from "./BlogIndex";
+import { blogFolderContents } from "./articles";
 import { Callout } from "./embeds";
 
 /* The Blog's screens over its shipped articles (`articles/`): the index as a list and as cards, an article and its sections, the one route. */
@@ -170,6 +171,26 @@ describe("a Blog article", () => {
     expect(screen.getByTestId("blog-sections-toggle")).toHaveAttribute("aria-expanded", "false");
     await user.click(screen.getByTestId("blog-sections-toggle"));
     expect(screen.getByTestId("blog-sections-toggle")).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("lists its folder's articles under the sections, in the sidebar's order, itself marked", async () => {
+    renderAt(GUIDE, "article");
+    const drawer = await screen.findByTestId("blog-article-sections");
+    const nav = await within(drawer).findByRole("navigation", { name: "Writing an article" });
+    const expected = blogFolderContents("writing-an-article").articles.map((article) => article.title.en);
+    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(expected);
+    expect(within(nav).getByRole("link", { name: "The author guide" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Drawing diagrams" })).toHaveAttribute("href", DIAGRAMS);
+    expect(within(nav).getByRole("link", { name: "Drawing diagrams" })).not.toHaveAttribute("aria-current");
+    await expectNoAxeViolations(drawer);
+  });
+
+  it("names the folder and its articles in Hebrew under Hebrew", async () => {
+    await i18n.changeLanguage("he");
+    renderAt(FIRST_STEPS, "article");
+    const nav = await screen.findByRole("navigation", { name: "תחילת העבודה" });
+    expect(within(nav).getByRole("link", { name: "צעדים ראשונים" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "הוספת שפה" })).toHaveAttribute("href", "/blog/getting-started/languages");
   });
 
   it("is in Hebrew where it is written in Hebrew", async () => {

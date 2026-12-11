@@ -7,7 +7,7 @@ import type { GalleryModule } from "../../../gallery/types";
 import WithHook from "../../../gallery/WithHook";
 import WithState from "../../../gallery/WithState";
 import type { PatternSectionId } from "../../sections";
-import DocumentSections from "./DocumentSections";
+import DocumentSections, { type DocumentSectionsRelated } from "./DocumentSections";
 
 const LABELS = {
   title: "On this page",
@@ -19,9 +19,19 @@ const LABELS = {
 
 const PARAGRAPH = "Words enough to scroll: a section of the document, a paragraph or two of what it says, then the next heading.";
 
+/** The folder's pages: links that go nowhere in the gallery. */
+const RELATED: DocumentSectionsRelated = {
+  title: "Design notes",
+  items: [
+    { id: "principles", label: "Principles", link: { href: "#principles" } },
+    { id: "why", label: "Why a design system", link: { href: "#why" }, current: true },
+    { id: "tokens", label: "אסימוני עיצוב", link: { href: "#tokens" } },
+  ],
+};
+
 /* No component of its own (the gallery's rule): the document's ref through `WithHook`, the drawer's state through `WithState`. */
-const demo = (compact: boolean) => {
-  const id = compact ? "gallery-sections-compact" : "gallery-sections";
+const demo = (compact: boolean, related?: DocumentSectionsRelated) => {
+  const id = `gallery-sections${compact ? "-compact" : ""}${related === undefined ? "" : "-related"}`;
   return (
     <WithHook hook={(initial: HTMLDivElement | null) => useRef<HTMLDivElement | null>(initial)} args={[null]}>
       {(ref) => (
@@ -54,6 +64,7 @@ const demo = (compact: boolean) => {
                   onCountChange={(count) => setState((s) => (s.count === count ? s : { ...s, count }))}
                   compact={compact}
                   labels={LABELS}
+                  related={related}
                   testId={id}
                 />
               </Box>
@@ -71,6 +82,7 @@ const gallery: GalleryModule<PatternSectionId> = {
   demos: [
     { name: "Beside the document (wide): h2 groups with their h3s, the one in view selected", render: () => demo(false) },
     { name: "Compact: a temporary drawer over the page, opened from a button", render: () => demo(true) },
+    { name: "With related pages under the sections: the folder's other pages, this one marked", render: () => demo(false, RELATED) },
   ],
 };
 
