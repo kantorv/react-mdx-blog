@@ -102,12 +102,24 @@ describe("the shell", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("leaves the repository link out when SHELL_OPTIONS names none", () => {
+  it("shows the site's version beside the brand, a link to the repository's releases", () => {
+    renderApp("/settings/appearance");
+    const link = within(screen.getByRole("banner")).getByRole("link", { name: /^Release notes \(opens in a new tab\), version v\d+\.\d+\.\d+$/ });
+    expect(link).toHaveTextContent(new RegExp(`v${__APP_VERSION__.replaceAll(".", "\\.")}$`));
+    expect(link).toHaveAttribute("href", `${SHELL_OPTIONS.repositoryUrl}/releases`);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: "MDX Blog" })).toHaveAttribute("href", "/");
+  });
+
+  it("leaves the repository link out when SHELL_OPTIONS names none, and shows the version as text", () => {
     const saved = SHELL_OPTIONS.repositoryUrl;
     SHELL_OPTIONS.repositoryUrl = undefined;
     try {
       renderApp("/settings/appearance");
       expect(screen.queryByTestId("layout-repository-link")).toBeNull();
+      // The version stays, as text.
+      expect(screen.getByTestId("layout-version").tagName).toBe("SPAN");
+      expect(screen.getByTestId("layout-version")).toHaveTextContent(`v${__APP_VERSION__}`);
     } finally {
       SHELL_OPTIONS.repositoryUrl = saved;
     }
@@ -144,6 +156,12 @@ describe("under the breakpoint", () => {
     stubNarrowViewport();
     renderApp("/");
     expect(screen.getByRole("link", { name: "MDX Blog" })).toBeInTheDocument();
+  });
+
+  it("leaves the version out, with the name", () => {
+    stubNarrowViewport();
+    renderApp("/");
+    expect(screen.queryByTestId("layout-version")).toBeNull();
   });
 });
 
