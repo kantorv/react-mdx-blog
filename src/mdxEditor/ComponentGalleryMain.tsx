@@ -4,10 +4,11 @@ import { useOwnPageHeading } from "../views/main/pageTitle";
 import ComponentGallery from "./ComponentGallery";
 
 /**
- * Layout-only wrapper, as on every other screen — the MDX editor's
- * Components gallery (`/dev/mdx-editor/components`): every component an
- * article embeds, to set up and try. Reached only under `yarn mdx-editor`,
- * so it never ships.
+ * Layout-only wrapper, as on every other screen — the Components gallery
+ * (`/dev/components`): every component an article embeds, to set up and
+ * try. Built from the MDX editor's parts (its preview and settings form) but
+ * needing none of its storage, so it is in plain `yarn dev`, like the design
+ * gallery; dev-only, so it never ships.
  */
 const ComponentGalleryMain = () => {
   // The gallery's own title is the page's `h1`.

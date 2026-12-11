@@ -46,16 +46,16 @@ export const navItems = (): readonly NavItem[] => [
       ...(article.draft ? { draft: true } : {}),
     }),
   ),
-  // Dev-only: the design gallery, and the MDX editor.
+  // Dev-only: the design gallery, the Components gallery, and the MDX editor.
   ...(import.meta.env.DEV
     ? [
         { to: "/dev/design", labelKey: "nav.designSystem", icon: DashboardCustomizeRoundedIcon, folder: "development" },
+        { to: "/dev/components", labelKey: "nav.componentsGallery", icon: WidgetsRoundedIcon, folder: "development" },
         // The MDX editor — only under `yarn mdx-editor` (`src/mdxEditor/enabled.ts`).
         ...(MDX_EDITOR_ENABLED
           ? [
               { to: "/dev/mdx-editor", labelKey: "nav.mdxArticles", icon: SourceRoundedIcon, folder: "development" },
               { to: "/dev/mdx-editor/edit", labelKey: "nav.mdxEditor", icon: EditNoteRoundedIcon, folder: "development" },
-              { to: "/dev/mdx-editor/components", labelKey: "nav.mdxComponents", icon: WidgetsRoundedIcon, folder: "development" },
             ]
           : []),
       ]
