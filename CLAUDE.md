@@ -53,7 +53,8 @@ What ships:
   *Development → Articles (MDX editor)*: the articles on disk as a tree, an article's MDX beside its live preview
   (scroll sync, line/column errors, frontmatter as a form), components and images inserted by form, Save / Save as /
   Delete through the dev server itself (`plugins/mdxEditorStorage.ts`, `/__mdx-editor/`, loopback and same-origin
-  only). Never in plain `yarn dev` or a build.
+  only), and *Development → Components gallery*: every embed on its example, with its form, code to copy and preview.
+  Never in plain `yarn dev` or a build.
 - **Shell:** a header (brand and the site's version; at its end language, light/dark, settings, a GitHub link), a sidebar of folders that follows the route
   (a drawer on narrow windows; collapsible to a rail of icons, by its last row or by a screen that asks:
   `handle.sidebar`), the body, and a footer that is off (`SHELL_OPTIONS.footer` in `src/views/main/shellOptions.ts`);

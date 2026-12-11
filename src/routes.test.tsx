@@ -69,9 +69,11 @@ describe("the MDX editor's routes", () => {
     const { routes, items } = await load(true);
     expect(leafOf(routes, "/dev/mdx-editor")).toBe("/dev/mdx-editor");
     expect(leafOf(routes, "/dev/mdx-editor/edit")).toBe("/dev/mdx-editor/edit");
+    expect(leafOf(routes, "/dev/mdx-editor/components")).toBe("/dev/mdx-editor/components");
     expect(items.filter((item) => item.to.startsWith("/dev/mdx-editor")).map(({ to, labelKey, folder }) => ({ to, labelKey, folder }))).toEqual([
       { to: "/dev/mdx-editor", labelKey: "nav.mdxArticles", folder: "development" },
       { to: "/dev/mdx-editor/edit", labelKey: "nav.mdxEditor", folder: "development" },
+      { to: "/dev/mdx-editor/components", labelKey: "nav.mdxComponents", folder: "development" },
     ]);
     const children = routes[0].children ?? [];
     expect(children[children.length - 1].path).toBe("*");
@@ -81,6 +83,7 @@ describe("the MDX editor's routes", () => {
     const { routes, items } = await load(false);
     expect(leafOf(routes, "/dev/mdx-editor")).toBe("*");
     expect(leafOf(routes, "/dev/mdx-editor/edit")).toBe("*");
+    expect(leafOf(routes, "/dev/mdx-editor/components")).toBe("*");
     expect(items.some((item) => item.to.startsWith("/dev/mdx-editor"))).toBe(false);
   });
 });

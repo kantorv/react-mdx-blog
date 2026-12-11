@@ -80,7 +80,8 @@ const EDITOR_ENTRIES: Readonly<Record<string, Omit<EditorComponent, "name" | "su
   },
   Callout: {
     label: "A note, tip or warning",
-    snippet: () => '<Callout type="note">\n\nWhat the reader should know.\n\n</Callout>',
+    // A tip, not a note: a note is the default, written as no `type` at all, which the form's Kind shows as "A note".
+    snippet: () => '<Callout type="tip">\n\nWhat the reader should know.\n\n</Callout>',
     settings: [
       {
         prop: "type",

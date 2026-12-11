@@ -41,6 +41,7 @@ const en = {
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
+    mdxComponents: "Components gallery",
     settingsAppearance: "Appearance",
   },
   shell: {
@@ -65,6 +66,7 @@ const en = {
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
+    mdxComponents: "Components gallery",
     blog: "Blog",
     settings: "Settings",
     notFound: "Page not found",
