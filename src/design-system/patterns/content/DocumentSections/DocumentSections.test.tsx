@@ -167,6 +167,10 @@ describe("DocumentSections", () => {
     expect(within(nav).getByRole("link", { name: "The guide" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Setting up" })).not.toHaveAttribute("aria-current");
     expect(screen.getByTestId("sections-related-setup")).toHaveAttribute("href", "#setup");
+    // Two blocks side by side in the panel, not one with a rule inside: the related list is not in the sections' block.
+    const sectionsBlock = screen.getByTestId("sections-sections-block");
+    expect(sectionsBlock).not.toContainElement(nav);
+    expect(sectionsBlock.parentElement).toBe(nav.parentElement);
     await expectNoAxeViolations(screen.getByTestId("sections"));
   });
 
