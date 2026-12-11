@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { MDXComponents } from "mdx/types";
 
 import { markdownComponents } from "../../design-system/patterns/content";
+import { Details, FileTree, Kbd, Steps, Tab, Tabs } from "./docEmbeds";
 import { ArticleImage, Callout, EmbedRow, NavCards, RecentArticles } from "./embeds";
 
 /**
@@ -68,6 +69,42 @@ export const MDX_EMBEDS: readonly MdxEmbed[] = [
     component: RecentArticles,
     description: "The most recent dated articles as cards, newest first (`count`, default 3).",
     example: "<RecentArticles count={3} />",
+  },
+  {
+    name: "Tabs",
+    component: Tabs,
+    description: "The same thing several ways, one tab each (`<Tab label>`s inside, Markdown in each); `label` names the strip.",
+    example: '<Tabs label="Package manager">\n<Tab label="yarn">\n\n```bash\nyarn add my-package\n```\n\n</Tab>\n<Tab label="npm">\n\n```bash\nnpm install my-package\n```\n\n</Tab>\n</Tabs>',
+  },
+  {
+    name: "Tab",
+    component: Tab,
+    description: "One tab of a `<Tabs>`: its `label`, then Markdown; alone, a labelled block.",
+    example: '<Tab label="yarn">\n\nWhat this tab says.\n\n</Tab>',
+  },
+  {
+    name: "Steps",
+    component: Steps,
+    description: "A procedure: a Markdown numbered list inside, each item a numbered step (its first line the step's title).",
+    example: "<Steps>\n\n1. Install the tools\n\n   Run `yarn` in the project.\n\n2. Start the site\n\n   Run `yarn dev`.\n\n</Steps>",
+  },
+  {
+    name: "Details",
+    component: Details,
+    description: "A block that opens on demand: `summary` its line, Markdown inside; `open` to start open.",
+    example: '<Details summary="Why does it fail offline?">\n\nThe answer, for the readers who want it.\n\n</Details>',
+  },
+  {
+    name: "Kbd",
+    component: Kbd,
+    description: "A key on the keyboard, in the text: `<Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>`.",
+    example: "Press <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd> to search.",
+  },
+  {
+    name: "FileTree",
+    component: FileTree,
+    description: "Files and folders: a code fence inside, a name a line, nested by indentation; a folder ends in `/`, a note follows a name.",
+    example: "<FileTree>\n\n```\nsrc/\n  views/\n    blog/      the Blog\n  main.tsx     the entry\npackage.json\n```\n\n</FileTree>",
   },
 ];
 

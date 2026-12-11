@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
+import { evaluate } from "@mdx-js/mdx";
+import * as runtime from "react/jsx-runtime";
+import remarkGfm from "remark-gfm";
 
 import i18n from "../../i18n";
 import AppThemeWithLang from "../../theme/AppThemeWithLang";
@@ -11,6 +14,7 @@ import BlogArticle from "./BlogArticle";
 import BlogIndex, { VIEW_KEY } from "./BlogIndex";
 import { blogFolderContents } from "./articles";
 import { Callout } from "./embeds";
+import { mdxComponents, MDX_EMBEDS } from "./mdxComponents";
 
 /* The Blog's screens over its shipped articles (`articles/`): the index as a list and as cards, an article and its sections, the one route. */
 
@@ -279,5 +283,90 @@ describe("a callout (`<Callout>`)", () => {
     await i18n.changeLanguage("he");
     renderCallout({ type: "tip", children: "מילים." });
     expect(screen.getByTestId("callout-tip")).toHaveTextContent("טיפמילים.");
+  });
+});
+
+/* The docs embeds (`docEmbeds.tsx`), each from its own `MDX_EMBEDS` example compiled as the build compiles an article. */
+describe("the docs embeds, from their examples", () => {
+  const exampleOf = (name: string) => MDX_EMBEDS.find((embed) => embed.name === name)!.example;
+  const renderMdx = async (source: string) => {
+    const { default: Content } = await evaluate(source, { ...runtime, remarkPlugins: [remarkGfm] });
+    const map = mdxComponents({ code: "Code", table: "Table", task: { done: "Done:", open: "To do:" }, diagram: { diagram: "Diagram", source: "Source", error: "Error" } });
+    return render(
+      <AppThemeWithLang>
+        <MemoryRouter>
+          <Content components={map} />
+        </MemoryRouter>
+      </AppThemeWithLang>,
+    );
+  };
+
+  it("<Tabs>: a named strip of its <Tab>s, the first one shown, another on a click", async () => {
+    const user = userEvent.setup();
+    await renderMdx(exampleOf("Tabs"));
+    const strip = screen.getByRole("tablist", { name: "Package manager" });
+    expect(within(strip).getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["yarn", "npm"]);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("yarn add my-package");
+    await user.click(within(strip).getByRole("tab", { name: "npm" }));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("npm install my-package");
+    expect(screen.getByRole("tabpanel")).toHaveAccessibleName("npm");
+    await expectNoAxeViolations(screen.getByTestId("article-tabs"));
+  });
+
+  it("<Tabs> names its strip \"Tabs\" without a label, in Hebrew under Hebrew; a lone <Tab> is a labelled block", async () => {
+    const first = await renderMdx('<Tabs><Tab label="a">A</Tab></Tabs>');
+    expect(screen.getByRole("tablist", { name: "Tabs" })).toBeInTheDocument();
+    first.unmount();
+    await i18n.changeLanguage("he");
+    await renderMdx('<Tabs><Tab label="א">א</Tab></Tabs>');
+    expect(screen.getByRole("tablist", { name: "לשוניות" })).toBeInTheDocument();
+    await renderMdx(exampleOf("Tab"));
+    expect(screen.getByTestId("article-tab")).toHaveTextContent("yarnWhat this tab says.");
+  });
+
+  it("<Steps>: its numbered list, each item a step", async () => {
+    await renderMdx(exampleOf("Steps"));
+    const steps = screen.getByTestId("article-steps");
+    const items = within(steps).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("Install the tools");
+    expect(within(items[1]).getByText("yarn dev")).toBeInTheDocument();
+    await expectNoAxeViolations(steps);
+  });
+
+  it("<Details>: closed, its summary a line that opens it, Markdown inside", async () => {
+    const user = userEvent.setup();
+    await renderMdx(exampleOf("Details"));
+    const details = screen.getByTestId("article-details");
+    expect(details).not.toHaveAttribute("open");
+    await user.click(screen.getByText("Why does it fail offline?"));
+    expect(details).toHaveAttribute("open");
+    expect(details).toHaveTextContent("The answer, for the readers who want it.");
+    await expectNoAxeViolations(details);
+    await renderMdx('<Details summary="Open" open>Words</Details>');
+    expect(screen.getAllByTestId("article-details")[1]).toHaveAttribute("open");
+  });
+
+  it("<Kbd>: keys in the text, left to right", async () => {
+    await renderMdx(exampleOf("Kbd"));
+    const keys = document.querySelectorAll("kbd");
+    expect([...keys].map((key) => key.textContent)).toEqual(["Ctrl", "K"]);
+    expect(keys[0]).toHaveAttribute("dir", "ltr");
+  });
+
+  it("<FileTree>: its fence as nested lists, folders and files, notes beside them, left to right", async () => {
+    await renderMdx(exampleOf("FileTree"));
+    const tree = screen.getByTestId("article-file-tree");
+    expect(tree).toHaveAttribute("dir", "ltr");
+    const [top] = within(tree).getAllByRole("list");
+    const rows = within(top).getAllByRole("listitem", { hidden: false });
+    expect(rows.map((row) => row.firstElementChild?.textContent)).toEqual(["src/", "views/", "blog/the Blog", "main.tsxthe entry", "package.json"]);
+    expect(within(tree).queryByRole("code")).toBeNull();
+    await expectNoAxeViolations(tree);
+  });
+
+  it("<FileTree> with no fence draws nothing", async () => {
+    await renderMdx("<FileTree>Just words.</FileTree>");
+    expect(screen.queryByTestId("article-file-tree")).toBeNull();
   });
 });
