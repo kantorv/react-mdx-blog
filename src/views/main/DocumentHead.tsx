@@ -23,7 +23,7 @@ export function DocumentHead({
   meta,
   descriptionKey,
 }: {
-  /** The document's `<title>` — "First steps — Blog — My App". */
+  /** The document's `<title>` — "First steps — Blog — MDX Blog". */
   title: string;
   /** The page's own name — the record's, the screen's, or the site's on the front page. */
   name: string;

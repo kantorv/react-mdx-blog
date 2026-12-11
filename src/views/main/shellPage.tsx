@@ -58,8 +58,8 @@ export const useShellPage = (): ShellPage => {
     const screenName = titleKey === undefined ? undefined : t(titleKey);
     const shownDetail = detail ?? meta?.title;
     const atHome = matches[matches.length - 1]?.pathname === '/';
-    /* At `/`, a page with its own name (the start page's article) is that name alone — "Welcome — My App", not
-       "Welcome — Home — My App"; without one (Home's cards) the screen's name stays. */
+    /* At `/`, a page with its own name (the start page's article) is that name alone — "Welcome — MDX Blog", not
+       "Welcome — Home — MDX Blog"; without one (Home's cards) the screen's name stays. */
     const { title, heading } = pageTitleOf(atHome && shownDetail !== undefined ? undefined : screenName, shownDetail, t('app.brandText'));
 
     const mainRef = useRef<HTMLElement>(null);

@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import AppsRoundedIcon from '@mui/icons-material/AppsRounded';
+import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 import { Link as RouterLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { visuallyHidden } from '../../design-system/components/a11y';
@@ -9,8 +9,10 @@ import { visuallyHidden } from '../../design-system/components/a11y';
  * **The brand** — the app's mark and name, a link home, at the start of both
  * layouts' headers (`Layout.tsx`, `FullPageLayout.tsx`). It pushes whatever
  * follows it to the bar's far end, in whichever direction that is. The mark
- * is the app's logo: replace `AppsRoundedIcon` when a new app starts
- * (`CLAUDE.md`, "Starting a new app").
+ * is the site's logo, an open book on an ink tile — the text colour, so it is
+ * dark on a light page and light on a dark one, in every theme. Replace
+ * `AutoStoriesRoundedIcon` (and `public/favicon.svg`, the share image) when a
+ * site starts from the template (`CLAUDE.md`, "Starting a project's docs site").
  */
 export const BrandLink = ({ compact }: { compact: boolean }) => {
     const { t } = useTranslation();
@@ -38,11 +40,11 @@ export const BrandLink = ({ compact }: { compact: boolean }) => {
                     display: 'grid',
                     placeItems: 'center',
                     flexShrink: 0,
-                    bgcolor: 'primary.main',
-                    color: 'primary.contrastText',
+                    bgcolor: 'text.primary',
+                    color: 'background.paper',
                 }}
             >
-                <AppsRoundedIcon fontSize="small" />
+                <AutoStoriesRoundedIcon fontSize="small" />
             </Box>
             {/*
                 Under the breakpoint the name goes out of sight rather than

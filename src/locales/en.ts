@@ -8,11 +8,11 @@ import type { AppLanguage } from "../languages";
  */
 const en = {
   app: {
-    brandText: "My App",
+    brandText: "MDX Blog",
     /** The site's description — every page's `<meta name="description">` with none of its own (`views/main/DocumentHead.tsx`). */
     description: "A documentation site on React and MUI: pages written as MDX files, a sidebar of their folders, light and dark themes, English and Hebrew.",
     /** The words of the site's share image (`src/assets/share/default.png`), for a link preview. */
-    shareImageAlt: "The app's mark: a blue tile with a grid of nine white squares.",
+    shareImageAlt: "The site's mark: a dark tile with a white open book.",
   },
   nav: {
     ariaLabel: "Main navigation",

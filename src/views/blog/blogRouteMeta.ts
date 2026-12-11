@@ -52,7 +52,7 @@ export const blogRoutePreload = (match: UIMatch, language: AppLanguage): Promise
 /**
  * **The start page's `handle.meta`** (`/`, `routes.tsx`): its description,
  * languages and share image (its own, else the Blog's) from
- * `articles/start.mdx`, and its title: the tab's ("Welcome — My App", the
+ * `articles/start.mdx`, and its title: the tab's ("Welcome — MDX Blog", the
  * screen's name dropped at `/` by `shellPage.tsx`). A preview's headline on
  * `/` stays the site's name.
  */

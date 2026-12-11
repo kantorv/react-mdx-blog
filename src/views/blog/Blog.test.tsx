@@ -202,10 +202,10 @@ describe("the Blog's one route, in the shell", () => {
   it("serves a folder, an article and an old address from the same splat, titling each page", async () => {
     const { router } = renderApp("/blog/writing-an-article");
     expect(await screen.findByTestId("blog-index")).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("Writing an article — Blog — My App"));
+    await waitFor(() => expect(document.title).toBe("Writing an article — Blog — MDX Blog"));
     await router.navigate(GUIDE);
     expect(await screen.findByRole("heading", { level: 1, name: "The author guide" })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("The author guide — Blog — My App"));
+    await waitFor(() => expect(document.title).toBe("The author guide — Blog — MDX Blog"));
     await router.navigate("/blog/writing-an-article/draft?x=1#top");
     await waitFor(() => expect(router.state.location.pathname).toBe(DRAFT));
     expect(router.state.location.search).toBe("?x=1");
@@ -213,7 +213,7 @@ describe("the Blog's one route, in the shell", () => {
 
   it("titles the Blog's own index by the route alone, and a missing page as not found", async () => {
     const { router } = renderApp("/blog");
-    await waitFor(() => expect(document.title).toBe("Blog — My App"));
+    await waitFor(() => expect(document.title).toBe("Blog — MDX Blog"));
     await router.navigate("/blog/nowhere");
     expect(await screen.findByTestId("blog-article-missing")).toBeInTheDocument();
   });

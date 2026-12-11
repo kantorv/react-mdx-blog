@@ -31,12 +31,12 @@ afterEach(() => {
 describe("the document's head", () => {
   it("gives a screen with nothing of its own the app's description, the site's share image words, and its name", async () => {
     renderApp("/settings/appearance");
-    await waitFor(() => expect(document.title).toBe("Appearance — Settings — My App"));
+    await waitFor(() => expect(document.title).toBe("Appearance — Settings — MDX Blog"));
     expect(document.head.querySelectorAll("title")).toHaveLength(1);
     expect(content('meta[name="description"]')).toBe(en.app.description);
     expect(content('meta[property="og:type"]')).toBe("website");
     expect(content('meta[property="og:title"]')).toBe("Appearance");
-    expect(content('meta[property="og:site_name"]')).toBe("My App");
+    expect(content('meta[property="og:site_name"]')).toBe("MDX Blog");
     expect(content('meta[property="og:locale"]')).toBe("en_US");
     expect(all('meta[property="og:locale:alternate"]')).toEqual(supportedLanguages.filter((language) => language !== "en").map((language) => OG_LOCALES[language]));
     expect(all('meta[property="og:locale:alternate"]')).toContain("he_IL");
@@ -48,7 +48,7 @@ describe("the document's head", () => {
 
   it("names the site on the front page", async () => {
     renderApp("/");
-    await waitFor(() => expect(content('meta[property="og:title"]')).toBe("My App"));
+    await waitFor(() => expect(content('meta[property="og:title"]')).toBe("MDX Blog"));
   });
 
   it("with VITE_SITE_URL, writes the canonical, the alternates and the site's share image, absolute", async () => {
@@ -69,7 +69,7 @@ describe("the document's head", () => {
   it("describes a Blog article from its frontmatter: title, description, dates, tags and its own image", async () => {
     vi.stubEnv("VITE_SITE_URL", "https://example.org");
     renderApp("/blog/getting-started/first-steps");
-    await waitFor(() => expect(document.title).toBe("First steps — Blog — My App"));
+    await waitFor(() => expect(document.title).toBe("First steps — Blog — MDX Blog"));
     expect(content('meta[name="description"]')).toBe("A first look at the app's shell, and the way from an MDX file to a page of the Blog.");
     expect(content('meta[property="og:type"]')).toBe("article");
     expect(content('meta[property="og:title"]')).toBe("First steps");
@@ -84,7 +84,7 @@ describe("the document's head", () => {
     vi.stubEnv("VITE_SITE_URL", "https://example.org");
     await i18n.changeLanguage("he");
     renderApp("/blog/getting-started/first-steps");
-    await waitFor(() => expect(document.title).toBe("צעדים ראשונים — בלוג — האפליקציה שלי"));
+    await waitFor(() => expect(document.title).toBe("צעדים ראשונים — בלוג — MDX Blog"));
     expect(content('meta[name="description"]')).toBe("מבט ראשון על המעטפת של האפליקציה, והדרך מקובץ MDX לעמוד בבלוג.");
     expect(content('meta[property="og:site_name"]')).toBe(he.app.brandText);
     expect(content('meta[property="og:locale"]')).toBe("he_IL");

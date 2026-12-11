@@ -81,9 +81,9 @@ What ships:
 1. Copy the files (not `.git`): `git archive HEAD | tar -x -C <new-folder>`, or clone and drop `.git`. Then `yarn`.
 2. Rename: `name` in `package.json`; `app.brandText` and `app.description` in **both** `src/locales/en.ts` and
    `he.ts`; `<title>` in `index.html`; the favicon in `public/`; the logo icon in `views/main/BrandLink.tsx`
-   (`AppsRoundedIcon`); the repository the header's GitHub icon links to (`repositoryUrl` in
+   (`AutoStoriesRounded`); the repository the header's GitHub icon links to (`repositoryUrl` in
    `src/views/main/shellOptions.ts`, `undefined` for none); the share image `src/assets/share/default.png` (1200 × 630) and `app.shareImageAlt`. Tests
-   name the brand (`"My App"`): update them with it.
+   name the brand (`"MDX Blog"`): update them with it.
 3. Rename the `localStorage` keys so two sites on one origin don't share preferences: `LANGUAGE_STORAGE_KEY`
    (`app.language`, `src/i18n.ts`), `THEME_STORAGE_KEY` (`app.theme`, `src/theme/themeChoice.ts`),
    `SIDEBAR_STORAGE_KEY` (`app.sidebar`, `src/views/main/sidebarState.ts`) and the Blog's `VIEW_KEY`
