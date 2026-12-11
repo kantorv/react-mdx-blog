@@ -39,9 +39,9 @@ A writer's tool for the Blog's articles (`src/views/blog/articles/`), in the bro
   from the registry, inserted at the caret) and **Images** (`ImagesDialog`: the `<ArticleImage>`s, and Add — the file
   written beside the article, imported, its alt text asked for).
 
-- **The Components gallery** — `/dev/mdx-editor/components` (§4): every embed on its example, its form, code and preview.
+- **The Components gallery** — `/dev/components` (§4), in plain `yarn dev` too: every embed on its example, its form, code and preview.
 
-Its own words are English and not in the catalogs (`design-system.md` §4: a developer's tool, like the gallery); only its three page titles (`pages.mdxArticles`, `pages.mdxEditor`, `pages.mdxComponents`), its three sidebar entries
+Its own words are English and not in the catalogs (`design-system.md` §4: a developer's tool, like the gallery); only its page titles (`pages.mdxArticles`, `pages.mdxEditor`, the gallery's `pages.componentsGallery`), its sidebar entries
 (`nav.*`) and the article page's Edit button (`blog.editInEditor`) are catalog keys.
 
 ## 2. Running it — `yarn mdx-editor`
@@ -52,8 +52,8 @@ nothing else changes — same port, same HMR, Vite's flags pass on (`yarn mdx-ed
 `.env.local`, which every mode reads). The one switch:
 
 - **The app** reads `MDX_EDITOR_ENABLED` (`src/mdxEditor/enabled.ts` = `import.meta.env.DEV &&
-  import.meta.env.VITE_MDX_EDITOR === "1"`, the variable typed in `src/globals.d.ts`): the three routes, spread into
-  `routes.tsx`'s `devRoutes` with `lazy` imports; the three entries in `navItems.ts`'s *Development* spread; the Edit
+  import.meta.env.VITE_MDX_EDITOR === "1"`, the variable typed in `src/globals.d.ts`): the two routes, spread into
+  `routes.tsx`'s `devRoutes` with `lazy` imports; the two entries in `navItems.ts`'s *Development* spread; the Edit
   `IconAction` on an article's page (`BlogArticle.tsx`).
 - **The dev server** mounts the storage only when `server.config.env.VITE_MDX_EDITOR === "1"`
   (`plugins/mdxEditorStorage.ts`, `apply: "serve"`).
@@ -107,8 +107,11 @@ wraps children, is inserted but not listed).
 the registry to `MDX_EMBEDS` (one entry each, none stale), checks every name is in `mdxComponents`, every snippet
 compiles and names its component, and its form writes it back unchanged.
 
-**The Components gallery** (`/dev/mdx-editor/components`, *Development → Components gallery*, `ComponentGallery.tsx`
-over `componentGallery.ts`; ported from chess's, less its PGN and Library sources, decided with the user 2026-12-11):
+**The Components gallery** (`/dev/components`, *Development → Components gallery*, `ComponentGallery.tsx` over
+`componentGallery.ts`; ported from chess's, less its PGN and Library sources, decided with the user 2026-12-11). It
+writes nothing and needs no storage, so it is gated like the design gallery (`import.meta.env.DEV`: plain `yarn dev`
+and `yarn mdx-editor`, never a build), not by `MDX_EDITOR_ENABLED`; its code stays in `src/mdxEditor/`, whose preview
+and form it is built from (removing the editor removes it, its route and `nav.componentsGallery` with it):
 every registry component in a `TreeView` by folder (`GALLERY_FOLDERS` — a new embed goes in one, or
 `componentGallery.test.ts` fails), each opening on its snippet (the image on `writing-an-article/sample-image.png`,
 imported from the Blog's root, with a note on rewriting the path) — its code to edit, copy or reset, its settings form
@@ -134,7 +137,7 @@ Delete `src/mdxEditor/`, `plugins/mdxEditorStorage.ts`, `src/views/blog/mdxEdito
 `.env.mdx-editor` and this file; the `mdx-editor` script in `package.json`; the `mdxEditorStorage` import and plugin
 line in `vite.config.ts`; the `VITE_MDX_EDITOR` lines in `src/globals.d.ts`; the `MDX_EDITOR_ENABLED` import and
 spread in `routes.tsx` and `views/main/navItems.ts` (and their two icon imports), and the Edit `IconAction` with its
-imports in `views/blog/BlogArticle.tsx`; the `pages.mdxArticles`, `pages.mdxEditor`, `pages.mdxComponents`, `nav.mdxComponents`, `nav.mdxArticles`,
+imports in `views/blog/BlogArticle.tsx`; the `pages.mdxArticles`, `pages.mdxEditor`, the Components gallery's `/dev/components` route and `navItems` entry and `pages.componentsGallery` / `nav.componentsGallery`, `nav.mdxArticles`,
 `nav.mdxEditor` and `blog.editInEditor` keys in both catalogs; the "MDX editor's routes" block in `routes.test.tsx`;
 its mentions in `CLAUDE.md`, `README.md`, `blog.md` and the two `writing-an-article/guide` articles. Then the dev
 dependency `@mdx-js/mdx` may go (`yarn remove @mdx-js/mdx`; `@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm` and
