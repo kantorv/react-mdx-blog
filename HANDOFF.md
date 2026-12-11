@@ -11,7 +11,7 @@ The template is done and the user's four decisions of 2026-12-09 are in: the `bl
 written as an MDX article (`src/views/blog/articles/start.mdx` + `start.he.mdx`), laid out like an article page;
 the sidebar on `/` and `/blog/*` holds the docs alone, Development pinned at its foot; and a `Callout` embed (note /
 tip / warning / danger). Since then: the API/props table stays a plain Markdown table (T07, the user: "markdown tables
-are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — My App" (T08); the Git workflow rule is in `CLAUDE.md`
+are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — MDX Blog" (T08); the Git workflow rule is in `CLAUDE.md`
 (T09); the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10); and Mermaid has one way
 in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no downloads) with the article
 `writing-an-article/diagrams.mdx` (T12); and adding a language is a guided, compile-checked path with the article
@@ -69,7 +69,7 @@ to need typed columns, built as `blog.md` §4 lists.)
   folder and `pngquant --quality=80-95 --ext .png --force`. The shots show the files "not in git yet": they were taken
   before the commit.
 - The tab title (T08): `startRouteMeta` returns the article's `title`; `shellPage.tsx` drops the screen's name at `/`
-  when the page has its own ("Welcome — My App"; Home's cards keep "Home — My App"). `Layout.test.tsx` "the home page"
+  when the page has its own ("Welcome — MDX Blog"; Home's cards keep "Home — MDX Blog"). `Layout.test.tsx` "the home page"
   checks the title and the `main` landmark's name (and now awaits the lazy body's `h2`).
 - The start page: `views/blog/StartMain.tsx`, the shared `ArticlePage.tsx`, `START_PAGE` / `findArticleEntry` /
   `articleAddressOf` in `articles.ts`, `START_PAGE_PATH` in `src/lib/articleFrontmatter.ts`, `startRouteMeta` /

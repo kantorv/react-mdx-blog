@@ -16,7 +16,7 @@ describe("the shell", () => {
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "My App" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "MDX Blog" })).toHaveAttribute("href", "/");
     expect(SHELL_OPTIONS.footer).toBe(false);
     expect(screen.queryByRole("contentinfo")).toBeNull();
     expect(getComputedStyle(screen.getByTestId("layout-root")).getPropertyValue(SHELL_FOOTER_HEIGHT_VAR)).toBe("");
@@ -40,13 +40,13 @@ describe("the shell", () => {
 
   it("titles the page from the route, and names main by it", async () => {
     renderApp("/no/such/page");
-    await waitFor(() => expect(document.title).toBe("Page not found — My App"));
+    await waitFor(() => expect(document.title).toBe("Page not found — MDX Blog"));
     expect(screen.getByRole("main", { name: "Page not found" })).toBeInTheDocument();
   });
 
   it("adds the record a screen reports: a Settings tab", async () => {
     renderApp("/settings/appearance");
-    await waitFor(() => expect(document.title).toBe("Appearance — Settings — My App"));
+    await waitFor(() => expect(document.title).toBe("Appearance — Settings — MDX Blog"));
   });
 
   it("has exactly one h1: the screen's own when it renders one", () => {
@@ -60,14 +60,14 @@ describe("the shell", () => {
   it("titles the page in Hebrew under Hebrew", async () => {
     await i18n.changeLanguage("he");
     renderApp("/settings/appearance");
-    await waitFor(() => expect(document.title).toBe("מראה — הגדרות — האפליקציה שלי"));
+    await waitFor(() => expect(document.title).toBe("מראה — הגדרות — MDX Blog"));
   });
 
   it("answers an unknown address with the not-found page, inside the shell", async () => {
     renderApp("/no/such/page");
     expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("Page not found — My App"));
+    await waitFor(() => expect(document.title).toBe("Page not found — MDX Blog"));
   });
 
   it("moves the focus to the new page's heading after a navigation", async () => {
@@ -143,7 +143,7 @@ describe("under the breakpoint", () => {
   it("keeps the brand name as the home link's accessible name", () => {
     stubNarrowViewport();
     renderApp("/");
-    expect(screen.getByRole("link", { name: "My App" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "MDX Blog" })).toBeInTheDocument();
   });
 });
 
@@ -151,7 +151,7 @@ describe("the home page", () => {
   it("is the start page (`articles/start.mdx`) as an article: its own h1 and sections, the docs alone in the sidebar", async () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome" })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("Welcome — My App"));
+    await waitFor(() => expect(document.title).toBe("Welcome — MDX Blog"));
     expect(screen.getByRole("main")).toHaveAccessibleName("Welcome");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     // No trail above it: it is the root.
