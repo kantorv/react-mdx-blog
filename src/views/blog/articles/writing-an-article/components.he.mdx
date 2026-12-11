@@ -1,0 +1,251 @@
+---
+title: גלריית הרכיבים
+summary: כל רכיב שמאמר יכול להטמיע, מוצג חי לצד הקוד שמצייר אותו — העתיקו אחד למאמר שלכם.
+---
+
+import sample from "./sample-image.png";
+
+בעמוד הזה כל רכיב שמאמר יכול לכתוב בשמו, מצויר כפי שהקורא רואה אותו, והקוד שמצייר אותו מתחתיו. העתיקו את הקוד למאמר; [המדריך לכותבים](/blog/writing-an-article/guide) מפרט את הכללים, וב-`yarn mdx-editor` *גלריית הרכיבים* מגדירה כל אחד בטופס עם תצוגה מקדימה חיה.
+
+## Callout
+
+הערה, טיפ, אזהרה או סכנה, מופרדים מהטקסט. אפשר לכתוב בתוכם Markdown; `title` נותן כותרת משלו.
+
+<Callout type="tip">
+
+שמרו על הערה של משפט או שניים: היא נקראת במקומה ולא מוכרזת.
+
+</Callout>
+
+<Callout type="warning" title="קודם גיבוי">
+
+העברת תיקייה משנה כל כתובת שמתחתיה.
+
+</Callout>
+
+```mdx
+<Callout type="tip">
+
+שמרו על הערה של משפט או שניים: היא נקראת במקומה ולא מוכרזת.
+
+</Callout>
+
+<Callout type="warning" title="קודם גיבוי">
+
+העברת תיקייה משנה כל כתובת שמתחתיה.
+
+</Callout>
+```
+
+## Details
+
+קטע שנפתח לפי בקשה: תשובה, יומן ארוך, הפרט שרוב הקוראים מדלגים עליו. הוא עובד עוד לפני שסקריפט כלשהו רץ, וגם מהמקלדת.
+
+<Details summary="למה המאמר שלי חסר באתר הבנוי?">
+
+כנראה שהוא טיוטה: `draft: true` משאיר מאמר ב-`yarn dev` ומוציא אותו מ-`yarn build`.
+
+</Details>
+
+```mdx
+<Details summary="למה המאמר שלי חסר באתר הבנוי?">
+
+כנראה שהוא טיוטה: `draft: true` משאיר מאמר ב-`yarn dev` ומוציא אותו מ-`yarn build`.
+
+</Details>
+```
+
+כתבו `open` כדי שיתחיל פתוח.
+
+## Kbd
+
+מקש במקלדת, בתוך משפט: לחצו <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> כדי לשמור בעורך ה-MDX.
+
+```mdx
+לחצו <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> כדי לשמור בעורך ה-MDX.
+```
+
+## Steps
+
+תהליך. שימו בפנים רשימה ממוספרת רגילה: כל פריט הופך לצעד ממוספר, השורה הראשונה שלו היא כותרת הצעד, ומה שמוזח תחתיו הוא גוף הצעד.
+
+<Steps>
+
+1. התקנת הכלים
+
+   הריצו `yarn` בתיקיית הפרויקט.
+
+2. הפעלת האתר
+
+   הריצו `yarn dev` ופתחו את הכתובת שהוא מדפיס.
+
+3. כתיבת עמוד
+
+   הוסיפו קובץ `.mdx` תחת `src/views/blog/articles/`.
+
+</Steps>
+
+```mdx
+<Steps>
+
+1. התקנת הכלים
+
+   הריצו `yarn` בתיקיית הפרויקט.
+
+2. הפעלת האתר
+
+   הריצו `yarn dev` ופתחו את הכתובת שהוא מדפיס.
+
+</Steps>
+```
+
+## Tabs
+
+אותו דבר בכמה דרכים, לשונית לכל אחת. `label` נותן שם ללשוניות עבור קורא מסך; כל `<Tab>` מכיל Markdown.
+
+<Tabs label="מנהל חבילות">
+<Tab label="yarn">
+
+```bash
+yarn add my-package
+```
+
+</Tab>
+<Tab label="npm">
+
+```bash
+npm install my-package
+```
+
+</Tab>
+<Tab label="pnpm">
+
+```bash
+pnpm add my-package
+```
+
+</Tab>
+</Tabs>
+
+````mdx
+<Tabs label="מנהל חבילות">
+<Tab label="yarn">
+
+```bash
+yarn add my-package
+```
+
+</Tab>
+<Tab label="npm">
+
+```bash
+npm install my-package
+```
+
+</Tab>
+</Tabs>
+````
+
+## FileTree
+
+קבצים ותיקיות. שימו בפנים בלוק קוד: שם בכל שורה, מקוננים לפי הזחה. שם שמסתיים ב-`/` הוא תיקייה (וכך גם שם שיש שורות מתחתיו), מילים אחרי שם הן הערה, ו-`...` מסמן שיש עוד.
+
+<FileTree>
+
+```
+src/
+  views/
+    blog/
+      articles/     the pages of these docs
+      embeds.tsx
+  main.tsx          the entry
+  ...
+package.json
+```
+
+</FileTree>
+
+````mdx
+<FileTree>
+
+```
+src/
+  views/
+    blog/
+      articles/     the pages of these docs
+  main.tsx          the entry
+package.json
+```
+
+</FileTree>
+````
+
+## EmbedRow
+
+דברים זה לצד זה, עמודה לכל אחד; עמודה אחת במסך צר.
+
+<EmbedRow>
+
+<Callout type="tip" title="ראשון">
+
+עמודה אחת.
+
+</Callout>
+
+<Callout type="note" title="שני">
+
+העמודה השנייה.
+
+</Callout>
+
+</EmbedRow>
+
+```mdx
+<EmbedRow>
+
+<Callout type="tip" title="ראשון">
+
+עמודה אחת.
+
+</Callout>
+
+<Callout type="note" title="שני">
+
+העמודה השנייה.
+
+</Callout>
+
+</EmbedRow>
+```
+
+## ArticleImage
+
+תמונה לצד המאמר: מייבאים את הקובץ, ואז נותנים לה טקסט `alt` (מה היא מראה, לקורא שלא רואה אותה) ואם רוצים, כיתוב.
+
+<ArticleImage src={sample} alt="תמונה לדוגמה למאמר" caption="כיתוב מתחת לתמונה" width="60%" rounded border />
+
+```mdx
+import sample from "./sample-image.png";
+
+<ArticleImage src={sample} alt="תמונה לדוגמה למאמר" caption="כיתוב מתחת לתמונה" width="60%" rounded border />
+```
+
+## NavCards
+
+כל מאמרי התיקייה ככרטיסים; בלי `folder`, הבלוג כולו.
+
+<NavCards folder="getting-started" />
+
+```mdx
+<NavCards folder="getting-started" />
+```
+
+## RecentArticles
+
+המאמרים המתוארכים האחרונים ככרטיסים, החדש ראשון.
+
+<RecentArticles count={2} />
+
+```mdx
+<RecentArticles count={2} />
+```

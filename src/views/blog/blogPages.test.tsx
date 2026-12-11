@@ -37,6 +37,7 @@ describe("the Blog's pages, whole", () => {
     ["en", "/blog/writing-an-article/the-blog-and-its-tools", "The Blog and its tools", "1. What you get"],
     ["en", "/blog/writing-an-article/mdx-editor", "Using the MDX editor", "1. Start it"],
     ["en", "/blog/writing-an-article/diagrams", "Drawing diagrams", "1. A diagram in an article"],
+    ["en", "/blog/writing-an-article/components", "Components gallery", "Callout"],
     ["en", "/blog/getting-started/languages", "Adding a language", "1. What a language is made of"],
     ["he", "/blog", "בלוג", undefined],
     ["he", "/blog/getting-started/first-steps", "צעדים ראשונים", "המעטפת"],
@@ -44,6 +45,7 @@ describe("the Blog's pages, whole", () => {
     ["he", "/blog/writing-an-article/the-blog-and-its-tools", "הבלוג והכלים שלו", "1. מה מקבלים"],
     ["he", "/blog/writing-an-article/mdx-editor", "שימוש בעורך ה-MDX", "1. הפעלה"],
     ["he", "/blog/writing-an-article/diagrams", "ציור תרשימים", "1. תרשים במאמר"],
+    ["he", "/blog/writing-an-article/components", "גלריית הרכיבים", "Callout"],
     ["he", "/blog/getting-started/languages", "הוספת שפה", "1. ממה שפה עשויה"],
     ["he", "/blog/writing-an-article/a-draft", "A draft", "Not in the build"],
   ] as const)(

@@ -183,6 +183,7 @@ describe("the shipped tree", () => {
     expect(ids(writing.children)).toEqual([
       "screen:/blog/writing-an-article/the-blog-and-its-tools",
       "screen:/blog/writing-an-article/guide",
+      "screen:/blog/writing-an-article/components",
       "screen:/blog/writing-an-article/diagrams",
       "screen:/blog/writing-an-article/mdx-editor",
       "screen:/blog/writing-an-article/a-draft",
