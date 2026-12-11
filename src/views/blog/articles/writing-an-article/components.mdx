@@ -1,0 +1,260 @@
+---
+title: Components gallery
+summary: Every component an article can embed, shown live beside the code that draws it — copy one into your article.
+order: 11
+date: 2026-12-11
+tags: [components, embeds, mdx]
+---
+
+import sample from "./sample-image.png";
+
+This page shows each component an article may write by name, drawn as a reader sees it, with the code that draws it underneath. Copy the code into an article; the [author guide](/blog/writing-an-article/guide) has the rules, and in `yarn mdx-editor` the *Components gallery* sets each one up by form with a live preview.
+
+## Callout
+
+A note, tip, warning or danger, set apart from the text. Markdown works inside; `title` gives it a heading of its own.
+
+<Callout type="tip">
+
+Keep a callout to a sentence or two: it is read in its place, not announced.
+
+</Callout>
+
+<Callout type="warning" title="Back up first">
+
+Moving a folder changes every address under it.
+
+</Callout>
+
+```mdx
+<Callout type="tip">
+
+Keep a callout to a sentence or two: it is read in its place, not announced.
+
+</Callout>
+
+<Callout type="warning" title="Back up first">
+
+Moving a folder changes every address under it.
+
+</Callout>
+```
+
+## Details
+
+A block that opens on demand: an answer, a long log, the detail most readers skip. It works before any script runs, and with the keyboard.
+
+<Details summary="Why is my article missing from the built site?">
+
+It is probably a draft: `draft: true` keeps an article in `yarn dev` and out of `yarn build`.
+
+</Details>
+
+```mdx
+<Details summary="Why is my article missing from the built site?">
+
+It is probably a draft: `draft: true` keeps an article in `yarn dev` and out of `yarn build`.
+
+</Details>
+```
+
+Write `open` to have it start open.
+
+## Kbd
+
+A key on the keyboard, inside a sentence: press <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> to save in the MDX editor.
+
+```mdx
+press <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> to save in the MDX editor.
+```
+
+## Steps
+
+A procedure. Put an ordinary numbered list inside: each item becomes a numbered step, its first line the step's title, and what is indented under it the step's body.
+
+<Steps>
+
+1. Install the tools
+
+   Run `yarn` in the project's folder.
+
+2. Start the site
+
+   Run `yarn dev` and open the address it prints.
+
+3. Write a page
+
+   Add an `.mdx` file under `src/views/blog/articles/`.
+
+</Steps>
+
+```mdx
+<Steps>
+
+1. Install the tools
+
+   Run `yarn` in the project's folder.
+
+2. Start the site
+
+   Run `yarn dev` and open the address it prints.
+
+3. Write a page
+
+   Add an `.mdx` file under `src/views/blog/articles/`.
+
+</Steps>
+```
+
+## Tabs
+
+The same thing several ways, one tab each. `label` names the tabs for a screen reader; each `<Tab>` holds Markdown.
+
+<Tabs label="Package manager">
+<Tab label="yarn">
+
+```bash
+yarn add my-package
+```
+
+</Tab>
+<Tab label="npm">
+
+```bash
+npm install my-package
+```
+
+</Tab>
+<Tab label="pnpm">
+
+```bash
+pnpm add my-package
+```
+
+</Tab>
+</Tabs>
+
+````mdx
+<Tabs label="Package manager">
+<Tab label="yarn">
+
+```bash
+yarn add my-package
+```
+
+</Tab>
+<Tab label="npm">
+
+```bash
+npm install my-package
+```
+
+</Tab>
+</Tabs>
+````
+
+## FileTree
+
+Files and folders. Put a code fence inside: one name a line, nested by indentation. A name ending in `/` is a folder (so is a name with lines under it), words after a name are its note, and `...` stands for more.
+
+<FileTree>
+
+```
+src/
+  views/
+    blog/
+      articles/     the pages of these docs
+      embeds.tsx
+  main.tsx          the entry
+  ...
+package.json
+```
+
+</FileTree>
+
+````mdx
+<FileTree>
+
+```
+src/
+  views/
+    blog/
+      articles/     the pages of these docs
+      embeds.tsx
+  main.tsx          the entry
+  ...
+package.json
+```
+
+</FileTree>
+````
+
+## EmbedRow
+
+Things side by side, a column each; one column on a narrow screen.
+
+<EmbedRow>
+
+<Callout type="tip" title="Left">
+
+One column.
+
+</Callout>
+
+<Callout type="note" title="Right">
+
+The other.
+
+</Callout>
+
+</EmbedRow>
+
+```mdx
+<EmbedRow>
+
+<Callout type="tip" title="Left">
+
+One column.
+
+</Callout>
+
+<Callout type="note" title="Right">
+
+The other.
+
+</Callout>
+
+</EmbedRow>
+```
+
+## ArticleImage
+
+An image beside the article: import the file, then give its `alt` text (what it shows, for a reader who cannot see it) and, if you like, a caption.
+
+<ArticleImage src={sample} alt="A sample picture for an article" caption="A caption under the image" width="60%" rounded border />
+
+```mdx
+import sample from "./sample-image.png";
+
+<ArticleImage src={sample} alt="A sample picture for an article" caption="A caption under the image" width="60%" rounded border />
+```
+
+## NavCards
+
+Every article of a folder as cards; without `folder`, the whole Blog.
+
+<NavCards folder="getting-started" />
+
+```mdx
+<NavCards folder="getting-started" />
+```
+
+## RecentArticles
+
+The most recently dated articles as cards, newest first.
+
+<RecentArticles count={2} />
+
+```mdx
+<RecentArticles count={2} />
+```
