@@ -54,7 +54,7 @@ What ships:
   (scroll sync, line/column errors, frontmatter as a form), components and images inserted by form, Save / Save as /
   Delete through the dev server itself (`plugins/mdxEditorStorage.ts`, `/__mdx-editor/`, loopback and same-origin
   only). Never in plain `yarn dev` or a build.
-- **Shell:** a header (brand; at its end language, light/dark, settings, a GitHub link), a sidebar of folders that follows the route
+- **Shell:** a header (brand and the site's version; at its end language, light/dark, settings, a GitHub link), a sidebar of folders that follows the route
   (a drawer on narrow windows; collapsible to a rail of icons, by its last row or by a screen that asks:
   `handle.sidebar`), the body, and a footer that is off (`SHELL_OPTIONS.footer` in `src/views/main/shellOptions.ts`);
   page titles, one `h1`, focus on navigation, a skip link. Beside it, a **layout with no sidebar**

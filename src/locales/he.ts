@@ -40,6 +40,7 @@ const he: typeof en = {
     settings: "הגדרות",
     expandNav: "הרחבת הניווט",
     sourceCode: "קוד המקור ב-GitHub (נפתח בלשונית חדשה)",
+    releaseNotes: "הערות גרסה (נפתח בלשונית חדשה), גרסה",
   },
   language: {
     en: "אנגלית",

@@ -17,7 +17,7 @@ machinery.
 
 ```text
 SkipLink                         first tab stop, visually hidden until focused; moves focus to <main>
-Header (AppBar)                  [menu button, compact only] brand link to "/" ... LanguageSwitch, ColorModeIconDropdown, Settings, GitHub
+Header (AppBar)                  [menu button, compact only] brand link to "/", version ... LanguageSwitch, ColorModeIconDropdown, Settings, GitHub
 row
   sidebar rail, 280 px (56 px collapsed)  or, under the breakpoint, NavDrawer opened from the header (same <SideBar/> inside)
   <main id="main-content">       the screen; it scrolls, not the window; p: { xs: 2, md: 3 }
@@ -134,6 +134,11 @@ MDX editor's two entries are a further spread inside it, gated on `MDX_EDITOR_EN
 - **The source link** is last in both headers (`RepositoryLink.tsx`, `layout-repository-link`): a GitHub icon to
   `SHELL_OPTIONS.repositoryUrl`, in a new tab, its name saying so ("Source code on GitHub (opens in a new tab)",
   `shell.sourceCode`). `undefined` leaves it out; a site from the template sets its own repository there.
+- **The version** sits beside the brand name (`BrandLink.tsx`, `layout-version`): `v` + `__APP_VERSION__`
+  (`package.json`'s, which `release.yml` sets on each release; `vite.config.ts` defines it), a link to
+  `<repositoryUrl>/releases` in a new tab (its name "Release notes (opens in a new tab), version v0.1.0" ends with the
+  words shown), plain text with no repository, gone under the breakpoint with the name. Not in the page title: that
+  is every page's search-result and link-preview title too.
 - **One chain of folders is open at a time, and the route decides which.** It is re-derived from the pathname during
   render (not in an effect); a path that is no screen in the tree (`/`, Settings) leaves it alone.
   Clicking a folder opens the chain down to it; clicking the open one closes it and everything below. The one
