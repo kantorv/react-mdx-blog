@@ -126,6 +126,8 @@ const en = {
       diagram: "Diagram",
       diagramSource: "Show the diagram's source",
       diagramError: "This diagram can't be drawn",
+      /** A `<Tabs>` strip's name when the article gives none (`docEmbeds.tsx`). */
+      tabs: "Tabs",
     },
   },
   settings: {

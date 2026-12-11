@@ -79,6 +79,7 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 | `StartMain.tsx` | `/`: `ArticlePage` over `START_PAGE`, no trail |
 | `mdxComponents.tsx` | **The components map and the embed list** (§4) |
 | `embeds.tsx` | The generic embeds: `ArticleImage` (= `Figure`), `EmbedRow`, `Callout` (`InlineAlert` as a `note`: `type` note / tip / warning / danger, `title`, Markdown inside; its kind's name from `blog.callout.*`), `NavCards`, `RecentArticles` |
+| `docEmbeds.tsx` (+ `fileTree.ts`) | A docs site's embeds: `Tabs` / `Tab` (`PanelTabs`, the strip named by `label` or `blog.mdx.tabs`, only `<Tab>` children kept, a lone `Tab` a labelled block), `Steps` (styles the Markdown numbered list inside: numbered circles, a line between, the item's first paragraph its title), `Details` (native `details`/`summary`, `summary`, `open`), `Kbd` (inline, `dir="ltr"`), `FileTree` (a code fence inside, `parseFileTree`: indentation nests, a trailing `/` or children make a folder, a note after a name, `...` for more; nested lists, `dir="ltr"`) |
 
 The sidebar's Blog folder is generated: `navFolders.ts` turns `BLOG_FOLDERS` into nested folders with a data `label`
 and `to` (a **destination folder**: its row links to its index page, a chevron beside it toggles it), `navItems.ts`
@@ -92,7 +93,7 @@ menu pick it up with no edit.
   `MermaidDiagram`) plus every entry of `MDX_EMBEDS`. `useMdxComponents()` is the page's, its words from `blog.mdx.*`.
 - `MDX_EMBEDS: { name, component, description, example }[]` is **the one list** of what an article may write by name
   (no import). The MDX editor's registry (`mdxEditorComponents.ts`), the author guide's table and the tests read it.
-- **Adding an embed**: the component (generic → `embeds.tsx`; one the project's docs alone need → beside it in `views/blog/`), an entry in
+- **Adding an embed**: the component (generic → `embeds.tsx` or `docEmbeds.tsx`; one the project's docs alone need → beside it in `views/blog/`), an entry in
   `MDX_EMBEDS`, a row in `guide.mdx`'s (and `guide.he.mdx`'s) table, a case in `Blog.test.tsx`, and its entry in the
   MDX editor's registry (`mdxEditorComponents.ts`, `mdx-editor.md` §4 — its test fails until it is there). A tag not
   in the map throws at render.

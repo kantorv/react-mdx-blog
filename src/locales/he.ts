@@ -108,6 +108,7 @@ const he: typeof en = {
       diagram: "תרשים",
       diagramSource: "הצגת המקור של התרשים",
       diagramError: "אי אפשר לשרטט את התרשים הזה",
+      tabs: "לשוניות",
     },
   },
   settings: {

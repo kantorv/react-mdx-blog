@@ -90,6 +90,11 @@ import sample from "./sample-image.png";
 | `Callout` | `<Callout type="tip">…</Callout>` | הערה, טיפ, אזהרה או סכנה שמובדלים מהטקסט; `title` לכותרת משלה, Markdown בפנים |
 | `NavCards` | `<NavCards folder="getting-started" />` | כל המאמרים של תיקייה (או של הבלוג כולו) ככרטיסים |
 | `RecentArticles` | `<RecentArticles count={3} />` | המאמרים המתוארכים האחרונים ככרטיסים |
+| `Tabs`, `Tab` | `<Tabs label="…"><Tab label="yarn">…</Tab></Tabs>` | אותו דבר בכמה דרכים, לשונית לכל אחת, Markdown בכל אחת; `label` נותן שם לפס הלשוניות |
+| `Steps` | `<Steps>` סביב רשימה ממוספרת | תהליך: כל פריט צעד ממוספר, השורה הראשונה שלו כותרת הצעד |
+| `Details` | `<Details summary="…">…</Details>` | קטע שנפתח לפי בקשה; `open` כדי שיתחיל פתוח |
+| `Kbd` | `<Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>` | מקש במקלדת, בתוך הטקסט |
+| `FileTree` | `<FileTree>` סביב בלוק קוד | קבצים ותיקיות, מקוננים לפי הזחה; תיקייה מסתיימת ב-`/`, הערה באה אחרי שם |
 
 הרשימה נמצאת במקום אחד, `MDX_EMBEDS` בקובץ `src/views/blog/mdxComponents.tsx`. תגית שאינה שם מפילה את העמוד, ולכן רכיב חדש הוא רשומה ברשימה הזו ושורה בטבלה הזו.
 

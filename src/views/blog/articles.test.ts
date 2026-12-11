@@ -140,7 +140,7 @@ describe("the Blog's tree", () => {
 describe("what an article may embed", () => {
   it("is one list, each named, described and shown by example, every one of them in the map", () => {
     const map = mdxComponents({ code: "Code", table: "Table", task: { done: "Done", open: "Open" }, diagram: { diagram: "D", source: "S", error: "E" } });
-    expect(MDX_EMBEDS.map((e) => e.name)).toEqual(["ArticleImage", "EmbedRow", "Callout", "NavCards", "RecentArticles"]);
+    expect(MDX_EMBEDS.map((e) => e.name)).toEqual(["ArticleImage", "EmbedRow", "Callout", "NavCards", "RecentArticles", "Tabs", "Tab", "Steps", "Details", "Kbd", "FileTree"]);
     for (const embed of MDX_EMBEDS) {
       expect(map[embed.name], embed.name).toBe(embed.component);
       expect(embed.description, embed.name).not.toBe("");
