@@ -31,6 +31,7 @@ const he: typeof en = {
     designSystem: "מערכת העיצוב",
     mdxArticles: "מאמרים (עורך MDX)",
     mdxEditor: "עורך MDX",
+    mdxComponents: "גלריית רכיבים",
     settingsAppearance: "מראה",
   },
   shell: {
@@ -51,6 +52,7 @@ const he: typeof en = {
     designSystem: "מערכת העיצוב",
     mdxArticles: "מאמרים (עורך MDX)",
     mdxEditor: "עורך MDX",
+    mdxComponents: "גלריית רכיבים",
     blog: "בלוג",
     settings: "הגדרות",
     notFound: "הדף לא נמצא",

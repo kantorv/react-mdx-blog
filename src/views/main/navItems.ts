@@ -4,6 +4,7 @@ import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import SourceRoundedIcon from "@mui/icons-material/SourceRounded";
+import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
 
 import type { LocalizedText } from "../../lib/localizedText";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
@@ -54,6 +55,7 @@ export const navItems = (): readonly NavItem[] => [
           ? [
               { to: "/dev/mdx-editor", labelKey: "nav.mdxArticles", icon: SourceRoundedIcon, folder: "development" },
               { to: "/dev/mdx-editor/edit", labelKey: "nav.mdxEditor", icon: EditNoteRoundedIcon, folder: "development" },
+              { to: "/dev/mdx-editor/components", labelKey: "nav.mdxComponents", icon: WidgetsRoundedIcon, folder: "development" },
             ]
           : []),
       ]

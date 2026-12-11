@@ -45,6 +45,13 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
               // Two panes side by side: it opens with the sidebar narrowed to its rail.
               handle: { title: "pages.mdxEditor", sidebar: "collapsed" },
             },
+            {
+              path: "/dev/mdx-editor/components",
+              lazy: async () => ({ Component: (await import("./mdxEditor/ComponentGalleryMain")).default }),
+              hydrateFallbackElement: <></>,
+              // A tree beside a wide pane: it opens with the sidebar narrowed to its rail.
+              handle: { title: "pages.mdxComponents", sidebar: "collapsed" },
+            },
           ]
         : []),
     ]

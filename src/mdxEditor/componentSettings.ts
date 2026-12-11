@@ -116,8 +116,18 @@ export const writeElement = (component: string, attributes: readonly Attribute[]
  * markup — read past quotes and braces, so a `>` inside an attribute's
  * text (`caption={"a > b"}`) does not end it. Only self-closing elements.
  */
-export const elementsIn = (body: string, name: string): { start: number; end: number; code: string }[] => {
-  const found: { start: number; end: number; code: string }[] = [];
+export const elementsIn = (body: string, name: string): { start: number; end: number; code: string }[] =>
+  tagsIn(body, name)
+    .filter((tag) => tag.selfClosing)
+    .map(({ start, end, code }) => ({ start, end, code }));
+
+/**
+ * Every tag that opens a `<name>` in the body — self-closing (`<name … />`)
+ * or opening one that wraps content (`<name …>`) — read as `elementsIn`
+ * reads them. A wrapping element's opening tag is what a form edits of it.
+ */
+export const tagsIn = (body: string, name: string): { start: number; end: number; code: string; selfClosing: boolean }[] => {
+  const found: { start: number; end: number; code: string; selfClosing: boolean }[] = [];
   const opening = new RegExp(`<${name}(?=[\\s/>])`, "g");
   for (const match of body.matchAll(opening)) {
     let depth = 0;
@@ -131,7 +141,7 @@ export const elementsIn = (body: string, name: string): { start: number; end: nu
       else if (char === "{") depth += 1;
       else if (char === "}") depth -= 1;
       else if (depth === 0 && char === ">") {
-        if (body[index - 1] === "/") found.push({ start: match.index, end: index + 1, code: body.slice(match.index, index + 1) });
+        found.push({ start: match.index, end: index + 1, code: body.slice(match.index, index + 1), selfClosing: body[index - 1] === "/" });
         break;
       }
     }
