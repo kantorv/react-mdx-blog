@@ -21,6 +21,7 @@ const DRAFT = "writing-an-article/a-draft";
 const TOUR = "writing-an-article/the-blog-and-its-tools";
 const EDITOR_GUIDE = "writing-an-article/mdx-editor";
 const DIAGRAMS = "writing-an-article/diagrams";
+const COMPONENTS = "writing-an-article/components";
 const FIRST_STEPS = "getting-started/first-steps";
 
 describe("the Blog's registry", () => {
@@ -88,9 +89,9 @@ describe("the Blog's tree", () => {
     expect(blogFolderContents("").folders.map((f) => f.path)).toEqual(["getting-started", "writing-an-article"]);
     expect(pathsIn("")).toEqual([]);
     expect(pathsIn("getting-started")).toEqual([FIRST_STEPS, "getting-started/languages"]);
-    // Pinned by `order`: the tour (5), the guide (10), then the draft and the agent guide (both 20: by title, "A draft" first).
-    expect(pathsIn("writing-an-article")).toEqual([TOUR, GUIDE, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
-    expect(blogArticleCount("writing-an-article")).toBe(6);
+    // Pinned by `order`: the tour (5), the guide (10), the components (11), diagrams (12), the editor (15), then the draft and the agent guide (both 20: by title, "A draft" first).
+    expect(pathsIn("writing-an-article")).toEqual([TOUR, GUIDE, COMPONENTS, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
+    expect(blogArticleCount("writing-an-article")).toBe(7);
     expect(blogArticlesInTreeOrder()).toEqual([...blogFolderContents("getting-started").articles, ...blogFolderContents("writing-an-article").articles]);
   });
 
@@ -140,7 +141,7 @@ describe("the Blog's tree", () => {
 describe("what an article may embed", () => {
   it("is one list, each named, described and shown by example, every one of them in the map", () => {
     const map = mdxComponents({ code: "Code", table: "Table", task: { done: "Done", open: "Open" }, diagram: { diagram: "D", source: "S", error: "E" } });
-    expect(MDX_EMBEDS.map((e) => e.name)).toEqual(["ArticleImage", "EmbedRow", "Callout", "NavCards", "RecentArticles"]);
+    expect(MDX_EMBEDS.map((e) => e.name)).toEqual(["ArticleImage", "EmbedRow", "Callout", "NavCards", "RecentArticles", "Tabs", "Tab", "Steps", "Details", "Kbd", "FileTree"]);
     for (const embed of MDX_EMBEDS) {
       expect(map[embed.name], embed.name).toBe(embed.component);
       expect(embed.description, embed.name).not.toBe("");

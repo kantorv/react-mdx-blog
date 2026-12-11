@@ -4,6 +4,7 @@ import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import SourceRoundedIcon from "@mui/icons-material/SourceRounded";
+import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
 
 import type { LocalizedText } from "../../lib/localizedText";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
@@ -45,10 +46,11 @@ export const navItems = (): readonly NavItem[] => [
       ...(article.draft ? { draft: true } : {}),
     }),
   ),
-  // Dev-only: the design gallery, and the MDX editor.
+  // Dev-only: the design gallery, the Components gallery, and the MDX editor.
   ...(import.meta.env.DEV
     ? [
         { to: "/dev/design", labelKey: "nav.designSystem", icon: DashboardCustomizeRoundedIcon, folder: "development" },
+        { to: "/dev/components", labelKey: "nav.componentsGallery", icon: WidgetsRoundedIcon, folder: "development" },
         // The MDX editor — only under `yarn mdx-editor` (`src/mdxEditor/enabled.ts`).
         ...(MDX_EDITOR_ENABLED
           ? [

@@ -11,7 +11,7 @@ import type { AppLanguage } from "../../languages";
  * optional: what a route leaves out, the shell fills with the app's defaults.
  */
 export type PageMeta = {
-  /** The page's own name, first in its title — "First steps — Blog — My App" — and its preview's headline. */
+  /** The page's own name, first in its title — "First steps — Blog — MDX Blog" — and its preview's headline. */
   title?: string;
   /** The page's `<meta name="description">`; without one the route's `description` key, else `app.description`. */
   description?: string;
@@ -46,7 +46,7 @@ export type PageMeta = {
 export type ShellHandle = {
   /**
    * The screen's name — a catalog key (`pages.*`). The shell makes the page
-   * title of it ("Items — My App"), names the `main`
+   * title of it ("Items — MDX Blog"), names the `main`
    * landmark by it and renders it as the page's `h1`. It is also the
    * screen's identity: a navigation between two routes with the same title
    * (a Settings tab to another) stays on the screen and leaves the focus
@@ -145,7 +145,7 @@ export const screenIdOf = (matches: readonly UIMatch[]): string =>
 
 /**
  * **The page title**: the most specific first, the app last — "Sample one —
- * Item — My App". `heading` is the same without the app's
+ * Item — MDX Blog". `heading` is the same without the app's
  * name: the page's `h1` and its `main` landmark's name.
  */
 export const pageTitleOf = (

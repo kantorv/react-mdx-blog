@@ -17,6 +17,7 @@ import { useShellCompact } from "../main/shellCompact";
 import ArticleBody from "./ArticleBody";
 import { ArticleHeader } from "./ArticleHeader";
 import type { BlogArticleEntry } from "./articles";
+import { folderSiblingsOf } from "./folderSiblings";
 
 /** The "On this page" drawer's id — its toggle's `aria-controls`. */
 export const ARTICLE_SECTIONS_ID = "blog-article-sections";
@@ -28,7 +29,8 @@ export const ARTICLE_SECTIONS_ID = "blog-article-sections";
  * `yarn mdx-editor`) and the Sections toggle; the header (the page's `h1`, a
  * Draft chip, its dates); then the MDX document beside its sections — the
  * design system's `DocumentSections`, a drawer at the inline end, open by
- * default on a wide window.
+ * default on a wide window, with the folder's other articles under the
+ * sections (`folderSiblingsOf`).
  */
 export default function ArticlePage({
   article,
@@ -56,6 +58,7 @@ export default function ArticlePage({
   const [openOverride, setOpenOverride] = useState<boolean | null>(null);
   const sectionsOpen = openOverride ?? !compact;
   const [sectionCount, setSectionCount] = useState(0);
+  const siblings = article === undefined ? undefined : folderSiblingsOf(article, language);
   return (
     <Box data-testid={testId}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -73,7 +76,7 @@ export default function ArticlePage({
             <EditNoteRoundedIcon fontSize="small" />
           </IconAction>
         )}
-        {article !== undefined && sectionCount > 0 && (
+        {article !== undefined && (sectionCount > 0 || siblings !== undefined) && (
           <Button
             size="small"
             variant={sectionsOpen ? "contained" : "outlined"}
@@ -113,6 +116,7 @@ export default function ArticlePage({
             onOpenChange={setOpenOverride}
             onCountChange={setSectionCount}
             compact={compact}
+            related={siblings}
             labels={{
               title: t("blog.onThisPage"),
               sections: t("blog.sections"),

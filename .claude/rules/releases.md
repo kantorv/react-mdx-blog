@@ -22,8 +22,8 @@ host, its accessibility pass and its nightly run. Decided with the user 2026-12-
 
 | File | `name:` | Runs on | Does |
 | --- | --- | --- | --- |
-| `ci.yml` | CI | every pull request; a push to `development`; by hand | `yarn test:run`, `yarn lint`, `VITE_SITE_URL=https://example.org yarn build:static` + `check:blog-build` + `check:static-build`, three jobs side by side. Skipped when only docs, `.md`, `.claude/`, `kanban.jsonl` or article images change, or for a pull request labelled `skip-ci` |
-| `cut-release.yml` | Cut release | by hand: a bump (patch / **minor** / major) | Next version from the latest `vX.Y.Z` tag on origin (none: `0.1.0`); `release/<X.Y.Z>` off `development` with an empty marker commit; a draft pull request into `main` |
+| `ci.yml` | CI | every pull request (opened, pushed to, reopened, **marked ready**); a push to `development`; by hand | `yarn test:run`, `yarn lint`, `VITE_SITE_URL=https://example.org yarn build:static` + `check:blog-build` + `check:static-build`, three jobs side by side. Skipped when only docs, `.md`, `.claude/`, `kanban.jsonl` or article images change, or for a pull request labelled `skip-ci` |
+| `cut-release.yml` | Cut release | by hand: a bump (patch / **minor** / major) | Next version from the latest `vX.Y.Z` tag on origin (none: `0.1.0`); `release/<X.Y.Z>` off `development` with an empty marker commit; a draft pull request into `main`; dispatches CI on the branch |
 | `release.yml` | Release | a pull request from `release/*` or `hotfix/*` merged into `main` | Tags the merge commit `vX.Y.Z` (release: the branch name; hotfix: latest + patch); the GitHub Release (commit subjects since the previous tag, `chore:` left out, then GitHub's generated notes); `package.json`'s `version` on `main`; `main` merged back into `development` (a conflict opens a `sync/…` pull request instead); the branch deleted; then dispatches the deploy |
 | `deploy-pages.yml` | **Deploy to GitHub Pages** | `workflow_dispatch` only: `release.yml`, or by hand from `main` | `actions/configure-pages` → `VITE_SITE_URL` (its `origin`) and `BASE_PATH` (its `base_path` + `/`), `DEPLOY_TARGET=gh yarn build:static`, both dist checks, upload, `actions/deploy-pages` |
 
@@ -33,15 +33,20 @@ host, its accessibility pass and its nightly run. Decided with the user 2026-12-
   `github-pages` environment refuses. A dispatch runs at `refs/heads/main`.
 - **No repository name is written anywhere**, so a site started from the template deploys unedited: `configure-pages`
   answers `https://<owner>.github.io` and `/<repo>` for a project site, or the domain and `""` with a custom domain.
+- **A release pull request gets no CI when opened**: `cut-release.yml` opens it with `GITHUB_TOKEN`, and an event
+  caused by `GITHUB_TOKEN` starts no workflow. So `cut-release.yml` dispatches CI on the branch (a run in the Actions
+  tab, not a check on the pull request), and `ci.yml` also runs on `ready_for_review`: marking the draft ready is a
+  person's act, and that run is the pull request's check. Fix pull requests into the branch, opened by a person, run
+  it as usual. (Found on the first release, T17.)
 - **Node 24** (`setup-node`), Yarn classic from the runner, `yarn install --frozen-lockfile`. A new check in
   "Commands" (`CLAUDE.md`) that a change must pass goes in `ci.yml` too.
 
 ## 3. Releasing
 
 1. Actions → **Cut release** → Run workflow (minor unless told otherwise). It opens *Release vX.Y.Z*, a draft.
-2. Check the site on the branch (`yarn build:static` + `yarn preview` locally, CI on the pull request). Fixes: pull
-   requests into `release/<X.Y.Z>`.
-3. Mark the pull request ready and merge it (a merge commit, not squash: the back-merge relies on `main` and
+2. Check the site on the branch (`yarn build:static` + `yarn preview` locally; CI's dispatched run in the Actions
+   tab). Fixes: pull requests into `release/<X.Y.Z>`.
+3. Mark the pull request ready, wait for its CI check, and merge it (a merge commit, not squash: the back-merge relies on `main` and
    `development` sharing history). `release.yml` and then the deploy do the rest; the Actions tab shows both.
 4. Locally: `git fetch && git switch development && git pull` (the back-merge and the version commit).
 

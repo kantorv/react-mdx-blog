@@ -83,4 +83,14 @@ describe("the MDX editor's routes", () => {
     expect(leafOf(routes, "/dev/mdx-editor/edit")).toBe("*");
     expect(items.some((item) => item.to.startsWith("/dev/mdx-editor"))).toBe(false);
   });
+
+  it("leave the Components gallery to plain `yarn dev`: there with the switch off and on, in the Development folder", async () => {
+    for (const on of [false, true]) {
+      const { routes, items } = await load(on);
+      expect(leafOf(routes, "/dev/components")).toBe("/dev/components");
+      expect(items.filter((item) => item.to === "/dev/components").map(({ labelKey, folder }) => ({ labelKey, folder }))).toEqual([
+        { labelKey: "nav.componentsGallery", folder: "development" },
+      ]);
+    }
+  });
 });

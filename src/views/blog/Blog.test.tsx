@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
+import { evaluate } from "@mdx-js/mdx";
+import * as runtime from "react/jsx-runtime";
+import remarkGfm from "remark-gfm";
 
 import i18n from "../../i18n";
 import AppThemeWithLang from "../../theme/AppThemeWithLang";
@@ -9,7 +12,9 @@ import { expectNoAxeViolations } from "../../test/axe";
 import { renderApp } from "../../test/renderApp";
 import BlogArticle from "./BlogArticle";
 import BlogIndex, { VIEW_KEY } from "./BlogIndex";
+import { blogFolderContents } from "./articles";
 import { Callout } from "./embeds";
+import { mdxComponents, MDX_EMBEDS } from "./mdxComponents";
 
 /* The Blog's screens over its shipped articles (`articles/`): the index as a list and as cards, an article and its sections, the one route. */
 
@@ -34,6 +39,7 @@ const DRAFT = "/blog/writing-an-article/a-draft";
 const TOUR = "/blog/writing-an-article/the-blog-and-its-tools";
 const EDITOR_GUIDE = "/blog/writing-an-article/mdx-editor";
 const DIAGRAMS = "/blog/writing-an-article/diagrams";
+const COMPONENTS = "/blog/writing-an-article/components";
 const FIRST_STEPS = "/blog/getting-started/first-steps";
 
 beforeEach(async () => {
@@ -55,7 +61,7 @@ describe("the Blog's index", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Writing an article" })).toBeInTheDocument();
     expect(within(screen.getByTestId("blog-index-crumbs")).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
     const cards = within(screen.getByTestId("blog-articles")).getAllByRole("link");
-    expect(cards.map((c) => c.getAttribute("href"))).toEqual([TOUR, GUIDE, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
+    expect(cards.map((c) => c.getAttribute("href"))).toEqual([TOUR, GUIDE, COMPONENTS, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
     expect(screen.getByTestId(`blog-draft-${DRAFT.slice("/blog/".length)}`)).toHaveTextContent("Draft");
   });
 
@@ -172,6 +178,26 @@ describe("a Blog article", () => {
     expect(screen.getByTestId("blog-sections-toggle")).toHaveAttribute("aria-expanded", "true");
   });
 
+  it("lists its folder's articles under the sections, in the sidebar's order, itself marked", async () => {
+    renderAt(GUIDE, "article");
+    const drawer = await screen.findByTestId("blog-article-sections");
+    const nav = await within(drawer).findByRole("navigation", { name: "Writing an article" });
+    const expected = blogFolderContents("writing-an-article").articles.map((article) => article.title.en);
+    expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(expected);
+    expect(within(nav).getByRole("link", { name: "The author guide" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "Drawing diagrams" })).toHaveAttribute("href", DIAGRAMS);
+    expect(within(nav).getByRole("link", { name: "Drawing diagrams" })).not.toHaveAttribute("aria-current");
+    await expectNoAxeViolations(drawer);
+  });
+
+  it("names the folder and its articles in Hebrew under Hebrew", async () => {
+    await i18n.changeLanguage("he");
+    renderAt(FIRST_STEPS, "article");
+    const nav = await screen.findByRole("navigation", { name: "תחילת העבודה" });
+    expect(within(nav).getByRole("link", { name: "צעדים ראשונים" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "הוספת שפה" })).toHaveAttribute("href", "/blog/getting-started/languages");
+  });
+
   it("is in Hebrew where it is written in Hebrew", async () => {
     await i18n.changeLanguage("he");
     renderAt(FIRST_STEPS, "article");
@@ -202,10 +228,10 @@ describe("the Blog's one route, in the shell", () => {
   it("serves a folder, an article and an old address from the same splat, titling each page", async () => {
     const { router } = renderApp("/blog/writing-an-article");
     expect(await screen.findByTestId("blog-index")).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("Writing an article — Blog — My App"));
+    await waitFor(() => expect(document.title).toBe("Writing an article — Blog — MDX Blog"));
     await router.navigate(GUIDE);
     expect(await screen.findByRole("heading", { level: 1, name: "The author guide" })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("The author guide — Blog — My App"));
+    await waitFor(() => expect(document.title).toBe("The author guide — Blog — MDX Blog"));
     await router.navigate("/blog/writing-an-article/draft?x=1#top");
     await waitFor(() => expect(router.state.location.pathname).toBe(DRAFT));
     expect(router.state.location.search).toBe("?x=1");
@@ -213,7 +239,7 @@ describe("the Blog's one route, in the shell", () => {
 
   it("titles the Blog's own index by the route alone, and a missing page as not found", async () => {
     const { router } = renderApp("/blog");
-    await waitFor(() => expect(document.title).toBe("Blog — My App"));
+    await waitFor(() => expect(document.title).toBe("Blog — MDX Blog"));
     await router.navigate("/blog/nowhere");
     expect(await screen.findByTestId("blog-article-missing")).toBeInTheDocument();
   });
@@ -258,5 +284,90 @@ describe("a callout (`<Callout>`)", () => {
     await i18n.changeLanguage("he");
     renderCallout({ type: "tip", children: "מילים." });
     expect(screen.getByTestId("callout-tip")).toHaveTextContent("טיפמילים.");
+  });
+});
+
+/* The docs embeds (`docEmbeds.tsx`), each from its own `MDX_EMBEDS` example compiled as the build compiles an article. */
+describe("the docs embeds, from their examples", () => {
+  const exampleOf = (name: string) => MDX_EMBEDS.find((embed) => embed.name === name)!.example;
+  const renderMdx = async (source: string) => {
+    const { default: Content } = await evaluate(source, { ...runtime, remarkPlugins: [remarkGfm] });
+    const map = mdxComponents({ code: "Code", table: "Table", task: { done: "Done:", open: "To do:" }, diagram: { diagram: "Diagram", source: "Source", error: "Error" } });
+    return render(
+      <AppThemeWithLang>
+        <MemoryRouter>
+          <Content components={map} />
+        </MemoryRouter>
+      </AppThemeWithLang>,
+    );
+  };
+
+  it("<Tabs>: a named strip of its <Tab>s, the first one shown, another on a click", async () => {
+    const user = userEvent.setup();
+    await renderMdx(exampleOf("Tabs"));
+    const strip = screen.getByRole("tablist", { name: "Package manager" });
+    expect(within(strip).getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["yarn", "npm"]);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("yarn add my-package");
+    await user.click(within(strip).getByRole("tab", { name: "npm" }));
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("npm install my-package");
+    expect(screen.getByRole("tabpanel")).toHaveAccessibleName("npm");
+    await expectNoAxeViolations(screen.getByTestId("article-tabs"));
+  });
+
+  it("<Tabs> names its strip \"Tabs\" without a label, in Hebrew under Hebrew; a lone <Tab> is a labelled block", async () => {
+    const first = await renderMdx('<Tabs><Tab label="a">A</Tab></Tabs>');
+    expect(screen.getByRole("tablist", { name: "Tabs" })).toBeInTheDocument();
+    first.unmount();
+    await i18n.changeLanguage("he");
+    await renderMdx('<Tabs><Tab label="א">א</Tab></Tabs>');
+    expect(screen.getByRole("tablist", { name: "לשוניות" })).toBeInTheDocument();
+    await renderMdx(exampleOf("Tab"));
+    expect(screen.getByTestId("article-tab")).toHaveTextContent("yarnWhat this tab says.");
+  });
+
+  it("<Steps>: its numbered list, each item a step", async () => {
+    await renderMdx(exampleOf("Steps"));
+    const steps = screen.getByTestId("article-steps");
+    const items = within(steps).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent("Install the tools");
+    expect(within(items[1]).getByText("yarn dev")).toBeInTheDocument();
+    await expectNoAxeViolations(steps);
+  });
+
+  it("<Details>: closed, its summary a line that opens it, Markdown inside", async () => {
+    const user = userEvent.setup();
+    await renderMdx(exampleOf("Details"));
+    const details = screen.getByTestId("article-details");
+    expect(details).not.toHaveAttribute("open");
+    await user.click(screen.getByText("Why does it fail offline?"));
+    expect(details).toHaveAttribute("open");
+    expect(details).toHaveTextContent("The answer, for the readers who want it.");
+    await expectNoAxeViolations(details);
+    await renderMdx('<Details summary="Open" open>Words</Details>');
+    expect(screen.getAllByTestId("article-details")[1]).toHaveAttribute("open");
+  });
+
+  it("<Kbd>: keys in the text, left to right", async () => {
+    await renderMdx(exampleOf("Kbd"));
+    const keys = document.querySelectorAll("kbd");
+    expect([...keys].map((key) => key.textContent)).toEqual(["Ctrl", "K"]);
+    expect(keys[0]).toHaveAttribute("dir", "ltr");
+  });
+
+  it("<FileTree>: its fence as nested lists, folders and files, notes beside them, left to right", async () => {
+    await renderMdx(exampleOf("FileTree"));
+    const tree = screen.getByTestId("article-file-tree");
+    expect(tree).toHaveAttribute("dir", "ltr");
+    const [top] = within(tree).getAllByRole("list");
+    const rows = within(top).getAllByRole("listitem", { hidden: false });
+    expect(rows.map((row) => row.firstElementChild?.textContent)).toEqual(["src/", "views/", "blog/the Blog", "main.tsxthe entry", "package.json"]);
+    expect(within(tree).queryByRole("code")).toBeNull();
+    await expectNoAxeViolations(tree);
+  });
+
+  it("<FileTree> with no fence draws nothing", async () => {
+    await renderMdx("<FileTree>Just words.</FileTree>");
+    expect(screen.queryByTestId("article-file-tree")).toBeNull();
   });
 });

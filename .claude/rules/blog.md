@@ -29,7 +29,7 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
   (frontmatter, translations, checks, its own chunk, the editor) but shown at **`/`** with the article's layout and no
   trail (`StartMain.tsx`), and listed nowhere in the Blog — not in `BLOG_ARTICLES`, the sidebar, an index or a card;
   `/blog/start` leads to `/`. Its head is `startRouteMeta` (its title, description and languages; the tab reads
-  "Welcome — My App", the screen's name dropped at `/`). Delete the file and `/` is Home's cards again. Only at the root: `guides/start.mdx` is an
+  "Welcome — MDX Blog", the screen's name dropped at `/`). Delete the file and `/` is Home's cards again. Only at the root: `guides/start.mdx` is an
   ordinary article.
 - **Frontmatter** (`src/lib/articleFrontmatter.ts`, the one schema): *text keys* per file and language — `title`,
   `summary` (required of an article), `description`, `image`, `imageAlt`; *structural keys* in the English file only —
@@ -74,11 +74,12 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 | `blogStaticPages.ts` | What `yarn build:static` writes of the Blog (`blogStaticPaths`: the index, the folders, the published articles; one source in `src/staticPages.ts`) and its old addresses (`blogRedirects`) |
 | `BlogMain.tsx` → `BlogPage.tsx` | The one route `/blog/*` (lazy in `routes.tsx`): a folder → `BlogIndex`, a `redirectFrom` → `<Navigate replace>` (query and hash kept), else `BlogArticle` (which shows "not found" itself) |
 | `BlogIndex.tsx` | `/blog` and a folder: breadcrumbs, `h1`, the folder's intro, then a **list** (`BlogLobbyList`: the `DataTable` tree over `blogLobby.ts` — sort, search `?q=`, expand/collapse) or **cards** (`?view=cards`); the choice remembered in `localStorage` **`app.blog.view`** (`VIEW_KEY`) |
-| `ArticlePage.tsx` | An article's page, shared by the two below: the row (trail, Edit under `yarn mdx-editor`, Sections), `ArticleHeader` (h1, Draft chip, dates via `Intl`), `ArticleBody` (Suspense over the lazy MDX), the design system's `DocumentSections` ("On this page", open by default when wide) |
+| `ArticlePage.tsx` | An article's page, shared by the two below: the row (trail, Edit under `yarn mdx-editor`, Sections), `ArticleHeader` (h1, Draft chip, dates via `Intl`), `ArticleBody` (Suspense over the lazy MDX), the design system's `DocumentSections` ("On this page", open by default when wide), and under it the folder's other articles (`folderSiblings.tsx`: headed by the folder's name, in the sidebar's order, this one marked; none when the folder holds no other, as the start page at the root) — the Sections toggle shows for either |
 | `BlogArticle.tsx` | `/blog/<path>`: `ArticlePage` under the breadcrumbs, "not found" for an address that names nothing |
 | `StartMain.tsx` | `/`: `ArticlePage` over `START_PAGE`, no trail |
 | `mdxComponents.tsx` | **The components map and the embed list** (§4) |
 | `embeds.tsx` | The generic embeds: `ArticleImage` (= `Figure`), `EmbedRow`, `Callout` (`InlineAlert` as a `note`: `type` note / tip / warning / danger, `title`, Markdown inside; its kind's name from `blog.callout.*`), `NavCards`, `RecentArticles` |
+| `docEmbeds.tsx` (+ `fileTree.ts`) | A docs site's embeds: `Tabs` / `Tab` (`PanelTabs`, the strip named by `label` or `blog.mdx.tabs`, only `<Tab>` children kept, a lone `Tab` a labelled block), `Steps` (styles the Markdown numbered list inside: numbered circles, a line between, the item's first paragraph its title), `Details` (native `details`/`summary`, `summary`, `open`), `Kbd` (inline, `dir="ltr"`), `FileTree` (a code fence inside, `parseFileTree`: indentation nests, a trailing `/` or children make a folder, a note after a name, `...` for more; nested lists, `dir="ltr"`) |
 
 The sidebar's Blog folder is generated: `navFolders.ts` turns `BLOG_FOLDERS` into nested folders with a data `label`
 and `to` (a **destination folder**: its row links to its index page, a chevron beside it toggles it), `navItems.ts`
@@ -92,7 +93,7 @@ menu pick it up with no edit.
   `MermaidDiagram`) plus every entry of `MDX_EMBEDS`. `useMdxComponents()` is the page's, its words from `blog.mdx.*`.
 - `MDX_EMBEDS: { name, component, description, example }[]` is **the one list** of what an article may write by name
   (no import). The MDX editor's registry (`mdxEditorComponents.ts`), the author guide's table and the tests read it.
-- **Adding an embed**: the component (generic → `embeds.tsx`; one the project's docs alone need → beside it in `views/blog/`), an entry in
+- **Adding an embed**: the component (generic → `embeds.tsx` or `docEmbeds.tsx`; one the project's docs alone need → beside it in `views/blog/`), an entry in
   `MDX_EMBEDS`, a row in `guide.mdx`'s (and `guide.he.mdx`'s) table, a case in `Blog.test.tsx`, and its entry in the
   MDX editor's registry (`mdxEditorComponents.ts`, `mdx-editor.md` §4 — its test fails until it is there). A tag not
   in the map throws at render.

@@ -8,11 +8,11 @@ import type { AppLanguage } from "../languages";
  */
 const en = {
   app: {
-    brandText: "My App",
+    brandText: "MDX Blog",
     /** The site's description — every page's `<meta name="description">` with none of its own (`views/main/DocumentHead.tsx`). */
     description: "A documentation site on React and MUI: pages written as MDX files, a sidebar of their folders, light and dark themes, English and Hebrew.",
     /** The words of the site's share image (`src/assets/share/default.png`), for a link preview. */
-    shareImageAlt: "The app's mark: a blue tile with a grid of nine white squares.",
+    shareImageAlt: "The site's mark: a dark tile with a white open book.",
   },
   nav: {
     ariaLabel: "Main navigation",
@@ -41,6 +41,7 @@ const en = {
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
+    componentsGallery: "Components gallery",
     settingsAppearance: "Appearance",
   },
   shell: {
@@ -49,6 +50,10 @@ const en = {
     collapseNav: "Collapse navigation",
     settings: "Settings",
     expandNav: "Expand navigation",
+    /** The header's link to the site's source repository (`SHELL_OPTIONS.repositoryUrl`); opens in a new tab. */
+    sourceCode: "Source code on GitHub (opens in a new tab)",
+    /** Before the header's version (`BrandLink.tsx`), unseen: what its link is for. The version follows it. */
+    releaseNotes: "Release notes (opens in a new tab), version",
   },
   /** Each language's name in this catalog's language — the language switch's list. */
   language: {
@@ -61,6 +66,7 @@ const en = {
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
+    componentsGallery: "Components gallery",
     blog: "Blog",
     settings: "Settings",
     notFound: "Page not found",
@@ -122,6 +128,8 @@ const en = {
       diagram: "Diagram",
       diagramSource: "Show the diagram's source",
       diagramError: "This diagram can't be drawn",
+      /** A `<Tabs>` strip's name when the article gives none (`docEmbeds.tsx`). */
+      tabs: "Tabs",
     },
   },
   settings: {

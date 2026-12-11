@@ -11,7 +11,7 @@ The template is done and the user's four decisions of 2026-12-09 are in: the `bl
 written as an MDX article (`src/views/blog/articles/start.mdx` + `start.he.mdx`), laid out like an article page;
 the sidebar on `/` and `/blog/*` holds the docs alone, Development pinned at its foot; and a `Callout` embed (note /
 tip / warning / danger). Since then: the API/props table stays a plain Markdown table (T07, the user: "markdown tables
-are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — My App" (T08); the Git workflow rule is in `CLAUDE.md`
+are fine" — nothing built), and `/`'s tab reads the start article's title, "Welcome — MDX Blog" (T08); the Git workflow rule is in `CLAUDE.md`
 (T09); the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10); and Mermaid has one way
 in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no downloads) with the article
 `writing-an-article/diagrams.mdx` (T12); and adding a language is a guided, compile-checked path with the article
@@ -19,7 +19,9 @@ in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no do
 placeholder key in a gallery demo was blocked by push protection, now `demo_key_…`, T15, also in the boilerplate on its
 unpushed branch `feature/placeholder-api-key`); and GitHub Actions (T16): CI on pull requests, *Cut release* /
 *Release* with a `development` branch, each release deployed to GitHub Pages (`.claude/rules/releases.md`). The first
-release has not been cut: it needs the two repository settings of `releases.md` §4 and `development` pushed.
+release, **v0.1.0**, went through end to end on 2026-12-11 (PR #1; tag, GitHub Release, version commit, back-merge,
+deploy) and is live at https://kantorv.github.io/react-mdx-blog/. It showed that the release pull request got no CI
+(opened by `GITHUB_TOKEN`); fixed in T17, which ships with the next release.
 
 ## How we work (agreed with the user)
 
@@ -67,7 +69,7 @@ to need typed columns, built as `blog.md` §4 lists.)
   folder and `pngquant --quality=80-95 --ext .png --force`. The shots show the files "not in git yet": they were taken
   before the commit.
 - The tab title (T08): `startRouteMeta` returns the article's `title`; `shellPage.tsx` drops the screen's name at `/`
-  when the page has its own ("Welcome — My App"; Home's cards keep "Home — My App"). `Layout.test.tsx` "the home page"
+  when the page has its own ("Welcome — MDX Blog"; Home's cards keep "Home — MDX Blog"). `Layout.test.tsx` "the home page"
   checks the title and the `main` landmark's name (and now awaits the lazy body's `h2`).
 - The start page: `views/blog/StartMain.tsx`, the shared `ArticlePage.tsx`, `START_PAGE` / `findArticleEntry` /
   `articleAddressOf` in `articles.ts`, `START_PAGE_PATH` in `src/lib/articleFrontmatter.ts`, `startRouteMeta` /
@@ -88,8 +90,8 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 1. T14: one-language sites — removing Hebrew is not guided yet (`theming-and-languages.md` §5 lists what breaks).
 2. T11: the MDX editor lists a tag inside inline code as a component — fix in `contentElements.ts`, here and upstream.
-3. The first release (T16 follow-up): push `development` and `main`, set the two repository settings (`releases.md`
-   §4), Actions → *Cut release*, merge its pull request, check the site on Pages.
+3. The next release carries T17's workflow change: watch that its back-merge into `development` goes through
+   (`releases.md` §5 if it does not).
 4. T06: first real use — copy the template for a project (`CLAUDE.md`, "Starting a project's docs site"), replace
    the start page and the samples, and bring anything it lacked back here.
 5. Optionally send generic changes upstream to `~/projects/react-mui-app-boilerplate-2026`: `InlineAlert`'s `role`,

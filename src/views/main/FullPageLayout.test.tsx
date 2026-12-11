@@ -44,12 +44,13 @@ const renderFullPage = (path = "/standalone") => {
 };
 
 describe("a page with no sidebar", () => {
-  it("has a header with the brand, the language and light / dark — and no sidebar, no Settings", () => {
+  it("has a header with the brand, the language, light / dark and the source link — and no sidebar, no Settings", () => {
     renderFullPage();
     const header = screen.getByRole("banner");
-    expect(within(header).getByRole("link", { name: "My App" })).toHaveAttribute("href", "/");
+    expect(within(header).getByRole("link", { name: "MDX Blog" })).toHaveAttribute("href", "/");
     expect(within(header).getByRole("button", { name: "Toggle light and dark mode" })).toBeInTheDocument();
     expect(within(header).getByRole("combobox", { name: "Switch language" })).toBeInTheDocument();
+    expect(within(header).getByRole("link", { name: "Source code on GitHub (opens in a new tab)" })).toHaveAttribute("target", "_blank");
     expect(screen.queryByRole("navigation", { name: "Main navigation" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
     expect(screen.queryByTestId("layout-sidebar-container")).toBeNull();
@@ -57,7 +58,7 @@ describe("a page with no sidebar", () => {
 
   it("titles the page from the route, names main by it, and has the screen's one h1", async () => {
     renderFullPage();
-    await waitFor(() => expect(document.title).toBe("Settings — My App"));
+    await waitFor(() => expect(document.title).toBe("Settings — MDX Blog"));
     expect(screen.getByRole("main", { name: "Settings" })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual(["Settings"]);
     expect(screen.queryByTestId("layout-page-heading")).toBeNull();
@@ -66,7 +67,7 @@ describe("a page with no sidebar", () => {
   it("titles the page in Hebrew under Hebrew, right to left", async () => {
     await i18n.changeLanguage("he");
     renderFullPage();
-    await waitFor(() => expect(document.title).toBe("הגדרות — האפליקציה שלי"));
+    await waitFor(() => expect(document.title).toBe("הגדרות — MDX Blog"));
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
     expect(screen.getByRole("heading", { level: 1, name: "הגדרות" })).toBeInTheDocument();
   });
@@ -76,7 +77,7 @@ describe("a page with no sidebar", () => {
     renderFullPage("/");
     await user.click(screen.getByRole("link", { name: "Go to the page" }));
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toHaveFocus());
-    await user.click(screen.getByRole("link", { name: "My App" }));
+    await user.click(screen.getByRole("link", { name: "MDX Blog" }));
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Home" })).toHaveFocus());
   });
 
@@ -96,7 +97,7 @@ describe("a page with no sidebar", () => {
   it("keeps the brand name as the home link's name under the breakpoint", () => {
     stubNarrowViewport();
     renderFullPage();
-    expect(screen.getByRole("link", { name: "My App" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "MDX Blog" })).toBeInTheDocument();
   });
 
   it("has a page's structure and no WCAG A / AA violations", async () => {

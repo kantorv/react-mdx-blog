@@ -7,7 +7,7 @@ const input = (over: Partial<DocumentHeadInput> = {}): DocumentHeadInput => ({
   path: "/blog/getting-started/first-steps",
   name: "First steps",
   description: "A first look.",
-  siteName: "My App",
+  siteName: "MDX Blog",
   kind: "article",
   published: "2026-11-28",
   modified: "2026-11-29",
@@ -73,7 +73,7 @@ describe("documentHeadTags", () => {
     const tags = documentHeadTags(input());
     expect(meta(tags, "og:type")).toEqual(["article"]);
     expect(meta(tags, "og:title")).toEqual(["First steps"]);
-    expect(meta(tags, "og:site_name")).toEqual(["My App"]);
+    expect(meta(tags, "og:site_name")).toEqual(["MDX Blog"]);
     expect(meta(tags, "article:published_time")).toEqual(["2026-11-28"]);
     expect(meta(tags, "article:modified_time")).toEqual(["2026-11-29"]);
     expect(meta(tags, "article:tag")).toEqual(["start", "shell"]);

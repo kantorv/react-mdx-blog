@@ -16,7 +16,7 @@ describe("the shell", () => {
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "My App" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "MDX Blog" })).toHaveAttribute("href", "/");
     expect(SHELL_OPTIONS.footer).toBe(false);
     expect(screen.queryByRole("contentinfo")).toBeNull();
     expect(getComputedStyle(screen.getByTestId("layout-root")).getPropertyValue(SHELL_FOOTER_HEIGHT_VAR)).toBe("");
@@ -40,13 +40,13 @@ describe("the shell", () => {
 
   it("titles the page from the route, and names main by it", async () => {
     renderApp("/no/such/page");
-    await waitFor(() => expect(document.title).toBe("Page not found — My App"));
+    await waitFor(() => expect(document.title).toBe("Page not found — MDX Blog"));
     expect(screen.getByRole("main", { name: "Page not found" })).toBeInTheDocument();
   });
 
   it("adds the record a screen reports: a Settings tab", async () => {
     renderApp("/settings/appearance");
-    await waitFor(() => expect(document.title).toBe("Appearance — Settings — My App"));
+    await waitFor(() => expect(document.title).toBe("Appearance — Settings — MDX Blog"));
   });
 
   it("has exactly one h1: the screen's own when it renders one", () => {
@@ -60,14 +60,14 @@ describe("the shell", () => {
   it("titles the page in Hebrew under Hebrew", async () => {
     await i18n.changeLanguage("he");
     renderApp("/settings/appearance");
-    await waitFor(() => expect(document.title).toBe("מראה — הגדרות — האפליקציה שלי"));
+    await waitFor(() => expect(document.title).toBe("מראה — הגדרות — MDX Blog"));
   });
 
   it("answers an unknown address with the not-found page, inside the shell", async () => {
     renderApp("/no/such/page");
     expect(screen.getByRole("heading", { level: 1, name: "Page not found" })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("Page not found — My App"));
+    await waitFor(() => expect(document.title).toBe("Page not found — MDX Blog"));
   });
 
   it("moves the focus to the new page's heading after a navigation", async () => {
@@ -94,6 +94,43 @@ describe("the shell", () => {
     await waitFor(() => expect(document.documentElement).toHaveAttribute("data-mui-color-scheme", "light"));
   });
 
+  it("links to the site's source repository at the header's end, in a new tab", () => {
+    renderApp("/settings/appearance");
+    const link = within(screen.getByRole("banner")).getByRole("link", { name: "Source code on GitHub (opens in a new tab)" });
+    expect(link).toHaveAttribute("href", SHELL_OPTIONS.repositoryUrl);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("shows the site's version beside the brand, a link to the repository's releases", () => {
+    renderApp("/settings/appearance");
+    const link = within(screen.getByRole("banner")).getByRole("link", { name: /^Release notes \(opens in a new tab\), version v\d+\.\d+\.\d+$/ });
+    expect(link).toHaveTextContent(new RegExp(`v${__APP_VERSION__.replaceAll(".", "\\.")}$`));
+    expect(link).toHaveAttribute("href", `${SHELL_OPTIONS.repositoryUrl}/releases`);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: "MDX Blog" })).toHaveAttribute("href", "/");
+  });
+
+  it("leaves the repository link out when SHELL_OPTIONS names none, and shows the version as text", () => {
+    const saved = SHELL_OPTIONS.repositoryUrl;
+    SHELL_OPTIONS.repositoryUrl = undefined;
+    try {
+      renderApp("/settings/appearance");
+      expect(screen.queryByTestId("layout-repository-link")).toBeNull();
+      // The version stays, as text.
+      expect(screen.getByTestId("layout-version").tagName).toBe("SPAN");
+      expect(screen.getByTestId("layout-version")).toHaveTextContent(`v${__APP_VERSION__}`);
+    } finally {
+      SHELL_OPTIONS.repositoryUrl = saved;
+    }
+  });
+
+  it("names the repository link in Hebrew under /he", async () => {
+    await i18n.changeLanguage("he");
+    renderApp("/settings/appearance");
+    expect(await screen.findByRole("link", { name: "קוד המקור ב-GitHub (נפתח בלשונית חדשה)" })).toBeInTheDocument();
+  });
+
   it("has a page's structure and no WCAG A / AA violations", async () => {
     renderApp("/settings/appearance");
     await expectNoAxeViolations(document.documentElement, { enable: PAGE_STRUCTURE_RULES });
@@ -118,7 +155,13 @@ describe("under the breakpoint", () => {
   it("keeps the brand name as the home link's accessible name", () => {
     stubNarrowViewport();
     renderApp("/");
-    expect(screen.getByRole("link", { name: "My App" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "MDX Blog" })).toBeInTheDocument();
+  });
+
+  it("leaves the version out, with the name", () => {
+    stubNarrowViewport();
+    renderApp("/");
+    expect(screen.queryByTestId("layout-version")).toBeNull();
   });
 });
 
@@ -126,7 +169,7 @@ describe("the home page", () => {
   it("is the start page (`articles/start.mdx`) as an article: its own h1 and sections, the docs alone in the sidebar", async () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { level: 1, name: "Welcome" })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe("Welcome — My App"));
+    await waitFor(() => expect(document.title).toBe("Welcome — MDX Blog"));
     expect(screen.getByRole("main")).toHaveAccessibleName("Welcome");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     // No trail above it: it is the root.
@@ -135,6 +178,8 @@ describe("the home page", () => {
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/blog/getting-started");
     expect(within(nav).queryByRole("link", { name: "Blog" })).toBeNull();
+    // Alone at the root, it has no folder's articles under its sections.
+    expect(screen.queryByTestId("blog-article-sections-related")).toBeNull();
   });
 
   it("is in Hebrew under Hebrew", async () => {

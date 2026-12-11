@@ -12,7 +12,8 @@ import { MDX_EDITOR_ENABLED } from "./mdxEditor/enabled";
  * **The Development section's routes** — dev-only (`yarn dev`), and this
  * array is the whole of the gate: the design gallery, every component of the
  * design system (`docs/design/README.md`) — one splat route, so moving between
- * its pages keeps the gallery (and its switches) mounted — and the MDX editor.
+ * its pages keeps the gallery (and its switches) mounted —, the Components
+ * gallery (every embed an article can use) and the MDX editor.
  *
  * Each screen is loaded on demand through the route's own `lazy`, not a
  * static import: with `import.meta.env.DEV` replaced by `false` in a
@@ -27,6 +28,15 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
         hydrateFallbackElement: <></>,
         // A wide screen with a navigation of its own: it opens with the sidebar narrowed to its rail.
         handle: { title: "pages.designSystem", sidebar: "collapsed" },
+      },
+      {
+        // The Components gallery (`src/mdxEditor/ComponentGallery.tsx`): every embed an article can use, on its example,
+        // with its form, code and preview. It writes nothing, so it needs no storage: plain `yarn dev` has it too.
+        path: "/dev/components",
+        lazy: async () => ({ Component: (await import("./mdxEditor/ComponentGalleryMain")).default }),
+        hydrateFallbackElement: <></>,
+        // A tree beside a wide pane: it opens with the sidebar narrowed to its rail.
+        handle: { title: "pages.componentsGallery", sidebar: "collapsed" },
       },
       // The MDX editor (`src/mdxEditor/`, `.claude/rules/mdx-editor.md`): the Blog's files, and an article's MDX beside
       // its live preview, saved through the dev server — only under `yarn mdx-editor` (MDX_EDITOR_ENABLED), not plain `yarn dev`.

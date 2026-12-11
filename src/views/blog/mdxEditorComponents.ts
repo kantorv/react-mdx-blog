@@ -80,7 +80,8 @@ const EDITOR_ENTRIES: Readonly<Record<string, Omit<EditorComponent, "name" | "su
   },
   Callout: {
     label: "A note, tip or warning",
-    snippet: () => '<Callout type="note">\n\nWhat the reader should know.\n\n</Callout>',
+    // A tip, not a note: a note is the default, written as no `type` at all, which the form's Kind shows as "A note".
+    snippet: () => '<Callout type="tip">\n\nWhat the reader should know.\n\n</Callout>',
     settings: [
       {
         prop: "type",
@@ -107,6 +108,39 @@ const EDITOR_ENTRIES: Readonly<Record<string, Omit<EditorComponent, "name" | "su
     label: "The latest articles as cards",
     snippet: () => "<RecentArticles count={3} />",
     settings: [{ prop: "count", kind: "number", label: "How many", placeholder: "3", help: "The most recent dated articles, newest first. Empty: 3." }],
+  },
+  Tabs: {
+    label: "Content in tabs",
+    snippet: () => '<Tabs label="Package manager">\n<Tab label="yarn">\n\n```bash\nyarn add my-package\n```\n\n</Tab>\n<Tab label="npm">\n\n```bash\nnpm install my-package\n```\n\n</Tab>\n</Tabs>',
+    settings: [{ prop: "label", kind: "text", label: "The strip's name", placeholder: "Tabs", help: "Said by a screen reader: what the tabs choose between. Empty: \"Tabs\"." }],
+  },
+  Tab: {
+    label: "One tab (inside Tabs)",
+    snippet: () => '<Tab label="pnpm">\n\nWhat this tab says.\n\n</Tab>',
+    settings: [{ prop: "label", kind: "text", keepEmpty: true, label: "Its name", help: "The tab's words in the strip." }],
+  },
+  Steps: {
+    label: "A procedure, step by step",
+    snippet: () => "<Steps>\n\n1. The first step\n\n   What to do, and how.\n\n2. The second step\n\n   What comes next.\n\n</Steps>",
+    settings: [],
+  },
+  Details: {
+    label: "A block that opens on demand",
+    snippet: () => '<Details summary="A question readers ask">\n\nThe answer, for the readers who want it.\n\n</Details>',
+    settings: [
+      { prop: "summary", kind: "text", keepEmpty: true, label: "Its line", help: "What the closed block says — a question, a name." },
+      { prop: "open", kind: "switch", on: false, label: "Open to start with" },
+    ],
+  },
+  Kbd: {
+    label: "A key on the keyboard",
+    snippet: () => "<Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>",
+    settings: [],
+  },
+  FileTree: {
+    label: "A tree of files and folders",
+    snippet: () => "<FileTree>\n\n```\nsrc/\n  views/\n    blog/      the Blog\n  main.tsx     the entry\npackage.json\n```\n\n</FileTree>",
+    settings: [],
   },
 };
 

@@ -1,5 +1,10 @@
 # react-mdx-blog
 
+[![release](https://img.shields.io/github/v/release/kantorv/react-mdx-blog?sort=semver&label=release)](https://github.com/kantorv/react-mdx-blog/releases/latest)
+[![tests](https://img.shields.io/github/actions/workflow/status/kantorv/react-mdx-blog/ci.yml?branch=development&label=tests)](https://github.com/kantorv/react-mdx-blog/actions/workflows/ci.yml?query=branch%3Adevelopment)
+[![build](https://img.shields.io/github/actions/workflow/status/kantorv/react-mdx-blog/deploy-pages.yml?branch=main&label=build)](https://github.com/kantorv/react-mdx-blog/actions/workflows/deploy-pages.yml)
+[![docs](https://img.shields.io/badge/docs-GitHub%20Pages-1f2937)](https://kantorv.github.io/react-mdx-blog/)
+
 A template for a project's **documentation site**: articles as MDX files in folders, a sidebar tree read off those
 files, and a dev-only MDX editor, on React 19 + TypeScript (Vite), **MUI 9**, react-router 8 and i18next, with Vitest
 tests and Claude Code docs (`CLAUDE.md`, `.claude/rules/`).

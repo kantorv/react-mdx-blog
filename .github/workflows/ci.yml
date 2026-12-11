@@ -20,8 +20,16 @@ name: CI
 #                   skips EVERY push/pull_request workflow, so a release merge
 #                   carrying it would never be tagged (cut-release.yml's marker
 #                   commit guards against that). Avoid it.
+#
+# The release pull request is opened by cut-release.yml with GITHUB_TOKEN, and
+# an event caused by GITHUB_TOKEN starts no workflow, so `opened` never runs
+# this for it. Two ways it is checked anyway: cut-release.yml dispatches this
+# workflow on the new branch (a run in the Actions tab), and `ready_for_review`
+# below — marking the draft ready is a person's act — runs it as the pull
+# request's own check, the one to read before merging.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: &docs-only
       - "docs/**"
       - "**.md"

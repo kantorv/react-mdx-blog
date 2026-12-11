@@ -543,6 +543,12 @@ describe("the MDX editor's Components", () => {
       "A note, tip or warning<Callout>",
       "A folder's articles as cards<NavCards>",
       "The latest articles as cards<RecentArticles>",
+      "Content in tabs<Tabs>",
+      "One tab (inside Tabs)<Tab>",
+      "A procedure, step by step<Steps>",
+      "A block that opens on demand<Details>",
+      "A key on the keyboard<Kbd>",
+      "A tree of files and folders<FileTree>",
     ]);
     await user.click(within(catalog).getByRole("button", { name: /The latest articles/ }));
     const code = within(add).getByRole("textbox", { name: "Code — <RecentArticles>" });

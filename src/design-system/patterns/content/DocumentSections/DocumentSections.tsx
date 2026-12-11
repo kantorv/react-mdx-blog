@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import Box from "@mui/material/Box";
 import Collapse from "@mui/material/Collapse";
 import Drawer from "@mui/material/Drawer";
@@ -13,11 +13,18 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 
+import { linkProps, type LinkTarget } from "../../../components/link";
 import { IconAction } from "../../../components/toolbars";
 import { usePrefersReducedMotion } from "../../../theme/reducedMotion";
 import { assignHeadingIds, buildDocumentSections, expandableSectionIds, parentSectionIdOf, type DocumentHeadingInput, type DocumentSection } from "./sectionTree";
 
 const DRAWER_WIDTH = 288;
+/** How tall the panel may grow beside the document — the window, less the header and the page's top. */
+const PANEL_MAX_HEIGHT = "calc(100vh - 140px)";
+/** One block of the panel — the sections, the related pages: a card of its own. */
+const BLOCK = { flexShrink: 0, bgcolor: "background.paper", border: "1px solid", borderColor: "divider", borderRadius: 2 } as const;
+/** A block's heading row. */
+const BLOCK_HEAD = { display: "flex", alignItems: "center", gap: 1, px: 2, pt: 1.5, pb: 0.5, minHeight: 44 } as const;
 
 /** The words the panel says — the screen's catalog's. */
 export type DocumentSectionsLabels = {
@@ -33,6 +40,24 @@ export type DocumentSectionsLabels = {
   collapse: (name: string) => string;
 };
 
+/**
+ * **Pages beside this one** — a list of links under the sections: the other
+ * pages of the document's folder, say. Its `title` is its heading and its
+ * navigation's name; the one item marked `current` is this page.
+ */
+export type DocumentSectionsRelated = {
+  /** The list's heading and its navigation's name: the folder's name. */
+  title: string;
+  items: readonly {
+    /** Unique in the list: the row's test id is `<testId>-related-<id>`. */
+    id: string;
+    label: ReactNode;
+    link: LinkTarget;
+    /** This page: marked `aria-current="page"` and selected. */
+    current?: boolean;
+  }[];
+};
+
 export type DocumentSectionsProps = {
   /** The rendered document whose `h2`/`h3`s are the sections. */
   containerRef: RefObject<HTMLElement | null>;
@@ -45,6 +70,8 @@ export type DocumentSectionsProps = {
   /** A narrow window: a temporary drawer over the page instead of a column beside the document. */
   compact: boolean;
   labels: DocumentSectionsLabels;
+  /** Links under the sections (the folder's other pages); the panel shows for them even with no section. */
+  related?: DocumentSectionsRelated;
   /** Unique on the page: the drawer's id (the screen's toggle's `aria-controls`) and the test ids' prefix. */
   testId: string;
 };
@@ -67,8 +94,12 @@ export type DocumentSectionsProps = {
  * id. The section in view is kept selected (`aria-current="location"`) as
  * the reader scrolls. With reduced motion, the scroll jumps and the groups
  * open without sliding. The drawer's id is `testId`.
+ * - `related`: a second navigation under the sections — links to the pages
+ *   beside this one, this one marked. With no section, it alone fills the
+ *   panel, its title the panel's heading. Picking one closes a `compact`
+ *   drawer.
  */
-function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCountChange, compact, labels, testId }: DocumentSectionsProps) {
+function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCountChange, compact, labels, related, testId }: DocumentSectionsProps) {
   const { direction } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const [sections, setSections] = useState<DocumentSection[]>([]);
@@ -164,35 +195,91 @@ function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCou
     if (compact) onOpenChange(false);
   };
 
-  if (sections.length === 0) return null;
+  const hasSections = sections.length > 0;
+  const hasRelated = related !== undefined && related.items.length > 0;
+  if (!hasSections && !hasRelated) return null;
+  const headingId = `${testId}-heading`;
+  const relatedHeadingId = `${testId}-related-heading`;
+  const close = (
+    <IconAction label={labels.close} onClick={() => onOpenChange(false)} edge="end" testId={`${testId}-close`}>
+      <CloseRoundedIcon fontSize="small" />
+    </IconAction>
+  );
 
+  /* Two blocks, each a card of its own with room between them: the sections, then the related pages. The close
+     button sits on the first; the column scrolls as one, so a long folder under a long page still reaches its end. */
   const panel = (
-    <Box data-testid={`${testId}-panel`} sx={{ display: "flex", flexDirection: "column", minHeight: 0, height: "100%" }}>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, pt: 2, pb: 1 }}>
-        <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 700, flexGrow: 1 }}>
-          {labels.title}
-        </Typography>
-        <IconAction label={labels.close} onClick={() => onOpenChange(false)} edge="end" testId={`${testId}-close`}>
-          <CloseRoundedIcon fontSize="small" />
-        </IconAction>
-      </Box>
-      <Box component="nav" aria-label={labels.sections} sx={{ overflowY: "auto", px: 1, pb: 2 }}>
-        <List dense disablePadding>
-          {sections.map((section) => (
-            <SectionRow
-              key={section.id}
-              section={section}
-              activeId={activeId}
-              expanded={expanded}
-              reducedMotion={reducedMotion}
-              onToggle={toggleGroup}
-              onGo={goTo}
-              labels={labels}
-              testId={testId}
-            />
-          ))}
-        </List>
-      </Box>
+    <Box
+      data-testid={`${testId}-panel`}
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        minHeight: 0,
+        maxHeight: compact ? "100%" : PANEL_MAX_HEIGHT,
+        overflowY: "auto",
+        p: compact ? 1.5 : 0,
+      }}
+    >
+      {hasSections && (
+        <Box data-testid={`${testId}-sections-block`} sx={BLOCK}>
+          <Box sx={BLOCK_HEAD}>
+            <Typography id={headingId} variant="subtitle2" component="h2" sx={{ fontWeight: 700, flexGrow: 1 }}>
+              {labels.title}
+            </Typography>
+            {close}
+          </Box>
+          <Box component="nav" aria-label={labels.sections} sx={{ px: 1, pb: 1.5 }}>
+            <List dense disablePadding>
+              {sections.map((section) => (
+                <SectionRow
+                  key={section.id}
+                  section={section}
+                  activeId={activeId}
+                  expanded={expanded}
+                  reducedMotion={reducedMotion}
+                  onToggle={toggleGroup}
+                  onGo={goTo}
+                  labels={labels}
+                  testId={testId}
+                />
+              ))}
+            </List>
+          </Box>
+        </Box>
+      )}
+      {hasRelated && (
+        <Box component="nav" aria-labelledby={relatedHeadingId} data-testid={`${testId}-related`} sx={BLOCK}>
+          <Box sx={BLOCK_HEAD}>
+            <Typography id={relatedHeadingId} variant="subtitle2" component="h2" dir="auto" sx={{ fontWeight: 700, flexGrow: 1 }}>
+              {related.title}
+            </Typography>
+            {/* With no section, this block is the panel's only one: it carries the close button. */}
+            {!hasSections && close}
+          </Box>
+          <List dense disablePadding sx={{ px: 1, pb: 1.5 }}>
+            {related.items.map((item) => (
+              <ListItem key={item.id} disablePadding>
+                <ListItemButton
+                  {...linkProps(item.link)}
+                  selected={item.current === true}
+                  aria-current={item.current === true ? "page" : undefined}
+                  onClick={() => {
+                    if (compact) onOpenChange(false);
+                  }}
+                  data-testid={`${testId}-related-${item.id}`}
+                  sx={{ borderRadius: 1, paddingInlineStart: 2, py: 0.5 }}
+                >
+                  <ListItemText
+                    primary={item.label}
+                    slotProps={{ primary: { variant: "body2", sx: { fontWeight: item.current === true ? 700 : 400 } } }}
+                  />
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
+        </Box>
+      )}
     </Box>
   );
 
@@ -203,7 +290,7 @@ function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCou
       dir: direction,
       "aria-label": labels.sections,
       "data-testid": testId,
-      sx: { width: DRAWER_WIDTH, maxWidth: "85vw" },
+      sx: { width: DRAWER_WIDTH, maxWidth: "85vw", bgcolor: "background.default", backgroundImage: "none" },
     } as PaperProps;
     return (
       // `right` is the inline end: MUI's Drawer mirrors its anchor under a right-to-left theme.
@@ -221,11 +308,12 @@ function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCou
       width: DRAWER_WIDTH,
       position: "relative",
       height: "auto",
-      maxHeight: "calc(100vh - 140px)",
+      maxHeight: PANEL_MAX_HEIGHT,
       overflowY: "visible",
-      borderInlineStart: "1px solid",
-      borderColor: "divider",
-      bgcolor: "background.paper",
+      // No backing of its own: the blocks inside are the surface.
+      border: 0,
+      bgcolor: "transparent",
+      backgroundImage: "none",
     },
   } as PaperProps;
   return (
@@ -242,7 +330,7 @@ function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCou
         position: "sticky",
         top: 16,
         alignSelf: "flex-start",
-        maxHeight: "calc(100vh - 140px)",
+        maxHeight: PANEL_MAX_HEIGHT,
         width: open ? DRAWER_WIDTH : 0,
         flexShrink: 0,
         overflow: "hidden",
@@ -254,7 +342,8 @@ function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCou
           position: "relative",
           width: DRAWER_WIDTH,
           height: "auto",
-          maxHeight: "calc(100vh - 140px)",
+          maxHeight: PANEL_MAX_HEIGHT,
+          border: 0,
           overflowY: "visible",
           boxSizing: "border-box",
         },

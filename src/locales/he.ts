@@ -6,9 +6,10 @@ import type en from "./en";
  */
 const he: typeof en = {
   app: {
-    brandText: "האפליקציה שלי",
+    /** The brand is a name, the same in every language. */
+    brandText: "MDX Blog",
     description: "אתר תיעוד על React ו-MUI: עמודים שנכתבים כקובצי MDX, סרגל צד של התיקיות שלהם, ערכות נושא בהירות וכהות, אנגלית ועברית.",
-    shareImageAlt: "הסמל של האפליקציה: אריח כחול ועליו רשת של תשעה ריבועים לבנים.",
+    shareImageAlt: "הסמל של האתר: אריח כהה ועליו ספר פתוח לבן.",
   },
   nav: {
     ariaLabel: "ניווט ראשי",
@@ -30,6 +31,7 @@ const he: typeof en = {
     designSystem: "מערכת העיצוב",
     mdxArticles: "מאמרים (עורך MDX)",
     mdxEditor: "עורך MDX",
+    componentsGallery: "גלריית רכיבים",
     settingsAppearance: "מראה",
   },
   shell: {
@@ -38,6 +40,8 @@ const he: typeof en = {
     collapseNav: "צמצום הניווט",
     settings: "הגדרות",
     expandNav: "הרחבת הניווט",
+    sourceCode: "קוד המקור ב-GitHub (נפתח בלשונית חדשה)",
+    releaseNotes: "הערות גרסה (נפתח בלשונית חדשה), גרסה",
   },
   language: {
     en: "אנגלית",
@@ -48,6 +52,7 @@ const he: typeof en = {
     designSystem: "מערכת העיצוב",
     mdxArticles: "מאמרים (עורך MDX)",
     mdxEditor: "עורך MDX",
+    componentsGallery: "גלריית רכיבים",
     blog: "בלוג",
     settings: "הגדרות",
     notFound: "הדף לא נמצא",
@@ -105,6 +110,7 @@ const he: typeof en = {
       diagram: "תרשים",
       diagramSource: "הצגת המקור של התרשים",
       diagramError: "אי אפשר לשרטט את התרשים הזה",
+      tabs: "לשוניות",
     },
   },
   settings: {

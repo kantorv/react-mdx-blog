@@ -93,6 +93,13 @@ The components are used by name, with no `import`:
 | `Callout` | `<Callout type="tip">…</Callout>` | A note, tip, warning or danger set apart from the text; `title` for its own heading, Markdown inside |
 | `NavCards` | `<NavCards folder="getting-started" />` | Every article of a folder (or of the whole Blog) as cards |
 | `RecentArticles` | `<RecentArticles count={3} />` | The most recent dated articles as cards |
+| `Tabs`, `Tab` | `<Tabs label="…"><Tab label="yarn">…</Tab></Tabs>` | The same thing several ways, a tab each, Markdown in each; `label` names the strip |
+| `Steps` | `<Steps>` around a numbered list | A procedure: each item a numbered step, its first line the step's title |
+| `Details` | `<Details summary="…">…</Details>` | A block that opens on demand; `open` to start open |
+| `Kbd` | `<Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>` | A key on the keyboard, in the text |
+| `FileTree` | `<FileTree>` around a code fence | Files and folders, nested by indentation; a folder ends in `/`, a note follows a name |
+
+Each one is shown live beside its code in the [Components gallery](/blog/writing-an-article/components).
 
 The list lives in one place, `MDX_EMBEDS` in `src/views/blog/mdxComponents.tsx`. A tag that is not there fails the page, so a new component is an entry in that list and a row in this table.
 
