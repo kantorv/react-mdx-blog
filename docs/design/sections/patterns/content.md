@@ -59,7 +59,10 @@ diagram is first on screen. After `yarn build`, `grep -l mermaid dist/assets/*.j
   button and the chevrons are `IconAction`s.
 - **Props** — `containerRef`, `documentKey` (a new document re-reads), `open`, `onOpenChange`, `onCountChange?` (the
   screen shows its toggle only when there are sections), `compact`, `labels: { title, sections, close, expand(name),
-  collapse(name) }`, `testId` (the drawer's id, the toggle's `aria-controls`; rows `<testId>-section-<id>`, chevrons
-  `-toggle-<id>`, close `-close`).
+  collapse(name) }`, `related?: { title, items: { id, label, link, current? }[] }` (links under the sections — the
+  folder's other pages: a second `nav` named by its `title` heading, the `current` one `aria-current="page"`; with no
+  section it fills the panel alone, its title the panel's heading; picking one closes a `compact` drawer), `testId`
+  (the drawer's id, the toggle's `aria-controls`; rows `<testId>-section-<id>`, chevrons `-toggle-<id>`, close
+  `-close`, related rows `-related-<id>`).
 - **Helpers** — `slugifyHeading`, `assignHeadingIds`, `buildDocumentSections`.
-- **Variations** — beside the document; compact, opened from a button.
+- **Variations** — beside the document; compact, opened from a button; with related pages under the sections.

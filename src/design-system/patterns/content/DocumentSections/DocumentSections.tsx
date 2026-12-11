@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import Box from "@mui/material/Box";
 import Collapse from "@mui/material/Collapse";
 import Drawer from "@mui/material/Drawer";
@@ -13,6 +13,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 
+import { linkProps, type LinkTarget } from "../../../components/link";
 import { IconAction } from "../../../components/toolbars";
 import { usePrefersReducedMotion } from "../../../theme/reducedMotion";
 import { assignHeadingIds, buildDocumentSections, expandableSectionIds, parentSectionIdOf, type DocumentHeadingInput, type DocumentSection } from "./sectionTree";
@@ -33,6 +34,24 @@ export type DocumentSectionsLabels = {
   collapse: (name: string) => string;
 };
 
+/**
+ * **Pages beside this one** — a list of links under the sections: the other
+ * pages of the document's folder, say. Its `title` is its heading and its
+ * navigation's name; the one item marked `current` is this page.
+ */
+export type DocumentSectionsRelated = {
+  /** The list's heading and its navigation's name: the folder's name. */
+  title: string;
+  items: readonly {
+    /** Unique in the list: the row's test id is `<testId>-related-<id>`. */
+    id: string;
+    label: ReactNode;
+    link: LinkTarget;
+    /** This page: marked `aria-current="page"` and selected. */
+    current?: boolean;
+  }[];
+};
+
 export type DocumentSectionsProps = {
   /** The rendered document whose `h2`/`h3`s are the sections. */
   containerRef: RefObject<HTMLElement | null>;
@@ -45,6 +64,8 @@ export type DocumentSectionsProps = {
   /** A narrow window: a temporary drawer over the page instead of a column beside the document. */
   compact: boolean;
   labels: DocumentSectionsLabels;
+  /** Links under the sections (the folder's other pages); the panel shows for them even with no section. */
+  related?: DocumentSectionsRelated;
   /** Unique on the page: the drawer's id (the screen's toggle's `aria-controls`) and the test ids' prefix. */
   testId: string;
 };
@@ -67,8 +88,12 @@ export type DocumentSectionsProps = {
  * id. The section in view is kept selected (`aria-current="location"`) as
  * the reader scrolls. With reduced motion, the scroll jumps and the groups
  * open without sliding. The drawer's id is `testId`.
+ * - `related`: a second navigation under the sections — links to the pages
+ *   beside this one, this one marked. With no section, it alone fills the
+ *   panel, its title the panel's heading. Picking one closes a `compact`
+ *   drawer.
  */
-function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCountChange, compact, labels, testId }: DocumentSectionsProps) {
+function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCountChange, compact, labels, related, testId }: DocumentSectionsProps) {
   const { direction } = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const [sections, setSections] = useState<DocumentSection[]>([]);
@@ -164,34 +189,78 @@ function DocumentSections({ containerRef, documentKey, open, onOpenChange, onCou
     if (compact) onOpenChange(false);
   };
 
-  if (sections.length === 0) return null;
+  const hasSections = sections.length > 0;
+  const hasRelated = related !== undefined && related.items.length > 0;
+  if (!hasSections && !hasRelated) return null;
+  const headingId = `${testId}-heading`;
+  const relatedHeadingId = hasSections ? `${testId}-related-heading` : headingId;
 
   const panel = (
     <Box data-testid={`${testId}-panel`} sx={{ display: "flex", flexDirection: "column", minHeight: 0, height: "100%" }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, pt: 2, pb: 1 }}>
-        <Typography variant="subtitle2" component="h2" sx={{ fontWeight: 700, flexGrow: 1 }}>
-          {labels.title}
+        <Typography id={headingId} variant="subtitle2" component="h2" sx={{ fontWeight: 700, flexGrow: 1 }}>
+          {hasSections ? labels.title : related?.title}
         </Typography>
         <IconAction label={labels.close} onClick={() => onOpenChange(false)} edge="end" testId={`${testId}-close`}>
           <CloseRoundedIcon fontSize="small" />
         </IconAction>
       </Box>
-      <Box component="nav" aria-label={labels.sections} sx={{ overflowY: "auto", px: 1, pb: 2 }}>
-        <List dense disablePadding>
-          {sections.map((section) => (
-            <SectionRow
-              key={section.id}
-              section={section}
-              activeId={activeId}
-              expanded={expanded}
-              reducedMotion={reducedMotion}
-              onToggle={toggleGroup}
-              onGo={goTo}
-              labels={labels}
-              testId={testId}
-            />
-          ))}
-        </List>
+      {/* One scroller for both lists, so a long folder under a long page still reaches its end. */}
+      <Box sx={{ overflowY: "auto", minHeight: 0, px: 1, pb: 2 }}>
+        {hasSections && (
+          <Box component="nav" aria-label={labels.sections}>
+            <List dense disablePadding>
+              {sections.map((section) => (
+                <SectionRow
+                  key={section.id}
+                  section={section}
+                  activeId={activeId}
+                  expanded={expanded}
+                  reducedMotion={reducedMotion}
+                  onToggle={toggleGroup}
+                  onGo={goTo}
+                  labels={labels}
+                  testId={testId}
+                />
+              ))}
+            </List>
+          </Box>
+        )}
+        {hasRelated && (
+          <Box
+            component="nav"
+            aria-labelledby={relatedHeadingId}
+            data-testid={`${testId}-related`}
+            sx={hasSections ? { mt: 1.5, pt: 1.5, borderTop: "1px solid", borderColor: "divider" } : undefined}
+          >
+            {hasSections && (
+              <Typography id={relatedHeadingId} variant="subtitle2" component="h2" dir="auto" sx={{ fontWeight: 700, px: 1, pb: 0.5 }}>
+                {related.title}
+              </Typography>
+            )}
+            <List dense disablePadding>
+              {related.items.map((item) => (
+                <ListItem key={item.id} disablePadding>
+                  <ListItemButton
+                    {...linkProps(item.link)}
+                    selected={item.current === true}
+                    aria-current={item.current === true ? "page" : undefined}
+                    onClick={() => {
+                      if (compact) onOpenChange(false);
+                    }}
+                    data-testid={`${testId}-related-${item.id}`}
+                    sx={{ borderRadius: 1, paddingInlineStart: 2, py: 0.5 }}
+                  >
+                    <ListItemText
+                      primary={item.label}
+                      slotProps={{ primary: { variant: "body2", sx: { fontWeight: item.current === true ? 700 : 400 } } }}
+                    />
+                  </ListItemButton>
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+        )}
       </Box>
     </Box>
   );

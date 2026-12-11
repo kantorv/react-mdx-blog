@@ -178,6 +178,8 @@ describe("the home page", () => {
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(within(nav).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/blog/getting-started");
     expect(within(nav).queryByRole("link", { name: "Blog" })).toBeNull();
+    // Alone at the root, it has no folder's articles under its sections.
+    expect(screen.queryByTestId("blog-article-sections-related")).toBeNull();
   });
 
   it("is in Hebrew under Hebrew", async () => {
