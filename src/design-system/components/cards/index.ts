@@ -7,3 +7,4 @@ export * from "./CardGrid";
 export * from "./RecordCard";
 export * from "./FolderCard";
 export * from "./IconCard";
+export * from "./MediaCard";

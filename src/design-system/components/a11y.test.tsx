@@ -10,6 +10,7 @@ import { CheckboxField, SelectField, SliderField, SwitchField } from "./forms";
 import { PickerList } from "./lists";
 import { PanelTabs } from "./tabs";
 import { IconAction } from "./toolbars";
+import { MediaCard } from "./cards";
 
 /*
   The base tier's accessibility contract (docs/design/README.md, "The
@@ -36,10 +37,12 @@ describe("an accessible name is required", () => {
       <SliderField key="7" value={1} onChange={noop} min={0} max={2} testId="t" />,
       // @ts-expect-error — a select by its label.
       <SelectField key="8" value="" onChange={noop} options={[]} testId="t" />,
+      // @ts-expect-error — a content card by its title.
+      <MediaCard key="mc" link={{ href: "#" }} testId="t" />,
       // @ts-expect-error — a list of choices by its ariaLabel.
       <PickerList key="9" items={[]} value={undefined} onChange={noop} testId="t" />,
     ];
-    expect(unnamed).toHaveLength(8);
+    expect(unnamed).toHaveLength(9);
   });
 
   it("and each is found by its role and that name", () => {

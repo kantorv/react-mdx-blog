@@ -58,8 +58,8 @@ export type ArticleFrontmatter = {
    * translation's own is taken first in its language; a folder's index
    * gives one to every page under it that has none. Read and checked (the
    * build plugin also fails on a file that is not there), handed on by
-   * `blogPageMeta`; nothing publishes it yet (an image in the text is an
-   * `<ArticleImage>`).
+   * `blogPageMeta` for the head, and the article's own is the picture on its
+   * card (`ArticleCards`). An image in the text is an `<ArticleImage>`.
    */
   image?: string;
   imageAlt?: string;

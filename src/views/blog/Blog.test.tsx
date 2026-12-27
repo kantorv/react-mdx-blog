@@ -13,7 +13,7 @@ import { renderApp } from "../../test/renderApp";
 import BlogArticle from "./BlogArticle";
 import BlogIndex, { VIEW_KEY } from "./BlogIndex";
 import { blogFolderContents } from "./articles";
-import { Callout } from "./embeds";
+import { Callout, RecentArticles } from "./embeds";
 import { mdxComponents, MDX_EMBEDS } from "./mdxComponents";
 
 /* The Blog's screens over its shipped articles (`articles/`): the index as a list and as cards, an article and its sections, the one route. */
@@ -63,6 +63,35 @@ describe("the Blog's index", () => {
     const cards = within(screen.getByTestId("blog-articles")).getAllByRole("link");
     expect(cards.map((c) => c.getAttribute("href"))).toEqual([TOUR, GUIDE, COMPONENTS, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
     expect(screen.getByTestId(`blog-draft-${DRAFT.slice("/blog/".length)}`)).toHaveTextContent("Draft");
+  });
+
+  it("draws each article as a blog's card: its own picture (or the band), its summary, date and tags, named by its title", async () => {
+    const { container } = renderAt("/blog/getting-started?view=cards", "index");
+    const card = screen.getByTestId("blog-articles-getting-started/first-steps");
+    expect(within(card).getByRole("link", { name: "First steps" })).toHaveAttribute("href", FIRST_STEPS);
+    expect(within(card).getByRole("img", { name: /A sketch of the app's window/ }).getAttribute("src")).toMatch(/cover/);
+    expect(within(card).getByRole("heading", { level: 3, name: "First steps" })).toBeInTheDocument();
+    for (const words of ["The screen in one picture", "Nov 28, 2026", "start", "shell"]) expect(card).toHaveTextContent(words);
+    // One folder's cards need no folder name over their titles.
+    expect(within(card).queryByText("Getting started")).toBeNull();
+    // No `image` in its frontmatter: the tinted band, and no picture.
+    const plain = screen.getByTestId("blog-articles-getting-started/languages");
+    expect(within(plain).getByTestId("blog-articles-getting-started/languages-band")).toBeInTheDocument();
+    expect(within(plain).queryByRole("img")).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it("names each card's folder over its title when the cards come from several folders (RecentArticles)", () => {
+    render(
+      <AppThemeWithLang>
+        <MemoryRouter>
+          <RecentArticles count={20} />
+        </MemoryRouter>
+      </AppThemeWithLang>,
+    );
+    const grid = screen.getByTestId("blog-recent-articles");
+    expect(within(grid).getByTestId("blog-recent-articles-getting-started/first-steps")).toHaveTextContent("Getting started");
+    expect(within(grid).getByTestId("blog-recent-articles-writing-an-article/guide")).toHaveTextContent("Writing an article");
   });
 
   it("is in Hebrew under Hebrew — the folders' own Hebrew names, and the Blog's Hebrew introduction", async () => {

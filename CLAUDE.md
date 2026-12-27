@@ -65,7 +65,7 @@ What ships:
 - **Themes:** default, high contrast and console, each light and dark, picked in Settings → Appearance and checked for
   WCAG AA contrast by a test. A new one is `yarn theme:bootstrap <id>` (its file, registry entry and both catalog
   names).
-- **Design system** (`src/design-system/`, [`docs/design/README.md`](docs/design/README.md)): 50 base components in 12
+- **Design system** (`src/design-system/`, [`docs/design/README.md`](docs/design/README.md)): 51 base components in 12
   sections (dialogs, tables, forms, autocompletes, feedback, toolbars, navigation, tabs, menus, lists, cards, content)
   and 5 patterns in 3 (`DataTable`; `TreeView`; `MarkdownText`, `MermaidDiagram`, `DocumentSections`), each with its
   tests, gallery demos and doc. The **gallery** (`/dev/design`, dev-only, the sidebar's *Development* folder) shows

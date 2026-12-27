@@ -3,18 +3,17 @@ import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import ViewListRoundedIcon from "@mui/icons-material/ViewListRounded";
-import { CardGrid, FolderCard, IconCard } from "../../design-system/components/cards";
+import { CardGrid, FolderCard } from "../../design-system/components/cards";
 import { Breadcrumbs } from "../../design-system/components/navigation";
-import { LabelChip } from "../../design-system/components/tables";
 import { ViewToggle } from "../../design-system/components/toolbars";
 import { asAppLanguage } from "../../i18n";
 import { localizedText, localizedTextOf, type LocalizedText } from "../../lib/localizedText";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import ArticleBody from "./ArticleBody";
+import { ArticleCards } from "./ArticleCards";
 import { blogArticleCount, blogFolderChain, blogFolderContents, blogPathOf, findBlogFolder } from "./articles";
 import { blogPageMeta } from "./blogPageMeta";
 import { InLanguage } from "../shared/InLanguage";
@@ -108,13 +107,7 @@ export default function BlogIndex() {
           {view === "cards" && articles.length > 0 && (
             <Box component="section" aria-labelledby="blog-articles">
               <Typography id="blog-articles" variant="overline" component="h2" color="text.secondary" sx={{ display: "block", mb: 1 }}>{t("blog.articlesHeading")}</Typography>
-              <CardGrid size="medium" testId="blog-articles">
-                {articles.map((article) => (
-                  <IconCard key={article.path} icon={<ArticleRoundedIcon />}
-                    label={article.draft ? <>{marked(article.title)} <LabelChip label={t("blog.draft")} tone="warning" testId={`blog-draft-${article.path}`} /></> : marked(article.title)}
-                    description={marked(article.summary)} link={{ component: RouterLink, to: `/blog/${article.path}` }} testId={`blog-article-${article.path}`} />
-                ))}
-              </CardGrid>
+              <ArticleCards articles={articles} testId="blog-articles" />
             </Box>
           )}
           {folders.length === 0 && articles.length === 0 && <Typography color="text.secondary">{t("blog.noArticles")}</Typography>}

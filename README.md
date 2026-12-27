@@ -34,7 +34,7 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
   WCAG AA contrast by a test. A new one is `yarn theme:bootstrap <id>`.
 - **Languages**: English and Hebrew, the language in the URL (`/he/blog/...`), right-to-left mirroring. Adding one is
   a few compile-checked steps: the article *Adding a language* (`src/views/blog/articles/getting-started/languages.mdx`).
-- **Design system** (`src/design-system/`, `docs/design/`): the 55 components the Blog, the editor and the shell use —
+- **Design system** (`src/design-system/`, `docs/design/`): the 56 components the Blog, the editor and the shell use —
   dialogs, table parts and `DataTable`, form fields, navigation (`NavDrawer`, `NavRail`, `Breadcrumbs`), `TreeView`,
   the content kit (`CodeBlock`, `ProseTable`, `Figure`, `MarkdownText`, `MermaidDiagram`, `DocumentSections`) — each
   with tests, a doc and a live gallery at `/dev/design` in `yarn dev`.
