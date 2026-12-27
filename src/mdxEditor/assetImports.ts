@@ -36,9 +36,39 @@ export const importNameOf = (file: string, taken: ReadonlySet<string>): string =
   return name;
 };
 
-/** Every image the article imports — what deleting it may take too, and what an `<ArticleImage src={…}>` names. */
-export const articleAssetsOf = (body: string): ArticleAsset[] =>
-  [...body.matchAll(/^[ \t]*import\s+([A-Za-z_$][\w$]*)\s+from\s+["']([^"'\n]+\.(?:png|jpe?g|webp|gif))["']/gim)].map((match) => ({ name: match[1], file: match[2] }));
+/**
+ * The body with every fenced code block (```` ``` ```` or `~~~`) blanked, line for line: what is inside one is text an
+ * article shows — an import there is an example, and MDX doesn't run it.
+ */
+const outsideFences = (body: string): string => {
+  let fence: string | undefined;
+  return body
+    .split("\n")
+    .map((line) => {
+      const marker = /^[ \t]*(`{3,}|~{3,})/.exec(line)?.[1];
+      if (fence === undefined) {
+        if (marker === undefined) return line;
+        fence = marker;
+        return "";
+      }
+      if (marker !== undefined && marker[0] === fence[0] && marker.length >= fence.length && line.trim() === marker) fence = undefined;
+      return "";
+    })
+    .join("\n");
+};
+
+/**
+ * Every image the article imports, once each — what deleting it may take too, and what an `<ArticleImage src={…}>`
+ * names. Imports inside fenced code are examples, not imports.
+ */
+export const articleAssetsOf = (body: string): ArticleAsset[] => {
+  const assets: ArticleAsset[] = [];
+  for (const match of outsideFences(body).matchAll(/^[ \t]*import\s+([A-Za-z_$][\w$]*)\s+from\s+["']([^"'\n]+\.(?:png|jpe?g|webp|gif))["']/gim)) {
+    const [, name, file] = match;
+    if (!assets.some((asset) => asset.name === name && asset.file === file)) assets.push({ name, file });
+  }
+  return assets;
+};
 
 /** The number of lines the body starts with that are imports. */
 const leadingImports = (lines: readonly string[]): number => {

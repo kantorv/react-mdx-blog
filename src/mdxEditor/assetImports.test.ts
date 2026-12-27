@@ -45,6 +45,12 @@ describe("articleAssetsOf and usesOf", () => {
     ]);
   });
 
+  it("ignores an import inside fenced code — an example, not an import — and lists each import once", () => {
+    // writing-an-article/guide.mdx imports sample-image.png, then shows that import again in a ```mdx example.
+    const guide = 'import samplePhoto from "./sample-image.png"\n\n```mdx\nimport samplePhoto from "./sample-image.png"\n```\n\n~~~\nimport other from "./other.png"\n~~~\n\nimport samplePhoto from "./sample-image.png"';
+    expect(articleAssetsOf(guide)).toEqual([{ name: "samplePhoto", file: "./sample-image.png" }]);
+  });
+
   it("counts what reads a name — never its import's path or its own definition", () => {
     expect(usesOf(body, "photo")).toBe(1);
     expect(usesOf(body, "cover")).toBe(0);
