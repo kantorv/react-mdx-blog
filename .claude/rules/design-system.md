@@ -29,7 +29,7 @@ instead of `Dialog`; `TableFrame` + cells or the `DataTable` pattern instead of 
 raw inputs; `useSnackbar()` (the provider is in `AppThemeWithLang`) instead of a `Snackbar` of one's own. Layout
 atoms (`Box`, `Stack`, `Typography`, `Paper`, `Button`) are fine directly.
 
-**This is a subset** — the 55 of the boilerplate's 131 components that the Blog, the MDX editor and the shell use
+**This is a subset** — the 55 of the boilerplate's 131 components that the Blog, the MDX editor and the shell use, plus `MediaCard` (written here; worth porting back)
 (`CLAUDE.md`, "The upstream"). Before writing a component that sounds generic (an empty state, a key–value list, a
 panel, a chart), check whether `react-mui-app-boilerplate-2026` has it, and port it (§5) rather than writing one.
 

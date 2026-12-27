@@ -1,16 +1,11 @@
 import { Children, isValidElement, type ReactNode } from "react";
-import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
-import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 
-import { CardGrid, IconCard } from "../../design-system/components/cards";
 import { Figure, type FigureProps } from "../../design-system/components/content";
 import { InlineAlert } from "../../design-system/components/feedback";
-import { asAppLanguage } from "../../i18n";
-import { localizedTextOf, type LocalizedText } from "../../lib/localizedText";
-import { InLanguage } from "../shared/InLanguage";
-import { BLOG_ARTICLES, type BlogArticleEntry } from "./articles";
+import { BLOG_ARTICLES } from "./articles";
+import { ArticleCards } from "./ArticleCards";
 
 /**
  * **The Blog's own embeds** — what an article may put in its text besides
@@ -73,31 +68,6 @@ export function EmbedRow({ children, columns }: { children: ReactNode; columns?:
   );
 }
 
-/** Articles as cards, each its title (marked when it falls back to English) and summary, linking to it. */
-function ArticleCards({ articles, testId }: { articles: readonly BlogArticleEntry[]; testId: string }) {
-  const { i18n } = useTranslation();
-  const language = asAppLanguage(i18n.language);
-  const marked = (text: LocalizedText) => {
-    const shown = localizedTextOf(text, language);
-    return <InLanguage language={shown.language}>{shown.text}</InLanguage>;
-  };
-  return (
-    <Box sx={{ mb: 3 }}>
-      <CardGrid size="medium" testId={testId}>
-        {articles.map((article) => (
-          <IconCard
-            key={article.path}
-            icon={<ArticleRoundedIcon />}
-            label={marked(article.title)}
-            description={marked(article.summary)}
-            link={{ component: RouterLink, to: `/blog/${article.path}` }}
-            testId={`${testId}-${article.path}`}
-          />
-        ))}
-      </CardGrid>
-    </Box>
-  );
-}
 
 /** Every article of a folder (`folder`, `""` the whole Blog) as cards, in the Blog's order — `<NavCards folder="getting-started" />`. */
 export function NavCards({ folder = "" }: { folder?: string }) {

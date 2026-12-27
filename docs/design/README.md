@@ -1,7 +1,7 @@
 # The design system
 
 `src/design-system/` — the app's library of components: the subset of `react-mui-app-boilerplate-2026`'s design system
-that the Blog, its MDX editor and the shell use (55 of its 131 components). To bring back one that was left out, port
+that the Blog, its MDX editor and the shell use (55 of its 131 components, plus `MediaCard`, written here). To bring back one that was left out, port
 it from there (`.claude/rules/design-system.md` §5).
 Everything in it is **generic**: it knows no record, no store, no route and no catalog. Words arrive as props, a link
 as a `LinkTarget` (`components/link.ts`), and colours from the theme.
@@ -39,7 +39,7 @@ Each section is a folder with an `index.ts` that is its **whole public surface**
 | Tabs | `PanelTabs` | [tabs.md](./sections/tabs.md) |
 | Menus | `AnchoredMenu` | [menus.md](./sections/menus.md) |
 | Lists | `PickerList` | [lists.md](./sections/lists.md) |
-| Cards | `CardGrid`, `RecordCard`, `FolderCard`, `IconCard` | [cards.md](./sections/cards.md) |
+| Cards | `CardGrid`, `RecordCard`, `FolderCard`, `IconCard`, `MediaCard` | [cards.md](./sections/cards.md) |
 | Content | `CodeBlock`, `InlineCode`, `ProseTable`, `Figure` — the article kit: code, a table and an image in prose | [content.md](./sections/content.md) |
 | **Patterns:** Tables | `DataTable` — toolbar, filters, sortable/pickable columns, row actions, row links, groups, paging | [patterns/tables.md](./sections/patterns/tables.md) |
 | **Patterns:** Trees | `TreeView` (a WAI-ARIA tree with the keyboard) | [patterns/trees.md](./sections/patterns/trees.md) |

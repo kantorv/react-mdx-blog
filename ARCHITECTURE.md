@@ -147,7 +147,7 @@ flowchart LR
 
 ## 8. The design system, as cut
 
-55 of the boilerplate's 131 components: 50 base in 12 sections and 5 patterns (`DataTable`, `TreeView`,
+56 components — 55 of the boilerplate's 131, plus `MediaCard`: 51 base in 12 sections and 5 patterns (`DataTable`, `TreeView`,
 `MarkdownText`, `MermaidDiagram`, `DocumentSections`). Each is a folder of `Name.tsx`, its test, its gallery and
 `index.ts`, re-exported from its section's barrel, with a heading in `docs/design/sections/…`; the conventions tests
 enforce the shape and the house rules (logical properties, palette colours, a `testId`). The gallery

@@ -36,7 +36,8 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
   `order`, `date`, `updated`, `tags`, `draft`, `redirectFrom`. A folder's `index.mdx` takes `title`, `summary`,
   `description`, `order`, `image`, `imageAlt`. `image` is a PNG/JPEG beside the file (`./cover.png`), 1200 × 630
   best, the page's **share image** (`og:image`, `twitter:image`, with `imageAlt` as its words): the article's own, else
-  its nearest folder's, else the Blog's (`articles/index.mdx`), else the site's (`static-pages.md` §1). `description`
+  its nearest folder's, else the Blog's (`articles/index.mdx`), else the site's (`static-pages.md` §1). The article's
+  **own** `image` is also the picture on its card (`ArticleCards.tsx`; none, a tinted band — no folder's fallback there). `description`
   (else `summary`) is the page's `<meta name="description">`; `date` / `updated` / `tags` its `article:*` tags.
 - **Order** in a folder: `order` first (ascending), then `date` (newest first), then English title. Folders by
   `order`, then title.
@@ -73,12 +74,13 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 | `blogRouteMeta.ts` | The `/blog/*` route's `handle.meta` and `handle.preload` (and `/`'s: `startRouteMeta`, `startRoutePreload`) (`static-pages.md`): `blogPageMeta` as the shell's `PageMeta` — the share image as its published URL (`blogImageUrl`, an eager `?url&no-inline` glob over `articles/`), `/blog/<path>` as the canonical path, a missing address `index: false`; and the body loaded ahead (`preloadBlogDocuments`) before the app replaces a pre-rendered page |
 | `blogStaticPages.ts` | What `yarn build:static` writes of the Blog (`blogStaticPaths`: the index, the folders, the published articles; one source in `src/staticPages.ts`) and its old addresses (`blogRedirects`) |
 | `BlogMain.tsx` → `BlogPage.tsx` | The one route `/blog/*` (lazy in `routes.tsx`): a folder → `BlogIndex`, a `redirectFrom` → `<Navigate replace>` (query and hash kept), else `BlogArticle` (which shows "not found" itself) |
-| `BlogIndex.tsx` | `/blog` and a folder: breadcrumbs, `h1`, the folder's intro, then a **list** (`BlogLobbyList`: the `DataTable` tree over `blogLobby.ts` — sort, search `?q=`, expand/collapse) or **cards** (`?view=cards`); the choice remembered in `localStorage` **`app.blog.view`** (`VIEW_KEY`) |
+| `BlogIndex.tsx` | `/blog` and a folder: breadcrumbs, `h1`, the folder's intro, then a **list** (`BlogLobbyList`: the `DataTable` tree over `blogLobby.ts` — sort, search `?q=`, expand/collapse) or **cards** (`?view=cards`: folder cards, then `ArticleCards`); the choice remembered in `localStorage` **`app.blog.view`** (`VIEW_KEY`) |
 | `ArticlePage.tsx` | An article's page, shared by the two below: the row (trail, Edit under `yarn mdx-editor`, Sections), `ArticleHeader` (h1, Draft chip, dates via `Intl`), `ArticleBody` (Suspense over the lazy MDX), the design system's `DocumentSections` ("On this page", open by default when wide), and under it the folder's other articles (`folderSiblings.tsx`: headed by the folder's name, in the sidebar's order, this one marked; none when the folder holds no other, as the start page at the root) — the Sections toggle shows for either |
 | `BlogArticle.tsx` | `/blog/<path>`: `ArticlePage` under the breadcrumbs, "not found" for an address that names nothing |
 | `StartMain.tsx` | `/`: `ArticlePage` over `START_PAGE`, no trail |
 | `mdxComponents.tsx` | **The components map and the embed list** (§4) |
-| `embeds.tsx` | The generic embeds: `ArticleImage` (= `Figure`), `EmbedRow`, `Callout` (`InlineAlert` as a `note`: `type` note / tip / warning / danger, `title`, Markdown inside; its kind's name from `blog.callout.*`), `NavCards`, `RecentArticles` |
+| `embeds.tsx` | The generic embeds: `ArticleImage` (= `Figure`), `EmbedRow`, `Callout` (`InlineAlert` as a `note`: `type` note / tip / warning / danger, `title`, Markdown inside; its kind's name from `blog.callout.*`), `NavCards`, `RecentArticles` (both `ArticleCards`) |
+| `ArticleCards.tsx` | Articles as a blog's cards — the card view, `NavCards`, `RecentArticles`: a `MediaCard` each, with the article's own `image` (else a tinted band), its folder's name over the title when the cards span several folders, the summary, the date and up to three tags; ids `<testId>-<path>` |
 | `docEmbeds.tsx` (+ `fileTree.ts`) | A docs site's embeds: `Tabs` / `Tab` (`PanelTabs`, the strip named by `label` or `blog.mdx.tabs`, only `<Tab>` children kept, a lone `Tab` a labelled block), `Steps` (styles the Markdown numbered list inside: numbered circles, a line between, the item's first paragraph its title), `Details` (native `details`/`summary`, `summary`, `open`), `Kbd` (inline, `dir="ltr"`), `FileTree` (a code fence inside, `parseFileTree`: indentation nests, a trailing `/` or children make a folder, a note after a name, `...` for more; nested lists, `dir="ltr"`) |
 
 The sidebar's Blog folder is generated: `navFolders.ts` turns `BLOG_FOLDERS` into nested folders with a data `label`
