@@ -10,6 +10,7 @@ import FormatListBulletedRoundedIcon from "@mui/icons-material/FormatListBullete
 import { IconAction } from "../../design-system/components/toolbars";
 import { DocumentSections } from "../../design-system/patterns/content";
 import { asAppLanguage } from "../../i18n";
+import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
 import { localizedTextOf } from "../../lib/localizedText";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
@@ -106,7 +107,8 @@ export default function ArticlePage({
             {t("blog.missingTitle")}
           </Typography>
         ) : (
-          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} tags={article.tags} />
+          // The start page is none of the Blog's articles, so no tag's page lists it.
+          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} tags={article.path === START_PAGE_PATH ? undefined : article.tags} />
         )}
         {inSeries !== undefined && <SeriesLine {...inSeries} />}
       </Box>

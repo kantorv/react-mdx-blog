@@ -40,6 +40,7 @@ const en = {
     blogArticle: "Article",
     /** The page listing the Blog's series: its own title is shown; this names the kind. */
     blogSeries: "Series",
+    blogTags: "Tags",
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
@@ -106,6 +107,7 @@ const en = {
     published: "Published {{date}}",
     updated: "Updated {{date}}",
     tags: "Tags",
+    tagPages: { summary: "Every subject the articles are filed under.", description: "Every article tagged {{tag}}.", all: "All tags" },
     /** At an article's end, over the ones before and after it in its folder. */
     moreIn: "More in {{folder}}",
     previous: "Previous article",

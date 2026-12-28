@@ -56,6 +56,11 @@ describe("blogPageMeta", () => {
     expect(blogPageMeta("series", "en")).toMatchObject({ kind: "series", path: "series", title: "Series", description: "Articles meant to be read in order, one after the other." });
   });
 
+  it("describes a tag's page, and the page of them all, in the reader's language", () => {
+    expect(blogPageMeta("tags/mdx", "en")).toMatchObject({ kind: "tag", path: "tags/mdx", title: "#mdx", description: "Every article tagged mdx.", languages: ["en", "he"] });
+    expect(blogPageMeta("tags", "he")).toMatchObject({ kind: "tag", path: "tags", title: "תגיות", description: "כל הנושאים שהמאמרים מסומנים בהם." });
+  });
+
   it("gives an old address its article's canonical path, and nothing for a missing one", () => {
     expect(blogPageMeta("writing-an-article/draft", "en")).toEqual({ kind: "redirect", path: "writing-an-article/a-draft", title: "A draft", languages: ["en"] });
     expect(blogPageMeta("nowhere", "en")).toEqual({ kind: "missing", path: "nowhere", languages: [] });

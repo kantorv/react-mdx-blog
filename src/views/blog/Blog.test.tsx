@@ -190,9 +190,9 @@ describe("a Blog article", () => {
     const { container } = renderAt(GUIDE, "article");
     expect(screen.getByRole("heading", { level: 1, name: "The author guide" })).toBeInTheDocument();
     expect(screen.getByTestId("article-dates")).toHaveTextContent("Published Nov 28, 2026");
-    // Its tags, each a search of the Blog's list.
+    // Its tags, each a link to its own page.
     const tags = within(screen.getByRole("list", { name: "Tags" })).getAllByRole("link");
-    expect(tags.map((tag) => [tag.textContent, tag.getAttribute("href")])).toEqual(["blog", "mdx", "guide"].map((tag) => [`#${tag}`, `/blog?view=list&q=${tag}`]));
+    expect(tags.map((tag) => [tag.textContent, tag.getAttribute("href")])).toEqual(["blog", "mdx", "guide"].map((tag) => [`#${tag}`, `/blog/tags/${tag}`]));
     expect(await screen.findByRole("heading", { level: 2, name: "2. The frontmatter" })).toBeInTheDocument();
     expect(screen.getAllByRole("table").length).toBeGreaterThanOrEqual(2);
     expect(container.querySelector("pre")).toHaveTextContent("title: My topic");
@@ -380,6 +380,38 @@ describe("a series", () => {
     expect(within(card).getByRole("img", { name: /^ארבעה עמודים/ }).getAttribute("src")).toMatch(/your-first-article.*\.png/);
     expect(card).toHaveTextContent("4 מאמרים");
     expect(within(screen.getByTestId("blog-series-cards")).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([SERIES, "/blog/series/writing-tools"]);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe("the Blog's tags", () => {
+  const renderPage = (path: string) =>
+    render(
+      <AppThemeWithLang>
+        <MemoryRouter initialEntries={[path]}>
+          <BlogPage />
+        </MemoryRouter>
+      </AppThemeWithLang>,
+    );
+
+  it("have a page each: its articles as a list or cards, with their covers", async () => {
+    const user = userEvent.setup();
+    const { container } = renderPage("/blog/tags/mdx");
+    expect(screen.getByRole("heading", { level: 1, name: "#mdx" })).toBeInTheDocument();
+    const listed = () => screen.getByTestId("blog-tag-articles");
+    expect(within(listed()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, TOUR, AGENT_GUIDE]);
+    expect(within(listed()).getAllByRole("img")).toHaveLength(5);
+    await user.click(screen.getByRole("button", { name: "Cards" }));
+    expect(listed()).toHaveAttribute("data-size", "comfortable");
+    expect(within(screen.getByTestId("blog-tag-crumbs")).getByRole("link", { name: "Tags" })).toHaveAttribute("href", "/blog/tags");
+    await expectNoAxeViolations(container);
+  });
+
+  it("are all on one page, each with its count", async () => {
+    const { container } = renderPage("/blog/tags");
+    const tags = within(screen.getByTestId("blog-tags"));
+    expect(tags.getByRole("link", { name: "#mdx (5)" })).toHaveAttribute("href", "/blog/tags/mdx");
+    expect(tags.getByRole("link", { name: "#shell (1)" })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 });

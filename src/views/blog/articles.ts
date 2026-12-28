@@ -3,7 +3,7 @@ import type { MDXContent } from "mdx/types";
 import { articles as manifest } from "virtual:blog-articles";
 
 import { supportedLanguages, type AppLanguage } from "../../languages";
-import { SERIES_FOLDER, START_PAGE_PATH, type ArticleFrontmatter } from "../../lib/articleFrontmatter";
+import { SERIES_FOLDER, START_PAGE_PATH, TAGS_FOLDER, tagSlug, type ArticleFrontmatter } from "../../lib/articleFrontmatter";
 import type { LocalizedText } from "../../lib/localizedText";
 
 /**
@@ -99,6 +99,15 @@ export type BlogSeries = {
   image?: LocalizedText;
   imageAlt?: LocalizedText;
   /** Its articles, first part first; never empty. */
+  articles: readonly BlogArticleEntry[];
+};
+
+export type BlogTag = {
+  /** `tags/mdx` — its page's address under `/blog/`. */
+  path: string;
+  /** As the articles write it. */
+  name: string;
+  /** Its articles, newest first; never empty. */
   articles: readonly BlogArticleEntry[];
 };
 
@@ -262,6 +271,17 @@ export const BLOG_SERIES_INDEX: BlogFolder | undefined = (() => {
   return files === undefined ? { path: SERIES_FOLDER, title: { en: "Series" } } : folderOf(SERIES_FOLDER, files);
 })();
 
+/** Where a tag's articles are listed, under `/blog/`. */
+export const blogTagPath = (tag: string): string => `${TAGS_FOLDER}/${tagSlug(tag)}`;
+
+/** Articles by date, newest first; the undated after them, by title. */
+const newestFirst = (a: BlogArticleEntry, b: BlogArticleEntry): number => (b.date ?? "").localeCompare(a.date ?? "") || byEnglishTitle(a, b);
+
+/** **Every tag** the articles carry, by name, each with its articles. */
+export const BLOG_TAGS: readonly BlogTag[] = [...new Set(BLOG_ARTICLES.flatMap((article) => article.tags ?? []))]
+  .sort((a, b) => a.localeCompare(b))
+  .map((name) => ({ path: blogTagPath(name), name, articles: BLOG_ARTICLES.filter((article) => article.tags?.includes(name)).sort(newestFirst) }));
+
 /* --- the files ----------------------------------------------------- */
 
 type LazyDocument = LazyExoticComponent<MDXContent>;
@@ -362,6 +382,8 @@ export type BlogPage =
   | { kind: "folder"; folder: BlogFolder | undefined }
   | { kind: "series"; series: BlogSeries }
   | { kind: "series-index"; folder: BlogFolder }
+  | { kind: "tag"; tag: BlogTag }
+  | { kind: "tags-index" }
   | { kind: "redirect"; to: BlogArticleEntry }
   | { kind: "missing" };
 
@@ -374,6 +396,9 @@ export const blogPageOf = (path: string): BlogPage => {
   const series = findBlogSeries(path);
   if (series !== undefined) return { kind: "series", series };
   if (path === SERIES_FOLDER && BLOG_SERIES_INDEX !== undefined) return { kind: "series-index", folder: BLOG_SERIES_INDEX };
+  const tag = BLOG_TAGS.find((candidate) => candidate.path === path);
+  if (tag !== undefined) return { kind: "tag", tag };
+  if (path === TAGS_FOLDER && BLOG_TAGS.length > 0) return { kind: "tags-index" };
   const to = findBlogRedirect(path);
   return to === undefined ? { kind: "missing" } : { kind: "redirect", to };
 };
