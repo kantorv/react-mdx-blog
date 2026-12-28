@@ -57,7 +57,8 @@ Imports go down the table, never up: the design system imports no screen, catalo
 2. **Build.** `blogArticles` reads every file, validates it (`readArticleFiles`: unknown key, missing title, a `#`
    heading, a translation with no English file, a missing image… each fails the build naming the file) and answers
    `virtual:blog-articles`: one entry per file with `load: () => import("…mdx")` where it has a body. Drafts are
-   listed under `serve` and left out of `vite build` entirely. `@mdx-js/rollup` compiles each body (remark-gfm,
+   listed under `serve` and left out of `vite build` entirely. `virtual:blog-search/<language>` is every article's text by
+   section, a lazy chunk for the search. `@mdx-js/rollup` compiles each body (remark-gfm,
    remark-frontmatter); an `?raw` import is skipped so the editor can read a source as text.
 3. **Registry.** `articles.ts` groups the manifest's files by path and language: `BLOG_ARTICLES` (sorted by
    `order`, then `date` newest first, then title), `BLOG_FOLDERS`, `BLOG_SERIES`, `blogPageOf(path)` (article / folder /

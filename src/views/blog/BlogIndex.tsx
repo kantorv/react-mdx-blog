@@ -7,7 +7,6 @@ import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import RssFeedRoundedIcon from "@mui/icons-material/RssFeedRounded";
 import { MediaCard } from "../../design-system/components/cards";
 import { Breadcrumbs } from "../../design-system/components/navigation";
-import { SearchField } from "../../design-system/components/forms";
 import { IconAction } from "../../design-system/components/toolbars";
 import { asAppLanguage } from "../../i18n";
 import { localizedText, localizedTextOf, type LocalizedText } from "../../lib/localizedText";
@@ -15,27 +14,28 @@ import { siteRoot } from "../main/siteHead";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import ArticleBody from "./ArticleBody";
 import { ArticleCards } from "./ArticleCards";
-import { BLOG_ARTICLES, BLOG_ROOT, blogArticleCount, blogFolderChain, blogArticlesInTreeOrder, blogFolderContents, blogPathOf, findBlogFolder } from "./articles";
+import { BLOG_ARTICLES, BLOG_ROOT, blogArticleCount, blogFolderChain, blogFolderContents, blogPathOf, findBlogFolder } from "./articles";
 import { blogFeedPath } from "./blogFeed";
 import { BlogOverview, OverviewSeries } from "./BlogOverview";
 import { blogPageMeta } from "./blogPageMeta";
 import { blogImageUrl } from "./blogRouteMeta";
-import { articleMatches } from "./blogLobby";
-import { useBlogSearch } from "./blogSearch";
+import { useArticleFilters } from "./articleFilters";
+import { ArticleSearch } from "./ArticleSearch";
 import { useBlogView } from "./blogView";
 import { BlogViewToggle } from "./BlogViewToggle";
 import { CardList } from "./CardList";
 import { InLanguage } from "../shared/InLanguage";
 import BlogLobbyList from "./BlogLobbyList";
 
-/** A folder's cards get a search once there are more articles than a screen or so of them. */
+/** A folder's page gets a search once there are more articles than a screen or so of them. */
 const SEARCH_FROM = 8;
 
 /**
  * The Blog's own page (`/blog`) and a folder's (`/blog/<folder>`), read off `articles.ts`, as cards (the default) or a
  * list (`?view=list`, remembered in the browser). `/blog` as cards is `BlogOverview`: the series to start with, then
  * every article under its topic. A folder's cards are its sub-folders, then its articles. The list is one expandable
- * table of everything under the page (`BlogLobbyList`), on `/blog` after the series.
+ * table of everything under the page (`BlogLobbyList`), on `/blog` after the series. Over them, the search
+ * (`ArticleSearch`), and while it narrows the page, what it finds instead.
  */
 export default function BlogIndex() {
   const { t, i18n } = useTranslation();
@@ -51,12 +51,9 @@ export default function BlogIndex() {
     const shown = localizedTextOf(text, language);
     return <InLanguage language={shown.language}>{shown.text}</InLanguage>;
   };
-  const contents = blogFolderContents(path);
-  const [query, search] = useBlogSearch();
-  const searching = path !== "" && view === "cards" && query.trim() !== "";
-  // A search in a folder's cards finds in its sub-folders too, as the list's does.
-  const folders = searching ? [] : contents.folders;
-  const articles = searching ? blogArticlesInTreeOrder(path).filter((article) => articleMatches(article, query)) : contents.articles;
+  const { folders, articles } = blogFolderContents(path);
+  const searchable = path === "" || blogArticleCount(path) > SEARCH_FROM;
+  const searching = useArticleFilters().filters.active && searchable;
   const crumbs = path === "" ? [] : [
     { id: "root", label: t("blog.title"), link: { component: RouterLink, to: "/blog" } },
     ...blogFolderChain(`${path}/_`).filter((above) => above.path !== path).map((above) => ({
@@ -64,6 +61,37 @@ export default function BlogIndex() {
     })),
   ];
   const heading = <InLanguage language={title.language}>{title.text}</InLanguage>;
+  const contents = (
+    <>
+      {path === "" && view === "cards" && <BlogOverview />}
+      {path === "" && view === "list" && <Box sx={{ mb: 4 }}><OverviewSeries /></Box>}
+      {view === "list" && (folders.length > 0 || articles.length > 0) && <BlogLobbyList key={path} root={path} />}
+      {path !== "" && view === "cards" && folders.length > 0 && (
+        <Box component="section" aria-labelledby="blog-folders" sx={{ mb: 3 }}>
+          <Typography id="blog-folders" variant="overline" component="h2" color="text.secondary" sx={{ display: "block", mb: 1 }}>{t("blog.folders")}</Typography>
+          <CardList view="cards" testId="blog-folders">
+            {folders.map((inside) => {
+              const src = inside.image === undefined ? undefined : blogImageUrl(localizedText(inside.image, language));
+              return (
+                <MediaCard key={inside.path} title={marked(inside.title)} icon={<FolderRoundedIcon />}
+                  image={src === undefined ? undefined : { src, alt: inside.imageAlt === undefined ? "" : localizedText(inside.imageAlt, language) }}
+                  description={inside.summary === undefined ? undefined : marked(inside.summary)}
+                  meta={t("blog.articles", { count: blogArticleCount(inside.path) })}
+                  link={{ component: RouterLink, to: `/blog/${inside.path}` }} testId={`blog-folder-${inside.path}`} />
+              );
+            })}
+          </CardList>
+        </Box>
+      )}
+      {path !== "" && view === "cards" && articles.length > 0 && (
+        <Box component="section" aria-labelledby="blog-articles">
+          <Typography id="blog-articles" variant="overline" component="h2" color="text.secondary" sx={{ display: "block", mb: 1 }}>{t("blog.articlesHeading")}</Typography>
+          <ArticleCards articles={articles} testId="blog-articles" />
+        </Box>
+      )}
+      {folders.length === 0 && articles.length === 0 && <Typography color="text.secondary">{t("blog.noArticles")}</Typography>}
+    </>
+  );
   return (
     <Box data-testid="blog-index">
       {crumbs.length > 0 && <Breadcrumbs ariaLabel={t("blog.breadcrumbs")} crumbs={crumbs} current={heading} testId="blog-index-crumbs" />}
@@ -77,7 +105,8 @@ export default function BlogIndex() {
                 <RssFeedRoundedIcon fontSize="small" />
               </IconAction>
             )}
-            <BlogViewToggle value={view} onChange={pickView} />
+            {/* What a search finds is one list, whatever the view. */}
+            {!searching && <BlogViewToggle value={view} onChange={pickView} />}
           </Stack>
         )}
       </Stack>
@@ -92,38 +121,7 @@ export default function BlogIndex() {
             </Typography>
           )}
           <ArticleBody path={path} language={language} kind="folder" />
-          {path === "" && view === "cards" && <BlogOverview />}
-          {path === "" && view === "list" && <Box sx={{ mb: 4 }}><OverviewSeries /></Box>}
-          {view === "list" && (folders.length > 0 || articles.length > 0) && <BlogLobbyList key={path} root={path} />}
-          {path !== "" && view === "cards" && blogArticleCount(path) > SEARCH_FROM && (
-            <Box sx={{ maxWidth: 420, mb: 3 }}>
-              <SearchField label={t("blog.lobby.search")} value={query} clearLabel={t("blog.lobby.clear")} onChange={search} testId="blog-search" />
-            </Box>
-          )}
-          {path !== "" && view === "cards" && folders.length > 0 && (
-            <Box component="section" aria-labelledby="blog-folders" sx={{ mb: 3 }}>
-              <Typography id="blog-folders" variant="overline" component="h2" color="text.secondary" sx={{ display: "block", mb: 1 }}>{t("blog.folders")}</Typography>
-              <CardList view="cards" testId="blog-folders">
-                {folders.map((inside) => {
-                  const src = inside.image === undefined ? undefined : blogImageUrl(localizedText(inside.image, language));
-                  return (
-                    <MediaCard key={inside.path} title={marked(inside.title)} icon={<FolderRoundedIcon />}
-                      image={src === undefined ? undefined : { src, alt: inside.imageAlt === undefined ? "" : localizedText(inside.imageAlt, language) }}
-                      description={inside.summary === undefined ? undefined : marked(inside.summary)}
-                      meta={t("blog.articles", { count: blogArticleCount(inside.path) })}
-                      link={{ component: RouterLink, to: `/blog/${inside.path}` }} testId={`blog-folder-${inside.path}`} />
-                  );
-                })}
-              </CardList>
-            </Box>
-          )}
-          {path !== "" && view === "cards" && articles.length > 0 && (
-            <Box component="section" aria-labelledby="blog-articles">
-              <Typography id="blog-articles" variant="overline" component="h2" color="text.secondary" sx={{ display: "block", mb: 1 }}>{searching ? t("blog.overview.found", { count: articles.length }) : t("blog.articlesHeading")}</Typography>
-              <ArticleCards articles={articles} testId="blog-articles" />
-            </Box>
-          )}
-          {folders.length === 0 && articles.length === 0 && <Typography color="text.secondary">{t(searching ? "blog.lobby.noMatch" : "blog.noArticles")}</Typography>}
+          {searchable ? <ArticleSearch root={path}>{contents}</ArticleSearch> : contents}
         </>
       )}
     </Box>

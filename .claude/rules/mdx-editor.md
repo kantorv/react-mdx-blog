@@ -140,7 +140,7 @@ spread in `routes.tsx` and `views/main/navItems.ts` (and their two icon imports)
 imports in `views/blog/BlogArticle.tsx`; the `pages.mdxArticles`, `pages.mdxEditor`, the Components gallery's `/dev/components` route and `navItems` entry and `pages.componentsGallery` / `nav.componentsGallery`, `nav.mdxArticles`,
 `nav.mdxEditor` and `blog.editInEditor` keys in both catalogs; the "MDX editor's routes" block in `routes.test.tsx`;
 its mentions in `CLAUDE.md`, `README.md`, `blog.md` and the two `writing-an-article/guide` articles. Then the dev
-dependency `@mdx-js/mdx` may go (`yarn remove @mdx-js/mdx`; `@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm` and
-`yaml` stay for the Blog). `yarn test:run && yarn lint && yarn build`.
+dependency `@mdx-js/mdx` stays (the Blog's search reads the articles with it, `src/lib/articleText.ts`, as do `@mdx-js/rollup`, `remark-frontmatter`, `remark-gfm` and
+`yaml` for the Blog). `yarn test:run && yarn lint && yarn build`.
 
 To keep it but ship an app without it, do nothing: it is never in a build.

@@ -20,6 +20,7 @@ import { asksCollapsedSidebar, asksExpandedSidebar, asksSidebarOpenAll, screenId
 import { scopedNavTree } from './navTree';
 import { BrandLink } from './BrandLink';
 import { RepositoryLink } from './RepositoryLink';
+import { SiteSearch } from './SiteSearch';
 import { SkipLink } from './SkipLink';
 import { useShellPage } from './shellPage';
 import { useSidebarCollapsed } from './sidebarState';
@@ -72,6 +73,7 @@ const Header = ({ compact, onOpenNav }: { compact: boolean; onOpenNav: () => voi
                 <BrandLink compact={compact} />
 
                 <Stack direction="row" spacing={compact ? 0.5 : 1} sx={{ alignItems: 'center' }}>
+                    <SiteSearch compact={compact} />
                     {/* Under the breakpoint, the language's short code. */}
                     <LanguageSwitch compact={compact} />
                     <ColorModeIconDropdown />

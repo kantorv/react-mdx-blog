@@ -15,7 +15,7 @@ describe("blogPageMeta", () => {
       imageAlt: expect.stringMatching(/^A sketch of the app's window/),
       published: "2026-11-28",
       modified: "2026-11-28",
-      tags: ["start", "shell"],
+      tags: ["publishing"],
       languages: expect.arrayContaining(["en", "he"]),
     });
   });

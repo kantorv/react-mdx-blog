@@ -7,6 +7,10 @@ declare module "virtual:blog-articles" {
   import type { MDXContent } from "mdx/types";
   /** One article file's metadata, plus a lazy loader for its body (its own chunk) where it has one. */
   export const articles: readonly (ArticleManifestEntry & { load?: () => Promise<{ default: MDXContent }> })[];
+  import type { AppLanguage } from "./languages";
+  import type { ArticleSection } from "./lib/articleText";
+  /** Each language's search text — every article's words, by section — a chunk of its own, loaded by the first search. */
+  export const searchTexts: Record<AppLanguage, () => Promise<{ default: readonly { path: string; language: AppLanguage; sections: readonly ArticleSection[] }[] }>>;
 }
 
 /** The app's own `import.meta.env` variables (Vite's `ImportMetaEnv`, augmented). */

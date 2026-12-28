@@ -17,7 +17,7 @@ import {
   type FrontmatterIssue,
   type FrontmatterKey,
 } from "../lib/articleFrontmatter";
-import { BLOG_ARTICLES, type BlogArticleEntry } from "../views/blog/articles";
+import { BLOG_ARTICLES, BLOG_TAGS, type BlogArticleEntry } from "../views/blog/articles";
 import { setMetadataKey, type MetadataValue } from "./metadataYaml";
 
 type MetadataPaneProps = {
@@ -39,7 +39,7 @@ const FIELDS: Record<FrontmatterKey, { label: string; control: "text" | "lines" 
   order: { label: "Order", control: "number", hint: "Pins it to the top of its folder, lowest first. Empty: sorted by date." },
   date: { label: "Date", control: "date", hint: "Published. Unpinned articles sort newest first." },
   updated: { label: "Updated", control: "date" },
-  tags: { label: "Tags", control: "list" },
+  tags: { label: "Tags", control: "list", hint: "Pick one in use, or type a new one." },
   draft: { label: "Draft — in yarn dev only, not in the build", control: "switch" },
   image: { label: "Cover", control: "text", hint: "A PNG or JPEG beside the file, 1200 × 630 — ./cover.png. On its page, its card and a shared link (empty: the nearest folder's)." },
   imageAlt: { label: "Cover's words", control: "text", hint: "What the image shows — required with an image." },
@@ -99,7 +99,7 @@ export function MetadataPane({ yaml, onChange, kind, language, english }: Metada
             label={label}
             value={Array.isArray(value) ? value.map(String) : []}
             onChange={(next) => set(key, next)}
-            options={key === "articles" ? BLOG_ARTICLES.map((article) => article.path) : []}
+            options={key === "articles" ? BLOG_ARTICLES.map((article) => article.path) : key === "tags" ? BLOG_TAGS.map((tag) => tag.name) : []}
             placeholder={hint}
             testId={testId}
           />

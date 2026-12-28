@@ -65,7 +65,7 @@ describe("the Blog's registry", () => {
     expect(BLOG_ARTICLES.find((a) => a.path === FIRST_STEPS)).toMatchObject({
       title: { en: "First steps", he: "צעדים ראשונים" },
       date: "2026-11-28",
-      tags: ["start", "shell"],
+      tags: ["publishing"],
       languages: expect.arrayContaining(["en", "he"]),
       // Relative to `articles/`; the Hebrew file has its own words for it, not its own file.
       image: { en: "getting-started/cover.png" },
@@ -188,7 +188,9 @@ describe("the Blog's tags", () => {
     expect(names).toEqual([...new Set(BLOG_ARTICLES.flatMap((a) => a.tags ?? []))].sort((a, b) => a.localeCompare(b)));
     const mdx = BLOG_TAGS.find((tag) => tag.name === "mdx")!;
     expect(mdx.path).toBe("tags/mdx");
-    expect(mdx.articles.map((a) => a.path)).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, TOUR, AGENT_GUIDE]);
+    expect(mdx.articles.map((a) => a.path)).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, AGENT_GUIDE]);
+    // A tag that is on one article alone leads nowhere new.
+    for (const tag of BLOG_TAGS) expect(tag.articles.length, tag.name).toBeGreaterThan(1);
   });
 
   it("has a page for each and one for them all", () => {

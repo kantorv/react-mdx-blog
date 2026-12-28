@@ -3,7 +3,7 @@ title: The author guide
 summary: Where an article's file goes, the frontmatter that describes it, and what it may embed.
 order: 10
 date: 2026-11-28
-tags: [blog, mdx, guide]
+tags: [mdx, images, translation]
 image: ./guide-cover.png
 imageAlt: "An article's file with its metadata marked at the top, and an arrow from it to the page it becomes."
 ---
@@ -44,7 +44,7 @@ tags: [start]
 | `order` | no | no | Pins the article to the top of its folder, lowest first; a folder's place among its siblings |
 | `date` | no | no | The day it is published, `YYYY-MM-DD`. Unpinned articles follow, newest first; the RSS feed holds the dated ones |
 | `updated` | no | no | The day it last changed in substance |
-| `tags` | no | no | Words to find it by: on its card and under its title, where each opens its page, `/blog/tags/<tag>`. Write a tag the same way everywhere |
+| `tags` | no | no | Words to find it by: on its card and under its title, where each opens its page, `/blog/tags/<tag>`; and in the search of [all articles](/blog). Write a tag the same way everywhere |
 | `draft` | no | no | `true` keeps it out of the built app (section 8) |
 | `redirectFrom` | no | no | Old addresses under `/blog/` that lead here (section 8) |
 
@@ -65,6 +65,8 @@ Three things group articles, and each answers its own question:
 | **Folder**, a topic | What is it about? | Every article is in one |
 | **Series** | What do I read next? | Only where the order matters; one at most |
 | **Tag** | What else mentions this? | Any number; useful once several articles share it |
+
+The search needs nothing from you: it reads the titles, the summaries, the tags and the whole text, and leads to the section it found. Headings that say what is under them make its results easy to choose from.
 
 Most articles are in a topic and nothing else. If the parts of a series could be read in any order, it is a topic or a tag, not a series.
 

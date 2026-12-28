@@ -61,6 +61,7 @@ const en = {
     openNav: "Open navigation",
     collapseNav: "Collapse navigation",
     settings: "Settings",
+    search: "Search",
     expandNav: "Expand navigation",
     /** The header's link to the site's source repository (`SHELL_OPTIONS.repositoryUrl`); opens in a new tab. */
     sourceCode: "Source code on GitHub (opens in a new tab)",
@@ -107,9 +108,6 @@ const en = {
       allSeries: "All {{count}} series",
       otherArticles: "Other articles",
       allIn: "All {{count}} articles in {{topic}}",
-      found_one: "{{count}} article found",
-      found_two: "{{count}} articles found",
-      found_other: "{{count}} articles found",
     },
     articlesHeading: "Articles",
     /** After the few articles shown around the one being read. */
@@ -162,6 +160,25 @@ const en = {
       partNumber: "Part {{part}}",
       parts: "In this series",
       all: "All series",
+    },
+    /** The search: a page's own (`ArticleSearch`) and the one over any page (`SearchDialog`). */
+    search: {
+      title: "Search",
+      close: "Close the search",
+      placeholder: "Words from a title or the text",
+      hint: "Searches the titles, the tags and the text of every article.",
+      results: "Search results",
+      found_one: "{{count}} article found",
+      found_two: "{{count}} articles found",
+      found_other: "{{count}} articles found",
+      seeAll: "See the results on the page of all articles",
+      clearAll: "Clear all",
+      topic: "Topic",
+      anyTopic: "Any topic",
+      sort: "Sort by",
+      sorts: { best: "Best match", newest: "Newest", title: "Title" },
+      /** The articles' text could not be loaded. */
+      partial: "The articles' text couldn't be loaded: only titles, summaries and tags were searched.",
     },
     lobby: {
       caption: "Every folder and article",
