@@ -2,107 +2,93 @@ import type { ReactNode } from "react";
 import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
-import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import CollectionsBookmarkRoundedIcon from "@mui/icons-material/CollectionsBookmarkRounded";
 
-import { CardGrid, MediaCard } from "../../design-system/components/cards";
 import { Breadcrumbs } from "../../design-system/components/navigation";
-import { LabelChip } from "../../design-system/components/tables";
 import { asAppLanguage } from "../../i18n";
 import { localizedText } from "../../lib/localizedText";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import ArticleBody from "./ArticleBody";
+import { ArticleCards } from "./ArticleCards";
 import { BLOG_SERIES, BLOG_SERIES_INDEX, type BlogFolder, type BlogSeries } from "./articles";
-import { formatBlogDate } from "./blogDates";
 import { blogPageMeta } from "./blogPageMeta";
 import { blogImageUrl } from "./blogRouteMeta";
+import { useBlogView, type BlogView } from "./blogView";
+import { BlogViewToggle } from "./BlogViewToggle";
 import { InWords } from "./InWords";
+import { SeriesCards } from "./SeriesCards";
 
-/** What the two pages share: the trail, the title, the summary, the introduction. */
-function SeriesFrame({ of, kind, above, children }: { of: BlogFolder | BlogSeries; kind: "folder" | "series"; above?: BlogFolder; children: ReactNode }) {
+type SeriesFrameProps = {
+  of: BlogFolder | BlogSeries;
+  kind: "folder" | "series";
+  above?: BlogFolder;
+  children: (view: BlogView) => ReactNode;
+};
+
+/** What the two pages share: the trail, the title beside the cover, the summary, the introduction, and the list or cards picked (`useBlogView`). */
+function SeriesFrame({ of, kind, above, children }: SeriesFrameProps) {
   const { t, i18n } = useTranslation();
   const language = asAppLanguage(i18n.language);
+  const [view, pickView] = useBlogView();
   usePageTitle(blogPageMeta(of.path, language).title);
   useOwnPageHeading();
   const crumbs = [
     { id: "root", label: t("blog.title"), link: { component: RouterLink, to: "/blog" } },
     ...(above === undefined ? [] : [{ id: above.path, label: <InWords of={above.title} language={language} />, link: { component: RouterLink, to: `/blog/${above.path}` } }]),
   ];
+  const cover = of.image === undefined ? undefined : blogImageUrl(localizedText(of.image, language));
   return (
     <Box data-testid={kind === "series" ? "blog-series" : "blog-series-index"}>
       <Breadcrumbs ariaLabel={t("blog.breadcrumbs")} crumbs={crumbs} current={<InWords of={of.title} language={language} />} testId="blog-series-crumbs" />
-      <Typography variant="h4" component="h1" sx={{ fontWeight: 600, mt: 1 }}>
-        <InWords of={of.title} language={language} />
-      </Typography>
-      {of.summary !== undefined && (
-        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-          <InWords of={of.summary} language={language} />
-        </Typography>
-      )}
-      <Box sx={{ mt: 3 }}>
-        <ArticleBody path={of.path} language={language} kind={kind} />
-        {children}
+      <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: { xs: 2, sm: 3 }, mt: 1, mb: 3 }}>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
+            <InWords of={of.title} language={language} />
+          </Typography>
+          {of.summary !== undefined && (
+            <Typography color="text.secondary" sx={{ mt: 0.5, mb: 2 }}>
+              <InWords of={of.summary} language={language} />
+            </Typography>
+          )}
+          <ArticleBody path={of.path} language={language} kind={kind} />
+        </Box>
+        {cover !== undefined && (
+          <Box
+            component="img"
+            src={cover}
+            alt={of.imageAlt === undefined ? "" : localizedText(of.imageAlt, language)}
+            data-testid="blog-series-cover"
+            sx={{ display: "block", flexShrink: 0, width: { xs: "100%", sm: 300 }, aspectRatio: "1.91 / 1", alignSelf: "flex-start", objectFit: "cover", border: 1, borderColor: "divider", borderRadius: 1 }}
+          />
+        )}
+      </Box>
+      <Box component="section" aria-labelledby="blog-series-holds">
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 1.5 }}>
+          <Typography id="blog-series-holds" variant="overline" component="h2" color="text.secondary">
+            {t(kind === "series" ? "blog.series.parts" : "blog.series.all")}
+          </Typography>
+          <BlogViewToggle value={view} onChange={pickView} />
+        </Box>
+        {children(view)}
       </Box>
     </Box>
   );
 }
 
-/** **A series' page**, `/blog/series/<name>`: its introduction, then its articles as a numbered list, in reading order. */
+/** **A series' page**, `/blog/series/<name>`: its introduction and cover, then its articles in reading order, a list or cards, each with its own cover. */
 export function BlogSeriesPage({ series }: { series: BlogSeries }) {
-  const { t, i18n } = useTranslation();
-  const language = asAppLanguage(i18n.language);
   return (
     <SeriesFrame of={series} kind="series" above={BLOG_SERIES_INDEX}>
-      <Box component="section" aria-labelledby="blog-series-parts">
-        <Typography id="blog-series-parts" variant="overline" component="h2" color="text.secondary" sx={{ display: "block", mb: 1 }}>
-          {t("blog.series.parts")}
-        </Typography>
-        <Box component="ol" data-testid="blog-series-parts" sx={{ m: 0, paddingInlineStart: 3.5, "& > li": { mb: 2, paddingInlineStart: 0.5 }, "& > li::marker": { fontWeight: 600 } }}>
-          {series.articles.map((article) => (
-            <li key={article.path}>
-              <Link component={RouterLink} to={`/blog/${article.path}`} sx={{ fontWeight: 600 }}>
-                <InWords of={article.title} language={language} />
-              </Link>
-              {article.draft && <> <LabelChip label={t("blog.draft")} tone="warning" testId={`blog-draft-${article.path}`} /></>}
-              <Typography variant="body2" color="text.secondary"><InWords of={article.summary} language={language} /></Typography>
-              {article.date !== undefined && (
-                <Typography variant="caption" color="text.secondary">
-                  <time dateTime={article.date}>{formatBlogDate(article.date, language)}</time>
-                </Typography>
-              )}
-            </li>
-          ))}
-        </Box>
-      </Box>
+      {(view) => <ArticleCards articles={series.articles} view={view} parts testId="blog-series-parts" />}
     </SeriesFrame>
   );
 }
 
-/** **Every series**, `/blog/series`: a card each, with its own picture, its summary and how many articles it has. */
+/** **Every series**, `/blog/series`, as a list or cards. */
 export function BlogSeriesIndex({ folder }: { folder: BlogFolder }) {
-  const { t, i18n } = useTranslation();
-  const language = asAppLanguage(i18n.language);
   return (
     <SeriesFrame of={folder} kind="folder">
-      <CardGrid size="comfortable" testId="blog-series-cards">
-        {BLOG_SERIES.map((series) => {
-          const src = series.image === undefined ? undefined : blogImageUrl(localizedText(series.image, language));
-          return (
-            <MediaCard
-              key={series.path}
-              title={<InWords of={series.title} language={language} />}
-              titleComponent="h2"
-              description={<InWords of={series.summary} language={language} />}
-              image={src === undefined ? undefined : { src, alt: series.imageAlt === undefined ? "" : localizedText(series.imageAlt, language) }}
-              icon={<CollectionsBookmarkRoundedIcon />}
-              meta={t("blog.articles", { count: series.articles.length })}
-              link={{ component: RouterLink, to: `/blog/${series.path}` }}
-              testId={`blog-series-card-${series.path}`}
-            />
-          );
-        })}
-      </CardGrid>
+      {(view) => <SeriesCards series={BLOG_SERIES} view={view} testId="blog-series-cards" />}
     </SeriesFrame>
   );
 }

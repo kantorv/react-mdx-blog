@@ -90,7 +90,7 @@ What ships:
 3. Rename the `localStorage` keys so two sites on one origin don't share preferences: `LANGUAGE_STORAGE_KEY`
    (`app.language`, `src/i18n.ts`), `THEME_STORAGE_KEY` (`app.theme`, `src/theme/themeChoice.ts`),
    `SIDEBAR_STORAGE_KEY` (`app.sidebar`, `src/views/main/sidebarState.ts`) and the Blog's `VIEW_KEY`
-   (`app.blog.view`, `src/views/blog/BlogIndex.tsx`).
+   (`app.blog.view`, `src/views/blog/blogView.ts`).
 4. Write the docs: replace the start page (`start.mdx`, `start.he.mdx`) and the sample articles in
    `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file, the two sample
    series in `series/`) with the project's own —

@@ -45,6 +45,16 @@ describe("MediaCard", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Archive" })).toBeInTheDocument();
   });
 
+  it("is the same card as a row: one link named by its title, its picture or its band kept", () => {
+    const { rerender } = render(<MediaCard layout="row" title="Spring" eyebrow="Part 1" image={{ src: "/hall.png", alt: "The hall" }} link={{ href: "#spring" }} testId="probe" />);
+    const link = screen.getByRole("link", { name: "Spring" });
+    expect(within(link).getByRole("img", { name: "The hall" })).toBeInTheDocument();
+    expect(link).toHaveTextContent("Part 1");
+    expect(link).toHaveStyle({ flexDirection: "row" });
+    rerender(<MediaCard layout="row" title="Spring" icon={<svg />} link={{ href: "#spring" }} testId="probe" />);
+    expect(screen.getByTestId("probe-band")).toBeInTheDocument();
+  });
+
   it("has no foot without meta or tags", () => {
     render(<MediaCard title="Bare" link={{ href: "#bare" }} testId="probe" />);
     expect(screen.getByTestId("probe-open").textContent).toBe("Bare");

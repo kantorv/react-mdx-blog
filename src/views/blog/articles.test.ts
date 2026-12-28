@@ -72,6 +72,13 @@ describe("the Blog's registry", () => {
     });
   });
 
+  it("gives every published article and series a cover of its own, described in each language", () => {
+    for (const page of [...BLOG_ARTICLES.filter((a) => !a.draft), ...BLOG_SERIES]) {
+      expect(page.image?.en, page.path).toMatch(/\.png$/);
+      for (const language of supportedLanguages) expect(page.imageAlt?.[language], `${page.path} in ${language}`).toBeTruthy();
+    }
+  });
+
   it("lists the draft, marked, under Vitest as in yarn dev — with no translation and an old address", () => {
     expect(BLOG_ARTICLES.filter((a) => a.draft).map((a) => a.path)).toEqual([DRAFT]);
     expect(BLOG_ARTICLES.find((a) => a.path === DRAFT)).toMatchObject({ languages: ["en"], redirectFrom: ["writing-an-article/draft"] });

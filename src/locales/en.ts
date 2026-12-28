@@ -105,15 +105,19 @@ const en = {
     collapseSection: "Collapse {{name}}",
     published: "Published {{date}}",
     updated: "Updated {{date}}",
+    tags: "Tags",
     view: { label: "View", list: "List", cards: "Cards" },
     /** An article in a series, and the series' own pages. */
     series: {
       /** Before the series' name, a link. */
       of: "Series:",
       part: "Part {{part}} of {{total}}",
+      /** Over a part's title on the series' page. */
+      partNumber: "Part {{part}}",
       previous: "Previous part",
       next: "Next part",
       parts: "In this series",
+      all: "All series",
     },
     lobby: {
       caption: "Every folder and article",

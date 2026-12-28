@@ -31,9 +31,9 @@ describe("blogPageMeta", () => {
   });
 
   it("falls back to the summary for a description, and has no image where no level has one", () => {
-    const guide = blogPageMeta("writing-an-article/guide", "en");
-    expect(guide.description).toBe("Where an article's file goes, the frontmatter that describes it, and what it may embed.");
-    expect(guide.image).toBeUndefined();
+    const draft = blogPageMeta("writing-an-article/a-draft", "en");
+    expect(draft.description).toBe("What a draft looks like — here in yarn dev, marked; nowhere in the built app.");
+    expect(draft.image).toBeUndefined();
   });
 
   it("describes a folder by its name and summary, and the Blog's own index by its description alone", () => {

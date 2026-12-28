@@ -88,13 +88,16 @@ const he: typeof en = {
     collapseSection: "כיווץ {{name}}",
     published: "פורסם {{date}}",
     updated: "עודכן {{date}}",
+    tags: "תגיות",
     view: { label: "תצוגה", list: "רשימה", cards: "כרטיסים" },
     series: {
       of: "סדרה:",
       part: "חלק {{part}} מתוך {{total}}",
+      partNumber: "חלק {{part}}",
       previous: "החלק הקודם",
       next: "החלק הבא",
       parts: "בסדרה הזו",
+      all: "כל הסדרות",
     },
     lobby: {
       caption: "כל התיקיות והמאמרים",

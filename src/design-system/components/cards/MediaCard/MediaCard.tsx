@@ -27,6 +27,8 @@ export type MediaCardProps = {
   link?: LinkTarget;
   /** The title's element: `h3` under a section's `h2` (the default), another level where the page needs it. */
   titleComponent?: "h2" | "h3" | "h4" | "p";
+  /** `card` (the default): the picture on top, for a grid. `row`: the picture at the start and the words beside it, for a list. */
+  layout?: "card" | "row";
   /** The card's test id; the action area is `<testId>-open`, the picture `<testId>-image`, the band `<testId>-band`. */
   testId: string;
 };
@@ -38,10 +40,12 @@ const clamp = (lines: number) => ({ display: "-webkit-box", WebkitLineClamp: lin
  * **A piece of content as a card** — a blog's: a picture on top (or a tinted
  * band with an icon), a small line, the title, a few lines on what it is,
  * then a foot of meta and labels. The whole card is one action area, named by
- * its title alone, so a reader hears one clear link per card.
+ * its title alone, so a reader hears one clear link per card. As a `row`, the
+ * same parts side by side, one under another in a list.
  */
-function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onClick, link, titleComponent = "h3", testId }: MediaCardProps) {
+function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onClick, link, titleComponent = "h3", layout = "card", testId }: MediaCardProps) {
   const titleId = useId();
+  const row = layout === "row";
   return (
     <Card variant="outlined" data-testid={testId} sx={{ height: "100%" }}>
       <CardActionArea
@@ -50,7 +54,7 @@ function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onCli
         data-testid={`${testId}-open`}
         sx={(theme) => ({
           display: "flex",
-          flexDirection: "column",
+          flexDirection: row ? "row" : "column",
           alignItems: "stretch",
           justifyContent: "flex-start",
           height: "100%",
@@ -59,7 +63,14 @@ function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onCli
         })}
         {...linkProps(link)}
       >
-        <Box sx={{ aspectRatio: "1.91 / 1", overflow: "hidden", flexShrink: 0, borderBottom: 1, borderColor: "divider" }}>
+        <Box
+          sx={
+            row
+              ? // A thumbnail in its own shape, whatever the height of the words beside it: nothing of the picture is cut.
+                { width: { xs: 112, sm: 200 }, aspectRatio: "1.91 / 1", alignSelf: "flex-start", overflow: "hidden", flexShrink: 0, m: 1.5, marginInlineEnd: 0, border: 1, borderColor: "divider", borderRadius: 1 }
+              : { aspectRatio: "1.91 / 1", overflow: "hidden", flexShrink: 0, borderBottom: 1, borderColor: "divider" }
+          }
+        >
           {image !== undefined ? (
             <Box component="img" src={image.src} alt={image.alt} loading="lazy" decoding="async" data-testid={`${testId}-image`}
               sx={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }} />
@@ -74,14 +85,14 @@ function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onCli
                 color: "primary.main",
                 // The primary colour as the scheme's CSS variable, so the tint follows light and dark.
                 bgcolor: `color-mix(in srgb, ${paletteVar(theme, "primary.main")} 8%, transparent)`,
-                "& svg": { fontSize: 48 },
+                "& svg": { fontSize: row ? 32 : 48 },
               })}
             >
               {icon}
             </Box>
           )}
         </Box>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, p: 2, flex: 1, minWidth: 0 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: row ? 0.5 : 0.75, p: row ? 1.5 : 2, flex: 1, minWidth: 0 }}>
           {eyebrow !== undefined && (
             <Typography variant="overline" color="primary" component="div" dir="auto" noWrap sx={{ lineHeight: 1.5 }}>
               {eyebrow}
@@ -96,7 +107,7 @@ function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onCli
             </Typography>
           )}
           {(meta !== undefined || tags !== undefined) && (
-            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mt: "auto", pt: 1 }}>
+            <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mt: "auto", pt: row ? 0.5 : 1 }}>
               {meta !== undefined && (
                 <Typography variant="caption" color="text.secondary" component="div">
                   {meta}

@@ -1,25 +1,29 @@
 import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
+import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
+import { Link as RouterLink } from "react-router";
 
 import { LabelChip } from "../../design-system/components/tables";
 import type { AppLanguage } from "../../languages";
 import { InLanguage } from "../shared/InLanguage";
 import { formatBlogDate } from "./blogDates";
 
-/** An article's title as the page's `h1`, a Draft chip when it is one, and its dates under it. */
+/** An article's title as the page's `h1`, a Draft chip when it is one, its dates under it, and its tags, each a search of the Blog's list. */
 export function ArticleHeader({
   title,
   titleLanguage,
   draft = false,
   date,
   updated,
+  tags = [],
 }: {
   title: string;
   titleLanguage?: AppLanguage;
   draft?: boolean;
   date?: string;
   updated?: string;
+  tags?: readonly string[];
 }) {
   const { t, i18n } = useTranslation();
   const dates = [
@@ -38,6 +42,17 @@ export function ArticleHeader({
         <Typography variant="body2" color="text.secondary" data-testid="article-dates" sx={{ mt: 0.5 }}>
           {dates.join(" · ")}
         </Typography>
+      )}
+      {tags.length > 0 && (
+        <Box component="ul" role="list" aria-label={t("blog.tags")} data-testid="article-tags" sx={{ listStyle: "none", display: "flex", flexWrap: "wrap", columnGap: 1.5, m: 0, mt: 0.5, p: 0 }}>
+          {tags.map((tag) => (
+            <li key={tag}>
+              <Link component={RouterLink} to={`/blog?${new URLSearchParams({ view: "list", q: tag })}`} variant="body2" dir="auto">
+                #{tag}
+              </Link>
+            </li>
+          ))}
+        </Box>
       )}
     </Box>
   );
