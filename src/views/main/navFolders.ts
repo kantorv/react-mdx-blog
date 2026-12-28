@@ -21,6 +21,9 @@ import { BLOG_FOLDERS, blogNavFolderId, blogParentOf } from "../blog/articles";
  */
 export type NavFolderId = string;
 
+/** The kinds a scoped sidebar keeps apart, each under a heading (`nav.groups.*`): the Blog's topics — its folders — and its series. */
+export type NavGroup = "topics" | "series";
+
 export type NavFolder = {
   id: NavFolderId;
   /** i18n key. */
@@ -51,6 +54,10 @@ export type NavFolder = {
   pinToBottom?: boolean;
   /** The folder stays a folder whatever it holds: a sub-folder with a single screen is otherwise drawn as that screen. */
   keepFolder?: boolean;
+  /** The group it is listed in, where its folder's contents stand alone (a scoped sidebar): each group under its own heading. */
+  group?: NavGroup;
+  /** The name of the folder's own page as a row (`to`), first in a sidebar scoped to it. */
+  indexLabelKey?: string;
 };
 
 /** The Blog's folders under `parent` (`""` its root), as sidebar folders, nested — each a destination: its index page. */
@@ -61,6 +68,7 @@ const blogNavFolders = (parent: string): NavFolder[] =>
     label: folder.title,
     icon: MenuBookRoundedIcon,
     keepFolder: true,
+    group: "topics",
     to: `/blog/${folder.path}`,
     children: blogNavFolders(folder.path),
   }));
@@ -79,6 +87,7 @@ export const navFolders = (): readonly NavFolder[] => [
     icon: MenuBookRoundedIcon,
     keepFolder: true,
     to: "/blog",
+    indexLabelKey: "nav.allArticles",
     children: blogNavFolders(""),
   },
   // The Development section — dev-only: the design gallery and the MDX editor (`routes.tsx`'s `devRoutes`). Pinned at

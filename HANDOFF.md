@@ -15,7 +15,7 @@ are fine" — nothing built), and `/`'s tab reads the start article's title, "We
 (T09); the Blog has a screenshot guide to the MDX editor, `writing-an-article/mdx-editor.mdx` (T10); and Mermaid has one way
 in: `yarn diagrams:check` / `yarn diagrams:render` (`scripts/mermaid.mjs`, no downloads) with the article
 `writing-an-article/diagrams.mdx` (T12); and adding a language is a guided, compile-checked path with the article
-`getting-started/languages.mdx` (T13). On 2026-12-10/11: the repository is on GitHub (T05; a fake Stripe-shaped
+`running-the-site/languages.mdx` (T13). On 2026-12-10/11: the repository is on GitHub (T05; a fake Stripe-shaped
 placeholder key in a gallery demo was blocked by push protection, now `demo_key_…`, T15, also in the boilerplate on its
 unpushed branch `feature/placeholder-api-key`); and GitHub Actions (T16): CI on pull requests, *Cut release* /
 *Release* with a `development` branch, each release deployed to GitHub Pages (`.claude/rules/releases.md`). The first
@@ -60,7 +60,7 @@ to need typed columns, built as `blog.md` §4 lists.)
 - Languages (T13): every place a language needs something is a `Record<AppLanguage, …>` (catalogs in `i18n.ts`,
   `language` names in `en.ts`, `MUI_LOCALES` in `AppThemeWithLang.tsx`, `OG_LOCALES`), so adding one to
   `languages.ts` makes `yarn build` list the rest. Proven by adding Arabic in a throwaway worktree. The how-to:
-  `getting-started/languages.mdx`; the agents' version: `theming-and-languages.md` §5. Removing one is T14.
+  `running-the-site/languages.mdx`; the agents' version: `theming-and-languages.md` §5. Removing one is T14.
 - Diagrams (T12): `scripts/mermaid.mjs` (check in Node over jsdom; render through any local Chrome over the DevTools
   protocol — `node scripts/mermaid.mjs which-browser` says which), `src/lib/mermaidBlocks.ts` (+ test: every diagram
   in the repo parses and has an `accTitle`), `blog.md` §9, the article `writing-an-article/diagrams.mdx`. Never

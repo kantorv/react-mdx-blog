@@ -144,7 +144,7 @@ for another hue. Never rename a theme's `id`: it is the stored choice.
 
 ## 5. Adding a language
 
-The people's how-to, step by step with Arabic, is the article `getting-started/languages.mdx`; it was proven by adding
+The people's how-to, step by step with Arabic, is the article `running-the-site/languages.mdx`; it was proven by adding
 Arabic to a throwaway copy (2026-12-10). Every code step is a **compile error until done**:
 
 1. `supportedLanguages` in `languages.ts` (+ `rtlLanguages` if right to left). `yarn build` then names the rest:
