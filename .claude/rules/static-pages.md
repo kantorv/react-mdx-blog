@@ -122,6 +122,8 @@ stored language. To keep the swap invisible:
   `articles.ts`), so the first render has the text, never "Loading…". A plain build's empty `#root` renders at once.
 - Just before rendering, it removes the static `<title>` and every `[data-page-head]` tag: React 19 adds hoisted tags
   beside existing ones rather than adopting them, and the shell renders them all again.
+- **Words typed before the app is there** (`src/lib/typedAhead.ts`): a static page's search field takes typing at once, so
+  its words and focus are carried into the app's field after the first render.
 - Emotion's caches pick up the extracted `<style data-emotion>` tags at creation; the color-scheme script has
   already set `data-mui-color-scheme`.
 

@@ -11,6 +11,7 @@ import './index.css'
 import '@fontsource-variable/jetbrains-mono'
 import App from './App.tsx'
 import { readyToReplace } from './appRouter'
+import { typedAhead } from './lib/typedAhead'
 import { PAGE_HEAD_ATTRIBUTE } from './views/main/siteHead'
 
 /*
@@ -23,6 +24,8 @@ import { PAGE_HEAD_ATTRIBUTE } from './views/main/siteHead'
 const container = document.getElementById('root')!
 const render = () => {
   for (const element of document.head.querySelectorAll(`title, [${PAGE_HEAD_ATTRIBUTE}]`)) element.remove()
+  // What the reader typed into the static page's search meanwhile goes on in the app's.
+  const carryTyped = typedAhead(container)
   createRoot(container).render(
     <StrictMode>
       <AppThemeWithLang>
@@ -36,6 +39,7 @@ const render = () => {
       </AppThemeWithLang>
     </StrictMode>,
   )
+  carryTyped()
 }
 
 /*
