@@ -28,6 +28,7 @@ const he: typeof en = {
       development: "פיתוח",
     },
     blogArticle: "מאמר",
+    blogSeries: "סדרות",
     designSystem: "מערכת העיצוב",
     mdxArticles: "מאמרים (עורך MDX)",
     mdxEditor: "עורך MDX",
@@ -88,6 +89,13 @@ const he: typeof en = {
     published: "פורסם {{date}}",
     updated: "עודכן {{date}}",
     view: { label: "תצוגה", list: "רשימה", cards: "כרטיסים" },
+    series: {
+      of: "סדרה:",
+      part: "חלק {{part}} מתוך {{total}}",
+      previous: "החלק הקודם",
+      next: "החלק הבא",
+      parts: "בסדרה הזו",
+    },
     lobby: {
       caption: "כל התיקיות והמאמרים",
       hint: "מיון לפי עמודה מהכותרת שלה; פתיחה או סגירה של תיקייה בחץ שלה או בשורה שלה.",

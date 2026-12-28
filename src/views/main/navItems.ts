@@ -1,4 +1,5 @@
 import type { SvgIconComponent } from "@mui/icons-material";
+import CollectionsBookmarkRoundedIcon from "@mui/icons-material/CollectionsBookmarkRounded";
 import DashboardCustomizeRoundedIcon from "@mui/icons-material/DashboardCustomizeRounded";
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 
@@ -8,7 +9,7 @@ import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
 
 import type { LocalizedText } from "../../lib/localizedText";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
-import { blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
+import { BLOG_SERIES_INDEX, blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
 import type { NavFolderId } from "./navFolders";
 
 export type NavItem = {
@@ -46,6 +47,10 @@ export const navItems = (): readonly NavItem[] => [
       ...(article.draft ? { draft: true } : {}),
     }),
   ),
+  // The Blog's series (`/blog/series`), once there is one: one row under its folders. Their articles are in the folders.
+  ...(BLOG_SERIES_INDEX === undefined
+    ? []
+    : [{ to: `/blog/${BLOG_SERIES_INDEX.path}`, labelKey: "nav.blogSeries", label: BLOG_SERIES_INDEX.title, icon: CollectionsBookmarkRoundedIcon, folder: "blog" }]),
   // Dev-only: the design gallery, the Components gallery, and the MDX editor.
   ...(import.meta.env.DEV
     ? [

@@ -31,6 +31,8 @@ describe("the Blog's pages, whole", () => {
   it.each([
     ["en", "/blog", "Blog", undefined],
     ["en", "/blog/writing-an-article", "Writing an article", undefined],
+    ["en", "/blog/series", "Series", undefined],
+    ["en", "/blog/series/your-first-article", "Your first article", "In this series"],
     ["en", "/blog/getting-started/first-steps", "First steps", "The shell"],
     ["en", "/blog/writing-an-article/guide", "The author guide", "1. The file"],
     ["en", "/blog/writing-an-article/agent-guide", "Writing articles: a playbook for coding agents", "1. Files and addresses"],
@@ -40,6 +42,8 @@ describe("the Blog's pages, whole", () => {
     ["en", "/blog/writing-an-article/components", "Components gallery", "Callout"],
     ["en", "/blog/getting-started/languages", "Adding a language", "1. What a language is made of"],
     ["he", "/blog", "בלוג", undefined],
+    ["he", "/blog/series", "סדרות", undefined],
+    ["he", "/blog/series/your-first-article", "המאמר הראשון שלכם", "בסדרה הזו"],
     ["he", "/blog/getting-started/first-steps", "צעדים ראשונים", "המעטפת"],
     ["he", "/blog/writing-an-article/guide", "המדריך לכותבים", "1. הקובץ"],
     ["he", "/blog/writing-an-article/the-blog-and-its-tools", "הבלוג והכלים שלו", "1. מה מקבלים"],

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import type { Plugin } from "vite";
 
-import { readArticleFiles, type ArticleSourceFile } from "../src/lib/articleFrontmatter.ts";
+import { publishedEntries, readArticleFiles, type ArticleSourceFile } from "../src/lib/articleFrontmatter.ts";
 
 /**
  * **The Blog's manifest** — a Vite plugin that reads every file
@@ -26,14 +26,15 @@ import { readArticleFiles, type ArticleSourceFile } from "../src/lib/articleFron
  *   title and none of its text. A frontmatter-only translation has no body,
  *   so no loader and no chunk.
  * - **A draft is left out of a production build** — no entry, so no title and
- *   no `import()`, so no chunk: nothing of it is in `dist/`. In `yarn dev` and under
+ *   no `import()`, so no chunk, and out of its series' list (`publishedEntries`): nothing of it is in `dist/`. In `yarn dev` and under
  *   Vitest (`command === "serve"`) it is listed, marked `draft`. This is why
  *   the manifest is one virtual module rather than an `import.meta.glob`:
  *   a glob's keys name every file it matches, drafts too, in the entry chunk.
  * - **A file that does not pass fails the build**, naming the file — a
  *   missing title, an unknown key, a structural key in a translation, an
  *   unsupported language, a translation with no English file, a `#` heading
- *   in a body, a share `image` that is not beside it. In `yarn dev` it is
+ *   in a body, a share `image` that is not beside it, a series listing no
+ *   such article. In `yarn dev` it is
  *   the error overlay; a folder without an `index.mdx` is a warning.
  * - **In `yarn dev`** adding, removing or editing an article reloads the
  *   manifest.
@@ -74,8 +75,7 @@ export function blogArticles({ dir }: { dir: string }): Plugin {
       for (const warning of warnings) this.warn(warning);
       if (errors.length > 0) this.error(`The Blog's articles do not pass (src/views/blog/articles/):\n${errors.join("\n")}`);
 
-      const lines = entries
-        .filter((entry) => includeDrafts || !entry.draft)
+      const lines = (includeDrafts ? entries : publishedEntries(entries))
         .map(({ file, path, language, kind, meta, hasBody, draft }) => {
           const source = `/${relative(root, join(articlesDir, `${file}.mdx`)).split(sep).join("/")}`;
           const load = hasBody ? `() => import(${JSON.stringify(source)})` : "undefined";

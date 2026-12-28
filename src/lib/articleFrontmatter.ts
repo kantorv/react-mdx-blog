@@ -33,6 +33,10 @@ import { supportedLanguages, type AppLanguage } from "../languages.ts";
  * `index.he.mdx` for its Hebrew name): `title`, `summary`, `description` and
  * `order`, its body an optional introduction. `index` is therefore no
  * article's name.
+ *
+ * A **series** is a file directly in `series/` (`series/first-article.mdx`):
+ * articles read in an order, whatever folders they sit in — its `articles`
+ * lists their paths, first part first. An article is in one series at most.
  */
 
 /** The metadata one file carries. `title` is required, and an article's `summary`; the rest are optional. */
@@ -65,9 +69,19 @@ export type ArticleFrontmatter = {
   imageAlt?: string;
   /** Old addresses (paths under `/blog/`) that redirect here — a moved article's links keep working. */
   redirectFrom?: string[];
+  /** A series' own: the Blog paths of its articles, in reading order. */
+  articles?: string[];
 };
 
-export type ArticleFileKind = "article" | "folder";
+export type ArticleFileKind = "article" | "folder" | "series";
+
+/**
+ * **The folder of the series** — `articles/series/<name>.mdx` is a series,
+ * at `/blog/series/<name>`; `series/index.mdx` names and introduces the page
+ * that lists them, `/blog/series`. Only at the articles' root, and it holds
+ * no article of its own.
+ */
+export const SERIES_FOLDER = "series";
 
 /**
  * **The site's start page** — `articles/start.mdx` (+ `start.he.mdx`): an
@@ -91,6 +105,7 @@ export const FRONTMATTER_KEYS = [
   "image",
   "imageAlt",
   "redirectFrom",
+  "articles",
 ] as const satisfies readonly (keyof ArticleFrontmatter)[];
 
 export type FrontmatterKey = (typeof FRONTMATTER_KEYS)[number];
@@ -101,9 +116,24 @@ export const TRANSLATION_KEYS: readonly FrontmatterKey[] = ["title", "summary", 
 /** The keys a folder's `index.mdx` takes — its share image too, the one for every page under it with none nearer. */
 export const FOLDER_KEYS: readonly FrontmatterKey[] = ["title", "summary", "description", "order", "image", "imageAlt"];
 
+/** The keys an article's English file takes: every one but a series' list. */
+export const ARTICLE_KEYS: readonly FrontmatterKey[] = FRONTMATTER_KEYS.filter((key) => key !== "articles");
+
+/** The keys a series' file takes: its words, its place among the series, and its articles. */
+export const SERIES_KEYS: readonly FrontmatterKey[] = [...FOLDER_KEYS, "articles"];
+
+const ENGLISH_KEYS: Record<ArticleFileKind, readonly FrontmatterKey[]> = { article: ARTICLE_KEYS, folder: FOLDER_KEYS, series: SERIES_KEYS };
+
+/** What a kind of file is called where a key is not its own. */
+const KIND_WORDS: Record<ArticleFileKind, { whose: string; file: string }> = {
+  article: { whose: "an article's", file: "an article" },
+  folder: { whose: "a folder's", file: "a folder's index" },
+  series: { whose: "a series'", file: "a series" },
+};
+
 /** The keys a file of this kind and language may carry. */
 export const keysFor = (kind: ArticleFileKind, language: string): readonly FrontmatterKey[] =>
-  kind === "folder" ? (language === "en" ? FOLDER_KEYS : FOLDER_KEYS.filter((key) => key !== "order")) : language === "en" ? FRONTMATTER_KEYS : TRANSLATION_KEYS;
+  language === "en" ? ENGLISH_KEYS[kind] : TRANSLATION_KEYS;
 
 /* --- the file's text ------------------------------------------------ */
 
@@ -152,7 +182,10 @@ export type ArticleFileName = {
   kind: ArticleFileKind;
 };
 
-/** `getting-started/first-steps.he.mdx` → the article `getting-started/first-steps` in Hebrew; `guides/index.mdx` → the folder `guides`. */
+/**
+ * `getting-started/first-steps.he.mdx` → the article `getting-started/first-steps` in Hebrew; `guides/index.mdx` → the
+ * folder `guides`; `series/basics.mdx` → the series `series/basics`.
+ */
 export const articleFileName = (name: string): ArticleFileName => {
   const file = name.replace(/\.mdx$/, "");
   const match = /^(.+?)(?:\.([a-z]{2}))?$/.exec(file);
@@ -160,7 +193,7 @@ export const articleFileName = (name: string): ArticleFileName => {
   const language = match?.[2] ?? "en";
   const parts = stem.split("/");
   if (parts.at(-1) === "index") return { file, path: parts.slice(0, -1).join("/"), language, kind: "folder" };
-  return { file, path: stem, language, kind: "article" };
+  return { file, path: stem, language, kind: parts.length > 1 && parts[0] === SERIES_FOLDER ? "series" : "article" };
 };
 
 /* --- the schema ------------------------------------------------------ */
@@ -206,16 +239,16 @@ export const validateFrontmatter = (
       issues.push({
         key,
         message:
-          kind === "folder"
-            ? `"${key}" is not a folder's — a folder's index takes ${list(allowed)}`
-            : `"${key}" belongs to the English file — a translation carries only ${list(TRANSLATION_KEYS)}`,
+          ENGLISH_KEYS[kind].includes(key as FrontmatterKey)
+            ? `"${key}" belongs to the English file — a translation carries only ${list(TRANSLATION_KEYS)}`
+            : `"${key}" is not ${KIND_WORDS[kind].whose} — ${KIND_WORDS[kind].file} takes ${list(allowed)}`,
       });
     }
   }
 
   const has = (key: FrontmatterKey) => record[key] !== undefined && record[key] !== null;
   if (!isText(record.title)) issues.push({ key: "title", message: has("title") ? "title must be words" : "title is required" });
-  if (kind === "article" && !isText(record.summary)) issues.push({ key: "summary", message: has("summary") ? "summary must be words" : "summary is required" });
+  if (kind !== "folder" && !isText(record.summary)) issues.push({ key: "summary", message: has("summary") ? "summary must be words" : "summary is required" });
   else if (kind === "folder" && has("summary") && !isText(record.summary)) issues.push({ key: "summary", message: "summary must be words" });
   if (has("description") && !isText(record.description)) issues.push({ key: "description", message: "description must be words" });
   if (has("order") && (typeof record.order !== "number" || !Number.isFinite(record.order))) issues.push({ key: "order", message: "order must be a number" });
@@ -232,6 +265,15 @@ export const validateFrontmatter = (
   if (language === "en" && has("imageAlt") && !has("image")) issues.push({ key: "image", message: "imageAlt without an image" });
   if (has("redirectFrom") && !(isTextList(record.redirectFrom) && record.redirectFrom.every((path) => BLOG_PATH.test(path)))) {
     issues.push({ key: "redirectFrom", message: "redirectFrom must be a list of Blog paths — guides/old-name, no leading slash" });
+  }
+  if (kind === "series" && language === "en") {
+    const { articles } = record;
+    if (!isTextList(articles) || articles.length === 0 || !articles.every((path) => BLOG_PATH.test(path))) {
+      issues.push({ key: "articles", message: "articles must list the series' articles in order, as Blog paths — guides/first-page, no leading slash" });
+    } else {
+      const twice = articles.filter((path, index) => articles.indexOf(path) !== index);
+      if (twice.length > 0) issues.push({ key: "articles", message: `articles lists ${[...new Set(twice)].join(", ")} twice` });
+    }
   }
 
   return issues.length === 0 ? { frontmatter: record as ArticleFrontmatter, issues } : { issues };
@@ -285,8 +327,9 @@ const isAppLanguage = (language: string): language is AppLanguage => (supportedL
  * plugin turns into the manifest the app reads. Beyond each file's own
  * schema: a language the app ships, an English file under every
  * translation, a body under every English article, no path that is both an
- * article and a folder, every `redirectFrom` unique and naming no live page;
- * a folder with no `index.mdx` is a warning (it is titled by its path).
+ * article and a folder, every `redirectFrom` unique and naming no live page,
+ * every series' article there and in no other series; a folder with no
+ * `index.mdx` is a warning (it is titled by its path).
  */
 export const readArticleFiles = (files: readonly ArticleSourceFile[]): ArticleManifest => {
   const errors: string[] = [];
@@ -343,16 +386,36 @@ export const readArticleFiles = (files: readonly ArticleSourceFile[]): ArticleMa
     for (let depth = 1; depth <= parts.length; depth += 1) folders.add(parts.slice(0, depth).join("/"));
   }
   for (const entry of read) if (entry.kind === "folder" && entry.path !== "") folders.add(entry.path);
-  for (const path of articles) if (folders.has(path)) errors.push(`articles/${path}.mdx: ${path} is both an article and a folder`);
+
+  const series = read.filter((entry) => entry.kind === "series" && entry.language === "en");
+  if (series.length > 0) folders.add(SERIES_FOLDER);
+  if (articles.has(SERIES_FOLDER)) errors.push(`articles/${SERIES_FOLDER}.mdx: ${SERIES_FOLDER} is the address of the Blog's series — name the article something else`);
+  const seriesOf = new Map<string, string>();
+  for (const { file, path, language } of read) {
+    if (language === "en" && path.startsWith(`${SERIES_FOLDER}/`) && file.split("/").length > 2) {
+      errors.push(`articles/${file}.mdx: a series is a file directly in ${SERIES_FOLDER}/, which holds no folders`);
+    }
+  }
+  for (const { file, meta } of series) {
+    const where = `articles/${file}.mdx`;
+    for (const article of meta.articles ?? []) {
+      if (article === START_PAGE_PATH) errors.push(`${where}: articles lists ${article}, the site's start page, which is not in the Blog`);
+      else if (!articles.has(article)) errors.push(`${where}: articles lists ${article}, which is no article`);
+      else if (seriesOf.has(article)) errors.push(`${where}: ${article} is in ${seriesOf.get(article)} already — an article is in one series`);
+      else seriesOf.set(article, where);
+    }
+  }
+  for (const path of articles) if (path !== SERIES_FOLDER && folders.has(path)) errors.push(`articles/${path}.mdx: ${path} is both an article and a folder`);
   for (const folder of [...folders].sort()) {
     if (!english.has(`folder:${folder}`)) warnings.push(`articles/${folder}/: has no index.mdx — the folder is titled by its path`);
   }
 
+  const seriesPaths = new Set(series.map((entry) => entry.path));
   const redirects = new Map<string, string>();
   for (const entry of read) {
     for (const from of entry.meta.redirectFrom ?? []) {
       const where = `articles/${entry.file}.mdx`;
-      if (articles.has(from) || folders.has(from)) errors.push(`${where}: redirectFrom ${from} is a page of its own`);
+      if (articles.has(from) || folders.has(from) || seriesPaths.has(from)) errors.push(`${where}: redirectFrom ${from} is a page of its own`);
       else if (redirects.has(from)) errors.push(`${where}: redirectFrom ${from} is claimed by ${redirects.get(from)} too`);
       else redirects.set(from, where);
     }
@@ -360,4 +423,19 @@ export const readArticleFiles = (files: readonly ArticleSourceFile[]): ArticleMa
 
   const entries = read.map((entry) => ({ ...entry, draft: english.get(`${entry.kind}:${entry.path}`)?.meta.draft === true }));
   return { entries, errors, warnings };
+};
+
+/**
+ * **What a production build lists**: no draft, and no word of one — a series'
+ * list loses its draft articles, and a series left with none is out too.
+ */
+export const publishedEntries = (entries: readonly ArticleManifestEntry[]): ArticleManifestEntry[] => {
+  const drafts = new Set(entries.filter((entry) => entry.draft && entry.kind === "article").map((entry) => entry.path));
+  const published = entries
+    .filter((entry) => !entry.draft)
+    .map((entry) =>
+      entry.meta.articles === undefined ? entry : { ...entry, meta: { ...entry.meta, articles: entry.meta.articles.filter((path) => !drafts.has(path)) } },
+    );
+  const empty = new Set(published.filter((entry) => entry.meta.articles?.length === 0).map((entry) => entry.path));
+  return published.filter((entry) => entry.kind !== "series" || !empty.has(entry.path));
 };

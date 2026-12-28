@@ -19,6 +19,10 @@ describe("the Metadata tab's edits", () => {
     expect(yaml).toBe("title: T\nsummary: S\norder: 70\n");
   });
 
+  it("writes a series' articles a line each", () => {
+    expect(setMetadataKey("title: T\n", "articles", ["guides/one", "two"])).toBe("title: T\narticles:\n  - guides/one\n  - two\n");
+  });
+
   it("writes an edited value afresh — no quote left over from typing — and puts a key back where the schema lists it", () => {
     let yaml = setMetadataKey("summary: S\ndate: 2026-10-05\n", "title", "My ");
     expect(yaml).toBe('title: "My "\nsummary: S\ndate: 2026-10-05\n');

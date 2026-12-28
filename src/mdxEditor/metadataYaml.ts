@@ -20,7 +20,7 @@ export type MetadataValue = string | number | boolean | readonly string[] | unde
  * moment while it was typed ("My ") does not stay — keeping the comment on
  * its line. A key the text has not got goes where the schema lists it among
  * the keys it has, so a field emptied and filled again does not move. Lists
- * are written `[a, b]`.
+ * are written `[a, b]`, a series' `articles` a line each.
  */
 export const setMetadataKey = (yaml: string, key: FrontmatterKey, value: MetadataValue): string => {
   // Widened from the parsed document's type, whose contents only a parse may set.
@@ -34,7 +34,7 @@ export const setMetadataKey = (yaml: string, key: FrontmatterKey, value: Metadat
     document.delete(key);
   } else {
     const node = document.createNode(Array.isArray(value) ? [...value] : value);
-    if (isSeq(node)) node.flow = true;
+    if (isSeq(node)) node.flow = key !== "articles";
     const previous = map.get(key, true);
     if (isScalar(previous) && isScalar(node)) node.comment = previous.comment;
     const had = map.has(key);
