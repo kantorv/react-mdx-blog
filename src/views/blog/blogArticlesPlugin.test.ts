@@ -56,6 +56,14 @@ describe("the Blog's manifest plugin", () => {
     expect(code).not.toContain("Coming soon");
   });
 
+  it("leaves a draft out of its series' list too", () => {
+    write({ ...ARTICLES, "articles/series/news.mdx": "---\ntitle: The news\nsummary: S\narticles: [news/soon, news/out]\n---\n" });
+    expect(manifestCode("serve")).toContain('"articles":["news/soon","news/out"]');
+    const code = manifestCode("build");
+    expect(code).toContain('"articles":["news/out"]');
+    expect(code).not.toContain("soon");
+  });
+
   it("fails the build naming the file, and warns of a folder with no index", () => {
     write({
       ...ARTICLES,

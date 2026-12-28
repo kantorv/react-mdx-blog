@@ -20,6 +20,8 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
   diagrams, "On this page", and embeds an article writes by name (`MDX_EMBEDS`: images, rows, callouts — note, tip,
   warning, danger — and cards of articles). How to write one is itself an
   article (`/blog/writing-an-article/guide`).
+- **Series**: articles to read in order, across folders. One file, `articles/series/<name>.mdx`, lists them; each
+  article then shows its part, the whole list and the previous and next parts, and `/blog/series` lists every series.
 - **Start page** at `/`: `articles/start.mdx`, an article like the others (sections, "On this page", a translation),
   listed in no index.
 - **Sidebar tree**: the docs alone — the Blog's folders and articles, generated from the files; each folder is a page

@@ -176,7 +176,9 @@ describe("the shipped tree", () => {
   it("files the Blog's articles in its folders, read off the articles: each folder a page, the draft marked", () => {
     const blog = navTree().find((node) => node.id === "blog")!;
     expect(blog.to).toBe("/blog");
-    expect(ids(blog.children)).toEqual(["folder:blog/getting-started", "folder:blog/writing-an-article"]);
+    // The series after the folders: one row, whose articles stay in their folders.
+    expect(ids(blog.children)).toEqual(["folder:blog/getting-started", "folder:blog/writing-an-article", "screen:/blog/series"]);
+    expect(blog.children![2]).toMatchObject({ label: { en: "Series", he: "סדרות" } });
     const [gettingStarted, writing] = blog.children!;
     expect(gettingStarted).toMatchObject({ to: "/blog/getting-started", label: { en: "Getting started", he: "תחילת העבודה" } });
     expect(ids(gettingStarted.children)).toEqual(["screen:/blog/getting-started/first-steps", "screen:/blog/getting-started/languages"]);

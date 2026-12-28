@@ -52,24 +52,25 @@ Imports go down the table, never up: the design system imports no screen, catalo
 1. **Authoring.** `articles/<folder>/<name>.mdx`, with `<name>.he.mdx` beside it for Hebrew; a folder is named by its
    `index.mdx`. Frontmatter: text keys per language (`title`, `summary`, `description`, `image`, `imageAlt`),
    structural keys in the English file only (`order`, `date`, `updated`, `tags`, `draft`, `redirectFrom`). The body
-   starts at `##`: the page draws the title as its one `h1`.
+   starts at `##`: the page draws the title as its one `h1`. A **series** is `articles/series/<name>.mdx`, whose
+   `articles` lists its articles in reading order; the articles stay in their folders and say nothing of it.
 2. **Build.** `blogArticles` reads every file, validates it (`readArticleFiles`: unknown key, missing title, a `#`
    heading, a translation with no English file, a missing image… each fails the build naming the file) and answers
    `virtual:blog-articles`: one entry per file with `load: () => import("…mdx")` where it has a body. Drafts are
    listed under `serve` and left out of `vite build` entirely. `@mdx-js/rollup` compiles each body (remark-gfm,
    remark-frontmatter); an `?raw` import is skipped so the editor can read a source as text.
 3. **Registry.** `articles.ts` groups the manifest's files by path and language: `BLOG_ARTICLES` (sorted by
-   `order`, then `date` newest first, then title), `BLOG_FOLDERS`, `blogPageOf(path)` (article / folder / redirect /
-   missing), and `articleDocument(path, language)`, which falls back to the English body. `blogPageMeta` turns a path
+   `order`, then `date` newest first, then title), `BLOG_FOLDERS`, `BLOG_SERIES`, `blogPageOf(path)` (article / folder /
+   series / series-index / redirect / missing), and `articleDocument(path, language)`, which falls back to the English body. `blogPageMeta` turns a path
    into the head's metadata (title, description, dates, tags, share image walking up the folders, languages).
 4. **Route.** One route, `/blog/*`, lazy (`routes.tsx`), with `handle.meta` (the head, from `blogRouteMeta.ts`) and
-   `handle.preload` (the body, for the static build's take-over). `BlogPage` picks `BlogIndex`, a `<Navigate>` for a
+   `handle.preload` (the body, for the static build's take-over). `BlogPage` picks `BlogIndex`, a series' page (`BlogSeries.tsx`), a `<Navigate>` for a
    `redirectFrom`, or `BlogArticle`.
 5. **Rendering.** `ArticlePage` (shared by `BlogArticle` and the start page) shows the trail, `ArticleHeader`, the
    body under `Suspense` with the components map (`mdxComponents.tsx`: the design system's `markdownComponents` —
    headings, links through the router, `CodeBlock`, `ProseTable`, mermaid — plus `MDX_EMBEDS`, what an article may
    write by name: `ArticleImage`, `EmbedRow`, `Callout`, `NavCards`, `RecentArticles`), and `DocumentSections` ("On
-   this page"). An English body under Hebrew is wrapped in `ForceLTR`.
+   this page"). An article in a series also shows its part, the series' list and the parts before and after it. An English body under Hebrew is wrapped in `ForceLTR`.
 
 **The start page.** `articles/start.mdx` (`START_PAGE_PATH`) goes through the same build, checks and chunking, but the
 registry keeps it out of `BLOG_ARTICLES` and exposes it as `START_PAGE`. While it exists, `routes.tsx`'s index route

@@ -32,6 +32,6 @@ describe("an article's body, preloaded", () => {
   });
 
   it("is a no-op for a path with no body", async () => {
-    await expect(preloadBlogDocuments("no-such-article", "he")).resolves.toEqual([undefined, undefined]);
+    await expect(preloadBlogDocuments("no-such-article", "he")).resolves.toEqual([undefined, undefined, undefined]);
   });
 });

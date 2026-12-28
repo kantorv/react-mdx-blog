@@ -18,12 +18,14 @@ import { BLOG_ROOT, blogPageOf, blogParentOf, findBlogFolder, type BlogFolder } 
  *   folder's above it, else the Blog's (`articles/index.mdx`). Each language's
  *   file first, then the English one.
  * - `languages`: what the page is written in — an article's bodies; a folder
- *   is in every language it has a name in.
+ *   or a series is in every language it has a name in.
+ * - A series, and the page listing them (`/blog/series`), read as a folder
+ *   does: their own image, else the Blog's.
  * - `path`: the canonical path under `/blog/` (a `redirectFrom` address gives
  *   its article's), without a language prefix.
  */
 export type BlogPageMeta = {
-  kind: "article" | "folder" | "redirect" | "missing";
+  kind: "article" | "folder" | "series" | "redirect" | "missing";
   /** The canonical path under `/blog/` — `""` for the Blog's own index. */
   path: string;
   title?: string;
@@ -88,6 +90,19 @@ export const blogPageMeta = (path: string, language: AppLanguage): BlogPageMeta 
         ...(described !== undefined && { description: localizedText(described, language) }),
         ...nearestImage(undefined, page.folder?.path ?? "", language),
         languages: folder === undefined ? ["en"] : languagesOf(folder.title),
+      };
+    }
+    case "series":
+    case "series-index": {
+      const own = page.kind === "series" ? page.series : page.folder;
+      const described = own.description ?? own.summary;
+      return {
+        kind: "series",
+        path: own.path,
+        title: localizedText(own.title, language),
+        ...(described !== undefined && { description: localizedText(described, language) }),
+        ...nearestImage(own, "", language),
+        languages: languagesOf(own.title),
       };
     }
     case "missing":

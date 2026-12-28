@@ -41,6 +41,12 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
   (else `summary`) is the page's `<meta name="description">`; `date` / `updated` / `tags` its `article:*` tags.
 - **Order** in a folder: `order` first (ascending), then `date` (newest first), then English title. Folders by
   `order`, then title.
+- **A series** (T30, 2026-12-28) is `articles/series/<name>.mdx` (+ `.he.mdx`), kind `series`: articles read in an order,
+  whatever folders they sit in. Keys: a folder's, `summary` required, plus **`articles`** (English file only), their
+  Blog paths, first part first. The list is the one place the order lives; nothing is written in the articles. One
+  series per article (the user's decision). Served at `/blog/series/<name>`; `series/index.mdx` names `/blog/series`,
+  the page of them all. `series` is reserved at the articles' root (`SERIES_FOLDER`), holds no folders and is not in
+  `BLOG_FOLDERS`. With no series there is no page and no sidebar row.
 - **The body starts at `##`** (the screen draws the title as the one `h1`); a `#` outside fenced code fails the build.
 - A translation with frontmatter alone shows its title over the English body; no translation shows the English title
   marked `lang="en" dir="ltr"` (`views/shared/InLanguage.tsx`). An English body under Hebrew is wrapped in the design
@@ -52,7 +58,7 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
    `virtual:blog-articles` (typed in `src/globals.d.ts`): one entry per file — `file`, `path`, `language`, `kind`,
    `meta`, `hasBody`, `draft` — and `load: () => import("/src/views/blog/articles/<file>.mdx")` for each file with a
    body. **Metadata is eager** (the entry chunk), **each body its own chunk**. Drafts are listed under `serve` (dev,
-   Vitest) and **dropped from `vite build`** — no entry, no `import()`, no chunk. In dev, adding / editing / removing
+   Vitest) and **dropped from `vite build`** — no entry, no `import()`, no chunk, and gone from their series' list, a series of drafts alone with them (`publishedEntries`). In dev, adding / editing / removing
    an `.mdx` reloads the manifest.
 2. `@mdx-js/rollup` (`mdExtensions: []`, `include: /\.mdx$/`, remark-frontmatter + remark-gfm), `enforce: 'pre'`,
    **skipping `?raw` ids** (an editor reads an article's source as `import src from "./x.mdx?raw"`), then
@@ -60,7 +66,8 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 3. **Validation fails the build naming the file**: a missing/empty title or summary, an unknown key, a bad value, a
    structural key in a translation, a language the app does not ship (`src/languages.ts`), a translation with no
    English file, an English article with no body, a path that is both article and folder, a `redirectFrom` that is a
-   page or claimed twice, a `#` heading, a share `image` that is not there. A folder with no `index.mdx` is a warning.
+   page or claimed twice, a `#` heading, a share `image` that is not there, a series listing a path that is no article
+   or an article of another series. A folder with no `index.mdx` is a warning.
 4. `plugins/blogArticles.ts`, `src/lib/articleFrontmatter.ts`, `src/lib/localizedText.ts` and `src/languages.ts` run in
    Node: they import each other **with the `.ts` extension** and are type-checked by `tsconfig.node.json` too. Keep
    them free of anything Vite-only.
@@ -69,13 +76,14 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 
 | File | Does |
 | --- | --- |
-| `articles.ts` | The registry built from the manifest: `BLOG_ARTICLES`, `BLOG_FOLDERS`, `BLOG_ROOT`, `START_PAGE` (+ `findArticleEntry`, `articleAddressOf`), `blogPageOf(path)` (article / folder / redirect / missing), `articleDocument` / `folderDocument` (lazy, English fallback; a body loaded ahead by `preloadBlogDocuments` renders without suspending), the tree helpers the sidebar uses |
+| `articles.ts` | The registry built from the manifest: `BLOG_ARTICLES`, `BLOG_FOLDERS`, `BLOG_ROOT`, `START_PAGE` (+ `findArticleEntry`, `articleAddressOf`), `blogPageOf(path)` (article / folder / series / series-index / redirect / missing), `BLOG_SERIES`, `BLOG_SERIES_INDEX`, `blogSeriesOf(path)` (an article's series and part), `articleDocument` / `folderDocument` / `seriesDocument` (lazy, English fallback; a body loaded ahead by `preloadBlogDocuments` renders without suspending), the tree helpers the sidebar uses |
 | `blogPageMeta.ts` | **The metadata seam**: `blogPageMeta(path, language)` → `{ kind, path (canonical), title?, description?, image?, imageAlt?, published?, modified?, tags?, languages }`. Pure, from the registry only — the screens title the page with it (`usePageTitle(meta.title)`), and the head reads it through `blogRouteMeta` |
 | `blogRouteMeta.ts` | The `/blog/*` route's `handle.meta` and `handle.preload` (and `/`'s: `startRouteMeta`, `startRoutePreload`) (`static-pages.md`): `blogPageMeta` as the shell's `PageMeta` — the share image as its published URL (`blogImageUrl`, an eager `?url&no-inline` glob over `articles/`), `/blog/<path>` as the canonical path, a missing address `index: false`; and the body loaded ahead (`preloadBlogDocuments`) before the app replaces a pre-rendered page |
-| `blogStaticPages.ts` | What `yarn build:static` writes of the Blog (`blogStaticPaths`: the index, the folders, the published articles; one source in `src/staticPages.ts`) and its old addresses (`blogRedirects`) |
-| `BlogMain.tsx` → `BlogPage.tsx` | The one route `/blog/*` (lazy in `routes.tsx`): a folder → `BlogIndex`, a `redirectFrom` → `<Navigate replace>` (query and hash kept), else `BlogArticle` (which shows "not found" itself) |
+| `blogStaticPages.ts` | What `yarn build:static` writes of the Blog (`blogStaticPaths`: the index, the folders, the series, the published articles; one source in `src/staticPages.ts`) and its old addresses (`blogRedirects`) |
+| `BlogMain.tsx` → `BlogPage.tsx` | The one route `/blog/*` (lazy in `routes.tsx`): a folder → `BlogIndex`, a series or their list → `BlogSeries.tsx`, a `redirectFrom` → `<Navigate replace>` (query and hash kept), else `BlogArticle` (which shows "not found" itself) |
 | `BlogIndex.tsx` | `/blog` and a folder: breadcrumbs, `h1`, the folder's intro, then a **list** (`BlogLobbyList`: the `DataTable` tree over `blogLobby.ts` — sort, search `?q=`, expand/collapse) or **cards** (`?view=cards`: folder cards, then `ArticleCards`); the choice remembered in `localStorage` **`app.blog.view`** (`VIEW_KEY`) |
-| `ArticlePage.tsx` | An article's page, shared by the two below: the row (trail, Edit under `yarn mdx-editor`, Sections), `ArticleHeader` (h1, Draft chip, dates via `Intl`), `ArticleBody` (Suspense over the lazy MDX), the design system's `DocumentSections` ("On this page", open by default when wide), and under it the folder's other articles (`folderSiblings.tsx`: headed by the folder's name, in the sidebar's order, this one marked; none when the folder holds no other, as the start page at the root) — the Sections toggle shows for either |
+| `ArticlePage.tsx` | An article's page, shared by the two below: the row (trail, Edit under `yarn mdx-editor`, Sections), `ArticleHeader` (h1, Draft chip, dates via `Intl`), `ArticleBody` (Suspense over the lazy MDX), the design system's `DocumentSections` ("On this page", open by default when wide), and under it the folder's other articles (`folderSiblings.tsx`: headed by the folder's name, in the sidebar's order, this one marked; none when the folder holds no other, as the start page at the root) — the Sections toggle shows for either. **In a series** (`blogSeriesOf`), `SeriesLine` under the title ("Series: … · Part 2 of 4"), the series' parts in that second block instead of the folder's (`seriesParts.tsx`), and `SeriesNav` after the body, the parts before and after as cards |
+| `articleSeries.tsx`, `seriesParts.tsx`, `BlogSeries.tsx` | The series on an article's page (above); `BlogSeriesPage` (`/blog/series/<name>`: summary, introduction, the parts as a numbered list) and `BlogSeriesIndex` (`/blog/series`: a `MediaCard` each) |
 | `BlogArticle.tsx` | `/blog/<path>`: `ArticlePage` under the breadcrumbs, "not found" for an address that names nothing |
 | `StartMain.tsx` | `/`: `ArticlePage` over `START_PAGE`, no trail |
 | `mdxComponents.tsx` | **The components map and the embed list** (§4) |
@@ -85,7 +93,7 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 
 The sidebar's Blog folder is generated: `navFolders.ts` turns `BLOG_FOLDERS` into nested folders with a data `label`
 and `to` (a **destination folder**: its row links to its index page, a chevron beside it toggles it), `navItems.ts`
-files each article (`label`, `draft`) under its folder (`shell-and-navigation.md` §4). Home's cards and the rail's
+files each article (`label`, `draft`) under its folder (`shell-and-navigation.md` §4), then one row for `/blog/series`. Home's cards and the rail's
 menu pick it up with no edit.
 
 ## 4. The components map — `mdxComponents.tsx`

@@ -88,7 +88,7 @@ export default function BlogIndex() {
         <Typography color="text.secondary" data-testid="blog-index-missing">{t("blog.missingFolder")}</Typography>
       ) : (
         <>
-          <ArticleBody path={path} language={language} folder />
+          <ArticleBody path={path} language={language} kind="folder" />
           {view === "list" && (folders.length > 0 || articles.length > 0) && <BlogLobbyList key={path} root={path} />}
           {view === "cards" && folders.length > 0 && (
             <Box component="section" aria-labelledby="blog-folders" sx={{ mb: 3 }}>
