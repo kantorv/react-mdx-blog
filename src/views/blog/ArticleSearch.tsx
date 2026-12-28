@@ -17,6 +17,7 @@ import { searchArticles, searchWords, sortHits, type SearchSort } from "./articl
 import { BLOG_ARTICLES, BLOG_TAGS, blogFolderContents } from "./articles";
 import { SearchResult } from "./SearchResult";
 import { useSearchTexts } from "./useSearchTexts";
+import { useTypedQuery } from "./useTypedQuery";
 
 /** The tags offered, the most used first; the rest are on the tags' page. */
 const MAX_TAGS = 10;
@@ -37,7 +38,9 @@ export function ArticleSearch({ root, children }: { root: string; children: Reac
   const { t, i18n } = useTranslation();
   const language = asAppLanguage(i18n.language);
   const { filters, setQuery, setTopic, setSort, toggleTag, clear } = useArticleFilters();
-  const { query, tags, topic, sort, active } = filters;
+  const { tags, topic, sort } = filters;
+  const [query, type] = useTypedQuery(filters.query, setQuery);
+  const active = query.trim() !== "" || tags.length > 0 || topic !== "";
   // The text is fetched when the reader comes to the field, so it is there by the first word.
   const [approached, setApproached] = useState(false);
   const { texts, failed } = useSearchTexts(language, approached || query.trim() !== "");
@@ -60,7 +63,7 @@ export function ArticleSearch({ root, children }: { root: string; children: Reac
   return (
     <>
       <Card variant="outlined" component="search" data-testid="blog-search-panel" onFocus={() => setApproached(true)} sx={{ display: "block", p: 2 }}>
-        <SearchField label={t("blog.lobby.search")} value={query} clearLabel={t("blog.lobby.clear")} onChange={setQuery} testId="blog-search" />
+        <SearchField label={t("blog.lobby.search")} value={query} clearLabel={t("blog.lobby.clear")} onChange={type} testId="blog-search" />
         {offered.length > 0 && (
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mt: 1.5 }}>
             <Typography variant="body2" color="text.secondary" id="blog-search-tags">
