@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Collapse from "@mui/material/Collapse";
@@ -20,6 +20,7 @@ import { LabelChip } from "../../design-system/components/tables";
 import { IconAction } from "../../design-system/components/toolbars";
 import { asAppLanguage, type AppLanguage } from "../../i18n";
 import { InLanguage } from "../shared/InLanguage";
+import { keepInView } from "./keepInView";
 import type { NavGroup } from "./navFolders";
 import { allFolderIds, folderChain, folderPath, navLabelOf, navTree, screensUnder, type NavTreeNode } from "./navTree";
 
@@ -285,6 +286,19 @@ function SidebarLinks({ tree: given, collapsed, expandAll = false }: { tree?: Na
     }
   }
 
+  /*
+    A long topic can put the page being read out of the sidebar's sight: its
+    row is scrolled into view, at once and again when the folder has finished
+    opening.
+  */
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const show = () => keepInView(navRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null);
+    show();
+    const opened = window.setTimeout(show, 350);
+    return () => window.clearTimeout(opened);
+  }, [pathname]);
+
   const expanded = (id: string) => openPath.includes(id);
 
   /*
@@ -339,6 +353,7 @@ function SidebarLinks({ tree: given, collapsed, expandAll = false }: { tree?: Na
   return (
     <Box
       component="nav"
+      ref={navRef}
       aria-label={t("nav.ariaLabel")}
       sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
     >

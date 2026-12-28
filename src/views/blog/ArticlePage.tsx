@@ -69,7 +69,7 @@ export default function ArticlePage({
   const [sectionCount, setSectionCount] = useState(0);
   const found = article === undefined ? undefined : blogSeriesOf(article.path);
   const inSeries = found === undefined ? undefined : { ...found, language };
-  const related = inSeries !== undefined ? seriesPartsOf(inSeries, t("blog.series.of")) : article === undefined ? undefined : folderSiblingsOf(article, language);
+  const related = inSeries !== undefined ? seriesPartsOf(inSeries, t("blog.series.of"), t("blog.series.allParts", { count: inSeries.series.articles.length })) : article === undefined ? undefined : folderSiblingsOf(article, language, (count) => t("blog.allArticles", { count }));
   return (
     <Box data-testid={testId}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>

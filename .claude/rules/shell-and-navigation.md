@@ -130,7 +130,8 @@ MDX editor's two entries are a further spread inside it, gated on `MDX_EDITOR_EN
   (`nav.groups.*`), so two kinds of thing never read as one list; rows of no group come first. A folder with
   `indexLabelKey` has its own page as the scope's first row (`scopedNavTree`; the Blog's *All articles*). A screen may
   carry a `detail` (a line under its name) and `covers` (routes it stands for: a series' parts — marked while one is
-  open, never `aria-current`).
+  open, never `aria-current`). The Blog names 5 series, then *All series*.
+- **The current row is kept in view** (`keepInView.ts`): in a long folder the sidebar scrolls to it, the page does not.
 - **`pinToBottom`**: a folder rendered at the sidebar's foot under a divider; the rows above scroll, the foot doesn't.
   *Development* is pinned, so a scoped sidebar keeps it; Home gives a pinned folder no card.
 - **Settings is not in the sidebar**: it is the app's own chrome, a gear icon at the header's end
