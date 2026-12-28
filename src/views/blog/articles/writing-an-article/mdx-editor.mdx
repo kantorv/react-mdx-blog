@@ -67,7 +67,7 @@ A mistake does not blank the preview. The last good one stays, under a message t
 
 The **Metadata** tab holds the frontmatter — the block between the `---` lines — as a form: the title and summary, the description and share image, the date, tags, order and the *Draft* switch. It is checked as the build checks it, so a bad date or an unknown key shows here rather than failing `yarn build` later. The two buttons beside it switch between the **Form** and the **YAML**, the block as text; comments and keys the form does not know are kept.
 
-A translation's form holds only its own words (title, summary, description); the date, tags and order come from the English file and are shown read only.
+A translation's form holds only its own words (title, summary, description); the date, tags and order come from the English file and are shown read only. A series (a file in `series/`) has a list of its articles, picked by path in reading order; to change the order, edit the lines in the YAML view.
 
 <ArticleImage src={metadata} alt="The Metadata tab as a form: the title, summary, description, order, date, updated date and tags fields, filled in for this article, with the preview beside it." caption="The frontmatter as a form, checked as you type." rounded border />
 

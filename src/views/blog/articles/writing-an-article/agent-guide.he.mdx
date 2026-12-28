@@ -13,6 +13,9 @@ src/views/blog/articles/
     <slug>.mdx                     an article, English: frontmatter and the document
     <slug>.he.mdx                  its Hebrew version: text keys, and a body or none
     <name>.png                     an image it imports
+  series/
+    index.mdx, index.he.mdx        the name and introduction of the page listing the series
+    <name>.mdx, <name>.he.mdx      a series (kind "series"): its words, and its articles in order
 ```
 
 ## 1. קבצים וכתובות
@@ -38,8 +41,11 @@ src/views/blog/articles/
 | `tags` | רשימת מחרוזות | לא | מאמרים באנגלית בלבד |
 | `draft` | בוליאני | לא | מאמרים באנגלית בלבד |
 | `redirectFrom` | רשימת נתיבי בלוג, בלי לוכסן בהתחלה | לא | מאמרים באנגלית בלבד |
+| `articles` | רשימת נתיבי מאמרים, לפי סדר הקריאה | בסדרה | הקובץ האנגלי של סדרה בלבד |
 
-תרגום שחוזר על מפתח מבני (`order`, `date`, `updated`, `tags`, `draft`, `redirectFrom`) מפיל את הבנייה. ערך YAML שיש בו נקודתיים צריך להיות במירכאות.
+תרגום שחוזר על מפתח מבני (`order`, `date`, `updated`, `tags`, `draft`, `redirectFrom`, `articles`) מפיל את הבנייה. ערך YAML שיש בו נקודתיים צריך להיות במירכאות.
+
+**סדרה** (`series/<name>.mdx`, בכתובת `/blog/series/<name>`) צריכה `title`, `summary` ו-`articles`, ויכולים להיות לה גם `description`, `order`, `image` וגוף. כל נתיב חייב להיות מאמר קיים, וכל מאמר בסדרה אחת לכל היותר; `start` ותיקיות נדחים. כשמעבירים או מוחקים מאמר, מעדכנים את הסדרה שמונה אותו: `grep -rn "<path>" src/views/blog/articles/series`. ‏`series` הוא שם שמור בשורש של `articles/`, ואין בו תיקיות.
 
 ## 3. גוף המאמר
 

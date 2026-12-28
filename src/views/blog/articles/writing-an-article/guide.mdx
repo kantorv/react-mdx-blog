@@ -58,6 +58,26 @@ Its body may wait: a translation with frontmatter alone shows its Hebrew title o
 
 A folder is a directory. Its `index.mdx` names it — `title`, `summary`, and `order` among its sibling folders — and whatever it says below its frontmatter introduces the folder on its own page; `index.he.mdx` translates it. A folder is a page of its own: `/blog/getting-started` lists what is in it, and so does its row in the sidebar. The Blog's own `index.mdx`, at the top of `articles/`, introduces the Blog.
 
+### Series
+
+A series is a set of articles to read in order. They stay where they are, in one folder or in several, and the series is a file of its own, `src/views/blog/articles/series/<name>.mdx`, that lists them:
+
+```mdx
+---
+title: Your first article
+summary: From a first look at the site to an article of your own.
+articles:
+  - getting-started/first-steps
+  - writing-an-article/guide
+---
+
+An introduction, if it needs one.
+```
+
+The order of the list is the order of the parts, so a part added in the middle is one more line. Each article then says which part it is under its title, lists the parts beside its text and ends with the one before and the one after. The series has a page, `/blog/series/<name>`, and `/blog/series` shows them all.
+
+A series takes a folder's keys as well (`description`, `order`, `image`), and `<name>.he.mdx` translates it, without the list. An article is in one series at most. A path that names no article, or an article listed in two series, stops the build. A draft in the list is left out of the built app like any other.
+
 ## 5. Headings, links and tables
 
 The page shows the title as its one main heading, so the text starts at `##` and goes down to `###`. A `#` heading stops the build. The `##` and `###` headings are what the *On this page* panel lists.
