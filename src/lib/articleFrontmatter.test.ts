@@ -3,13 +3,13 @@ import { supportedLanguages } from "../languages";
 
 import {
   articleFileName, joinFrontmatter, keysFor, parseFrontmatterYaml, readArticleFiles, splitFrontmatter,
-  topLevelHeadingLine, validateFrontmatter, FRONTMATTER_KEYS, TRANSLATION_KEYS,
+  topLevelHeadingLine, publishedEntries, validateFrontmatter, FRONTMATTER_KEYS, TRANSLATION_KEYS,
 } from "./articleFrontmatter";
 import { localizedText, localizedTextOf } from "./localizedText";
 
 /* The Blog's frontmatter schema, pure: the file's text, its name, each key's rule, and the files held to each other. */
 
-const issuesOf = (data: unknown, kind: "article" | "folder" = "article", language = "en") =>
+const issuesOf = (data: unknown, kind: "article" | "folder" | "series" = "article", language = "en") =>
   validateFrontmatter(data, { kind, language }).issues.map((issue) => issue.message);
 
 describe("a file's text", () => {
@@ -43,6 +43,10 @@ describe("a file's name", () => {
     expect(articleFileName("getting-started/first-steps.mdx")).toEqual({ file: "getting-started/first-steps", path: "getting-started/first-steps", language: "en", kind: "article" });
     expect(articleFileName("getting-started/first-steps.he.mdx")).toMatchObject({ path: "getting-started/first-steps", language: "he", kind: "article" });
     expect(articleFileName("getting-started/index.mdx")).toMatchObject({ path: "getting-started", kind: "folder" });
+    expect(articleFileName("series/basics.he.mdx")).toMatchObject({ path: "series/basics", language: "he", kind: "series" });
+    expect(articleFileName("series/index.mdx")).toMatchObject({ path: "series", kind: "folder" });
+    // Only at the root: a folder further down may be called so.
+    expect(articleFileName("guides/series/one.mdx")).toMatchObject({ kind: "article" });
     expect(articleFileName("index.he.mdx")).toMatchObject({ path: "", language: "he", kind: "folder" });
   });
 });
@@ -79,9 +83,24 @@ describe("the schema", () => {
     expect(issuesOf({ title: "T", summary: "S", date: "2026-01-01" }, "article", "he")[0]).toMatch(/^"date" belongs to the English file/);
     expect(issuesOf({ title: "T", summary: "S", imageAlt: "Words" }, "article", "he")).toEqual([]);
     expect(issuesOf({ title: "T", tags: ["a"] }, "folder")[0]).toMatch(/^"tags" is not a folder's/);
-    expect(keysFor("article", "en")).toEqual(FRONTMATTER_KEYS);
+    expect(keysFor("article", "en")).toEqual(FRONTMATTER_KEYS.filter((key) => key !== "articles"));
     expect(keysFor("article", "he")).toEqual(TRANSLATION_KEYS);
     expect(keysFor("folder", "he")).not.toContain("order");
+  });
+
+  it("takes a series: its words, its order and its articles, each once — a list no other file has", () => {
+    const series = { title: "T", summary: "S", articles: ["guides/one", "two"] };
+    expect(issuesOf(series, "series")).toEqual([]);
+    expect(issuesOf({ ...series, order: 1, image: "./c.png", imageAlt: "C" }, "series")).toEqual([]);
+    expect(issuesOf({ title: "T", articles: ["a"] }, "series")).toEqual(["summary is required"]);
+    for (const articles of [undefined, [], "guides/one", ["/guides/one"]]) {
+      expect(issuesOf({ title: "T", summary: "S", articles }, "series")[0]).toMatch(/^articles must list the series' articles in order/);
+    }
+    expect(issuesOf({ ...series, articles: ["a", "b", "a"] }, "series")).toEqual(["articles lists a twice"]);
+    expect(issuesOf({ ...series, tags: ["x"] }, "series")[0]).toMatch(/^"tags" is not a series'/);
+    expect(issuesOf(series, "article")[0]).toMatch(/^"articles" is not an article's/);
+    expect(issuesOf({ title: "T", summary: "S" }, "series", "he")).toEqual([]);
+    expect(issuesOf(series, "series", "he")[0]).toMatch(/^"articles" belongs to the English file/);
   });
 });
 
@@ -134,6 +153,47 @@ describe("the files held to each other", () => {
       "articles/x/y.mdx: redirectFrom x is a page of its own",
       "articles/z.mdx: redirectFrom old is claimed by articles/x/y.mdx too",
     ]);
+  });
+});
+
+describe("series", () => {
+  const article = (path: string, more = "") => ({ name: `${path}.mdx`, text: `---\ntitle: ${path}\nsummary: S\n${more}---\n\nWords.\n` });
+  const series = (name: string, articles: string[]) => ({ name: `series/${name}.mdx`, text: `---\ntitle: ${name}\nsummary: S\narticles: [${articles.join(", ")}]\n---\n` });
+  const index = { name: "series/index.mdx", text: "---\ntitle: Series\n---\n" };
+
+  it("may leave out its body, and span folders", () => {
+    const { entries, errors, warnings } = readArticleFiles([article("a"), article("b"), index, series("basics", ["b", "a"])]);
+    expect(errors).toEqual([]);
+    expect(warnings).toEqual([]);
+    expect(entries.find((entry) => entry.kind === "series")).toMatchObject({ path: "series/basics", hasBody: false, meta: { articles: ["b", "a"] } });
+    expect(readArticleFiles([article("a"), series("basics", ["a"])]).warnings).toEqual(["articles/series/: has no index.mdx — the folder is titled by its path"]);
+  });
+
+  it("refuses an article that is not there, one in two series, the start page, a folder in series/ and an article at its address", () => {
+    const { errors } = readArticleFiles([
+      article("a"), article("b", "redirectFrom: [series/one]\n"), article("start"), article("series"), index,
+      series("one", ["a", "gone", "start"]), series("two", ["b", "a"]), series("deep/three", ["b"]),
+    ]);
+    expect(errors.sort()).toEqual([
+      "articles/b.mdx: redirectFrom series/one is a page of its own",
+      "articles/series.mdx: series is the address of the Blog's series — name the article something else",
+      "articles/series/deep/three.mdx: a series is a file directly in series/, which holds no folders",
+      "articles/series/one.mdx: articles lists gone, which is no article",
+      "articles/series/one.mdx: articles lists start, the site's start page, which is not in the Blog",
+      "articles/series/two.mdx: a is in articles/series/one.mdx already — an article is in one series",
+      "articles/series/two.mdx: b is in articles/series/deep/three.mdx already — an article is in one series",
+    ].sort());
+  });
+
+  it("is published without its drafts, and not at all when they are all it has", () => {
+    const { entries } = readArticleFiles([
+      article("a"), article("soon", "draft: true\n"), article("later", "draft: true\n"), index,
+      series("mixed", ["soon", "a"]), series("waiting", ["later"]),
+      { name: "series/waiting.he.mdx", text: "---\ntitle: ממתינה\nsummary: ס\n---\n" },
+    ]);
+    const published = publishedEntries(entries);
+    expect(published.map((entry) => entry.file)).toEqual(["a", "series/index", "series/mixed"]);
+    expect(published.find((entry) => entry.kind === "series")?.meta.articles).toEqual(["a"]);
   });
 });
 

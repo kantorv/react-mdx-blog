@@ -46,6 +46,15 @@ describe("blogPageMeta", () => {
     expect(root.description).toMatch(/^The Blog of this app/);
   });
 
+  it("describes a series, and the page listing them", () => {
+    expect(blogPageMeta("series/your-first-article", "he")).toEqual({
+      kind: "series", path: "series/your-first-article", title: "המאמר הראשון שלכם",
+      description: "ממבט ראשון על האתר ועד מאמר משלכם, עם הרכיבים והתרשימים שלו.",
+      image: "series/your-first-article.png", imageAlt: expect.stringMatching(/^ארבעה עמודים/), languages: expect.arrayContaining(["en", "he"]),
+    });
+    expect(blogPageMeta("series", "en")).toMatchObject({ kind: "series", path: "series", title: "Series", description: "Articles meant to be read in order, one after the other." });
+  });
+
   it("gives an old address its article's canonical path, and nothing for a missing one", () => {
     expect(blogPageMeta("writing-an-article/draft", "en")).toEqual({ kind: "redirect", path: "writing-an-article/a-draft", title: "A draft", languages: ["en"] });
     expect(blogPageMeta("nowhere", "en")).toEqual({ kind: "missing", path: "nowhere", languages: [] });

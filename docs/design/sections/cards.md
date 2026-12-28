@@ -54,3 +54,20 @@ squares.
   (`-open`).
 - **Variations** — Home's cards in a medium grid; with a description, as a
   button.
+
+## MediaCard
+
+- **Purpose** — a piece of content as a blog's card: a picture on top (1.91 : 1,
+  a share image's shape, cropped to fill) or, without one, an icon on a band
+  tinted in the primary colour so a grid stays even; then a small line (a
+  category), the title (two lines at most), a description (three), and a foot
+  of meta and labels pushed to the bottom. The whole card is one action area
+  named by its **title alone** (`aria-labelledby`), so a reader hears one link
+  per card; labels in the foot are therefore not links.
+- **Props** — `title` (required: the heading and the action's name),
+  `description?`, `eyebrow?`, `image?: { src, alt }`, `icon?` (the band's),
+  `meta?`, `tags?`, `onClick?` / `link?`, `titleComponent?` (`"h3"` by default;
+  `"h2"`, `"h4"`, `"p"`), `testId` (`-open`, `-image`, `-band`).
+- **Variations** — a blog's grid, pictures and the band; Hebrew, as a button;
+  title only.
+

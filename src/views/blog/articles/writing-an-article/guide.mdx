@@ -38,7 +38,7 @@ tags: [start]
 | `title` | yes | yes | The page's heading, its title in the browser, its row in the sidebar, its card |
 | `summary` | yes, for an article | yes | One line under the title on the index pages |
 | `description` | no | yes | The page's description for search and sharing; without one, the summary |
-| `image`, `imageAlt` | no | yes | The picture a shared link shows (section 6) and what it shows, in words |
+| `image`, `imageAlt` | no | yes | The picture a shared link and the article's card show (section 6), and what it shows, in words |
 | `order` | no | no | Pins the article to the top of its folder, lowest first; a folder's place among its siblings |
 | `date` | no | no | The day it is published, `YYYY-MM-DD`. Unpinned articles follow, newest first |
 | `updated` | no | no | The day it last changed in substance |
@@ -57,6 +57,28 @@ Its body may wait: a translation with frontmatter alone shows its Hebrew title o
 ## 4. Folders
 
 A folder is a directory. Its `index.mdx` names it — `title`, `summary`, and `order` among its sibling folders — and whatever it says below its frontmatter introduces the folder on its own page; `index.he.mdx` translates it. A folder is a page of its own: `/blog/getting-started` lists what is in it, and so does its row in the sidebar. The Blog's own `index.mdx`, at the top of `articles/`, introduces the Blog.
+
+### Series
+
+A series is a set of articles to read in order. They stay where they are, in one folder or in several, and the series is a file of its own, `src/views/blog/articles/series/<name>.mdx`, that lists them:
+
+```mdx
+---
+title: Your first article
+summary: From a first look at the site to an article of your own.
+articles:
+  - getting-started/first-steps
+  - writing-an-article/guide
+---
+
+An introduction, if it needs one.
+```
+
+The order of the list is the order of the parts, so a part added in the middle is one more line. Each article then says which part it is under its title, lists the parts beside its text and ends with the one before and the one after. The series has a page, `/blog/series/<name>`, and `/blog/series` shows them all.
+
+These docs have two, both drawing on this folder: [Your first article](/blog/series/your-first-article), which this guide is part of, and [The tools for writing](/blog/series/writing-tools).
+
+A series takes a folder's keys as well: `description`, `order`, and `image` with `imageAlt`, a PNG or JPEG beside its file that is the picture on its card and the one a shared link shows (section 6). The file `<name>.he.mdx` translates it, without the list. An article is in one series at most. A path that names no article, or an article listed in two series, stops the build. A draft in the list is left out of the built app like any other.
 
 ## 5. Headings, links and tables
 
@@ -80,7 +102,7 @@ import sample from "./sample-image.png";
 
 `alt` is required: what the picture shows, for a reader who cannot see it (`alt=""` for a decorative one). The image is built with the article and loaded only when it comes into view.
 
-The **share image** is different: the picture a link to the article shows elsewhere. It is the frontmatter's `image`, a PNG or JPEG beside the file, named from it (`./cover.png`), 1200 × 630, with `imageAlt`. Without one, an article shares its folder's, then the Blog's. The build checks the file is there.
+The **share image** is different: the picture a link to the article shows elsewhere. It is the frontmatter's `image`, a PNG or JPEG beside the file, named from it (`./cover.png`), 1200 × 630, with `imageAlt`. Without one, an article shares its folder's, then the Blog's. The build checks the file is there. The article's own image is also the picture on top of its card in the card view and in `<NavCards>` and `<RecentArticles>`; without one, the card shows a tinted band.
 
 ## 7. What it may embed
 

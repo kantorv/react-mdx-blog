@@ -53,7 +53,7 @@ before remounting the screen. Pass `false` as soon as the work is saved.
 
 | Screen | Route | Shows |
 | --- | --- | --- |
-| `blog/BlogMain.tsx` → `BlogPage.tsx` | `/blog/*` | The Blog: a folder's index (list or cards), an article, a redirect (`blog.md` §3) |
+| `blog/BlogMain.tsx` → `BlogPage.tsx` | `/blog/*` | The Blog: a folder's index (list or cards), an article, a series, a redirect (`blog.md` §3) |
 | `home/HomeMain.tsx` | `/` | `ScreenHeader` and a card per top-level sidebar section, read off `navTree()` |
 | `settings/SettingsMain.tsx` | `/settings/:tab` | Settings → Appearance: the theme, the colour mode, the language |
 | `main/NotFoundMain.tsx` | `*` | The not-found page, inside the shell, `noindex` |

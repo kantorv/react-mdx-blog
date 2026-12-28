@@ -3,6 +3,7 @@ import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
 import { blogPageOf, blogPathOf, START_PAGE } from "./articles";
 import BlogArticle from "./BlogArticle";
 import BlogIndex from "./BlogIndex";
+import { BlogSeriesIndex, BlogSeriesPage } from "./BlogSeries";
 
 /** Every page of the Blog — what its one route, `/blog/*`, renders for the address. */
 export default function BlogPage() {
@@ -12,5 +13,7 @@ export default function BlogPage() {
   if (path === START_PAGE_PATH && START_PAGE !== undefined) return <Navigate to={{ pathname: "/", search, hash }} replace />;
   const page = blogPageOf(path);
   if (page.kind === "redirect") return <Navigate to={{ pathname: `/blog/${page.to.path}`, search, hash }} replace />;
+  if (page.kind === "series") return <BlogSeriesPage series={page.series} />;
+  if (page.kind === "series-index") return <BlogSeriesIndex folder={page.folder} />;
   return page.kind === "folder" ? <BlogIndex /> : <BlogArticle />;
 }

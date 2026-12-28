@@ -16,8 +16,10 @@ import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import { useShellCompact } from "../main/shellCompact";
 import ArticleBody from "./ArticleBody";
 import { ArticleHeader } from "./ArticleHeader";
-import type { BlogArticleEntry } from "./articles";
+import { SeriesLine, SeriesNav } from "./articleSeries";
+import { blogSeriesOf, type BlogArticleEntry } from "./articles";
 import { folderSiblingsOf } from "./folderSiblings";
+import { seriesPartsOf } from "./seriesParts";
 
 /** The "On this page" drawer's id — its toggle's `aria-controls`. */
 export const ARTICLE_SECTIONS_ID = "blog-article-sections";
@@ -30,7 +32,9 @@ export const ARTICLE_SECTIONS_ID = "blog-article-sections";
  * Draft chip, its dates); then the MDX document beside its sections — the
  * design system's `DocumentSections`, a drawer at the inline end, open by
  * default on a wide window, with the folder's other articles under the
- * sections (`folderSiblingsOf`).
+ * sections (`folderSiblingsOf`). In a series, a line under the title says
+ * which part it is, the panel lists the series' parts instead, and the parts
+ * before and after it close the document (`articleSeries.tsx`, `seriesParts.tsx`).
  */
 export default function ArticlePage({
   article,
@@ -58,7 +62,9 @@ export default function ArticlePage({
   const [openOverride, setOpenOverride] = useState<boolean | null>(null);
   const sectionsOpen = openOverride ?? !compact;
   const [sectionCount, setSectionCount] = useState(0);
-  const siblings = article === undefined ? undefined : folderSiblingsOf(article, language);
+  const found = article === undefined ? undefined : blogSeriesOf(article.path);
+  const inSeries = found === undefined ? undefined : { ...found, language };
+  const related = inSeries !== undefined ? seriesPartsOf(inSeries) : article === undefined ? undefined : folderSiblingsOf(article, language);
   return (
     <Box data-testid={testId}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -76,7 +82,7 @@ export default function ArticlePage({
             <EditNoteRoundedIcon fontSize="small" />
           </IconAction>
         )}
-        {article !== undefined && (sectionCount > 0 || siblings !== undefined) && (
+        {article !== undefined && (sectionCount > 0 || related !== undefined) && (
           <Button
             size="small"
             variant={sectionsOpen ? "contained" : "outlined"}
@@ -99,6 +105,7 @@ export default function ArticlePage({
         ) : (
           <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} />
         )}
+        {inSeries !== undefined && <SeriesLine {...inSeries} />}
       </Box>
       {article === undefined ? (
         <Typography color="text.secondary" data-testid="blog-article-missing">
@@ -106,8 +113,11 @@ export default function ArticlePage({
         </Typography>
       ) : (
         <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
-          <Box ref={bodyRef} sx={{ flexGrow: 1, minWidth: 0 }}>
-            <ArticleBody path={article.path} language={language} />
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Box ref={bodyRef}>
+              <ArticleBody path={article.path} language={language} />
+            </Box>
+            {inSeries !== undefined && <SeriesNav {...inSeries} />}
           </Box>
           <DocumentSections
             containerRef={bodyRef}
@@ -116,7 +126,7 @@ export default function ArticlePage({
             onOpenChange={setOpenOverride}
             onCountChange={setSectionCount}
             compact={compact}
-            related={siblings}
+            related={related}
             labels={{
               title: t("blog.onThisPage"),
               sections: t("blog.sections"),

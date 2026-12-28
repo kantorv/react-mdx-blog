@@ -28,7 +28,7 @@ A writer's tool for the Blog's articles (`src/views/blog/articles/`), in the bro
   column; `PreviewBoundary` contains a component that throws). Code / split / preview toggle; the panes scroll
   together (`scrollSync.ts` + `useScrollSync.ts`, a zero-height `SourceLineMarker` before each top-level block);
   Content and Metadata tabs (`MetadataPane` + `metadataYaml.ts`: a form or the raw YAML over the one text, checked by
-  `articleFrontmatter`'s validator, comments and unknown keys kept; the preview draws `ArticleHeader` from it).
+  `articleFrontmatter`'s validator, comments and unknown keys kept; a series' `articles` picked from the Blog's paths, written a line each; the preview draws `ArticleHeader` from it).
   **Save** / **Save as** (`SaveArticleDialog`: a folder in a `TreeView`, or a new sub-folder made with a stub
   `index.mdx`; refused where the files the article reads — its share `image`, its image imports — would not be
   beside it), **Delete article** (`DeleteArticleDialog`: its translations with it, the images it imports if ticked),

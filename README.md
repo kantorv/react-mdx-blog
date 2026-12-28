@@ -20,6 +20,8 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
   diagrams, "On this page", and embeds an article writes by name (`MDX_EMBEDS`: images, rows, callouts — note, tip,
   warning, danger — and cards of articles). How to write one is itself an
   article (`/blog/writing-an-article/guide`).
+- **Series**: articles to read in order, across folders. One file, `articles/series/<name>.mdx`, lists them; each
+  article then shows its part, the whole list and the previous and next parts, and `/blog/series` lists every series.
 - **Start page** at `/`: `articles/start.mdx`, an article like the others (sections, "On this page", a translation),
   listed in no index.
 - **Sidebar tree**: the docs alone — the Blog's folders and articles, generated from the files; each folder is a page
@@ -34,7 +36,7 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
   WCAG AA contrast by a test. A new one is `yarn theme:bootstrap <id>`.
 - **Languages**: English and Hebrew, the language in the URL (`/he/blog/...`), right-to-left mirroring. Adding one is
   a few compile-checked steps: the article *Adding a language* (`src/views/blog/articles/getting-started/languages.mdx`).
-- **Design system** (`src/design-system/`, `docs/design/`): the 55 components the Blog, the editor and the shell use —
+- **Design system** (`src/design-system/`, `docs/design/`): the 56 components the Blog, the editor and the shell use —
   dialogs, table parts and `DataTable`, form fields, navigation (`NavDrawer`, `NavRail`, `Breadcrumbs`), `TreeView`,
   the content kit (`CodeBlock`, `ProseTable`, `Figure`, `MarkdownText`, `MermaidDiagram`, `DocumentSections`) — each
   with tests, a doc and a live gallery at `/dev/design` in `yarn dev`.

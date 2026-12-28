@@ -3,7 +3,7 @@ import type { MDXContent } from "mdx/types";
 import { articles as manifest } from "virtual:blog-articles";
 
 import { supportedLanguages, type AppLanguage } from "../../languages";
-import { START_PAGE_PATH, type ArticleFrontmatter } from "../../lib/articleFrontmatter";
+import { SERIES_FOLDER, START_PAGE_PATH, type ArticleFrontmatter } from "../../lib/articleFrontmatter";
 import type { LocalizedText } from "../../lib/localizedText";
 
 /**
@@ -29,6 +29,10 @@ import type { LocalizedText } from "../../lib/localizedText";
  * - **Order**, in a folder: the articles with an `order` first, ascending;
  *   then the rest by `date`, newest first; then by title. Folders by `order`,
  *   then title.
+ * - **A series** is `articles/series/<name>.mdx`: articles read in an order,
+ *   whatever folders they sit in — its `articles` lists them. Its page is
+ *   `/blog/series/<name>`, and `/blog/series` lists every series
+ *   (`BLOG_SERIES`). An article is in one at most (`blogSeriesOf`).
  * - **A draft** is listed in `yarn dev`, marked, and is not in a production
  *   build at all.
  *
@@ -82,6 +86,20 @@ export type BlogArticleEntry = {
   languages: readonly AppLanguage[];
   /** Old paths that lead here. */
   redirectFrom?: readonly string[];
+};
+
+export type BlogSeries = {
+  /** `series/first-article` — the address under `/blog/`, and the file under `articles/`. */
+  path: string;
+  title: LocalizedText;
+  summary: LocalizedText;
+  description?: LocalizedText;
+  /** Its place among the series, ascending. */
+  order?: number;
+  image?: LocalizedText;
+  imageAlt?: LocalizedText;
+  /** Its articles, first part first; never empty. */
+  articles: readonly BlogArticleEntry[];
 };
 
 /* --- the manifest -------------------------------------------------- */
@@ -145,8 +163,8 @@ export const compareBlogArticles = (a: BlogArticleEntry, b: BlogArticleEntry): n
   return byEnglishTitle(a, b);
 };
 
-/** Folders by `order` (an unordered one after), then by title. */
-const compareBlogFolders = (a: BlogFolder, b: BlogFolder): number =>
+/** Folders — and series — by `order` (an unordered one after), then by title. */
+const compareBlogFolders = (a: Pick<BlogFolder, "title" | "order">, b: Pick<BlogFolder, "title" | "order">): number =>
   (a.order ?? Number.POSITIVE_INFINITY) - (b.order ?? Number.POSITIVE_INFINITY) || byEnglishTitle(a, b);
 
 /** An article's entry, from its files in every language. */
@@ -188,27 +206,30 @@ export const START_PAGE: BlogArticleEntry | undefined = (() => {
 /** Where an article is read: `/` for the start page, else `/blog/<path>`. */
 export const articleAddressOf = (path: string): string => (path === START_PAGE_PATH ? "/" : `/blog/${path}`);
 
-/** Every folder an article sits in, at every depth — named by its `index.mdx`, else by its path's last segment. */
+/** A folder's own words, from its `index.mdx`'s files. */
+const folderOf = (path: string, files: Map<AppLanguage, Entry>): BlogFolder => ({
+  path,
+  title: localized(files, "title")!,
+  summary: localized(files, "summary"),
+  description: localized(files, "description"),
+  order: englishOf(files).order,
+  image: imagesOf(files),
+  imageAlt: localized(files, "imageAlt"),
+});
+
+/** Every folder an article sits in, at every depth (the series' own aside) — named by its `index.mdx`, else by its path's last segment. */
 export const BLOG_FOLDERS: readonly BlogFolder[] = (() => {
   const paths = new Set<string>();
   for (const article of BLOG_ARTICLES) {
     const parts = parentOf(article.path).split("/").filter(Boolean);
     for (let depth = 1; depth <= parts.length; depth += 1) paths.add(parts.slice(0, depth).join("/"));
   }
-  for (const entry of manifest) if (entry.kind === "folder" && entry.path !== "") paths.add(entry.path);
+  for (const entry of manifest) if (entry.kind === "folder" && entry.path !== "" && entry.path !== SERIES_FOLDER) paths.add(entry.path);
   return [...paths]
     .map((path): BlogFolder => {
       const files = grouped.get(`folder:${path}`);
       if (files === undefined) return { path, title: { en: path.split("/").at(-1) ?? path } };
-      return {
-        path,
-        title: localized(files, "title")!,
-        summary: localized(files, "summary"),
-        description: localized(files, "description"),
-        order: englishOf(files).order,
-        image: imagesOf(files),
-        imageAlt: localized(files, "imageAlt"),
-      };
+      return folderOf(path, files);
     })
     .sort(compareBlogFolders);
 })();
@@ -216,15 +237,29 @@ export const BLOG_FOLDERS: readonly BlogFolder[] = (() => {
 /** The Blog's own folder — `articles/index.mdx`, its share image the top of every Blog page's walk up — or `undefined` without one. */
 export const BLOG_ROOT: BlogFolder | undefined = (() => {
   const files = grouped.get("folder:");
-  if (files === undefined || !files.has("en")) return undefined;
-  return {
-    path: "",
+  return files?.has("en") === true ? folderOf("", files) : undefined;
+})();
+
+/** **Every series**, by `order`, then title — each with its articles, in the order its file lists them. */
+export const BLOG_SERIES: readonly BlogSeries[] = [...grouped]
+  .filter(([key]) => key.startsWith("series:"))
+  .map(([, files]) => ({
+    path: files.get("en")!.path,
     title: localized(files, "title")!,
-    summary: localized(files, "summary"),
+    summary: localized(files, "summary")!,
     description: localized(files, "description"),
+    order: englishOf(files).order,
     image: imagesOf(files),
     imageAlt: localized(files, "imageAlt"),
-  };
+    articles: (englishOf(files).articles ?? []).flatMap((path) => BLOG_ARTICLES.filter((article) => article.path === path)),
+  }))
+  .sort(compareBlogFolders);
+
+/** The page that lists the series, `/blog/series` — named by `series/index.mdx` — or `undefined` while there is no series. */
+export const BLOG_SERIES_INDEX: BlogFolder | undefined = (() => {
+  if (BLOG_SERIES.length === 0) return undefined;
+  const files = grouped.get(`folder:${SERIES_FOLDER}`);
+  return files === undefined ? { path: SERIES_FOLDER, title: { en: "Series" } } : folderOf(SERIES_FOLDER, files);
 })();
 
 /* --- the files ----------------------------------------------------- */
@@ -286,9 +321,12 @@ export const articleDocument = (path: string, language: AppLanguage) => document
 /** A folder's introduction — its `index.mdx`'s body (`""`, the Blog's own index) — or `undefined` for none. */
 export const folderDocument = (path: string, language: AppLanguage) => documentOf(`folder:${path}`, language);
 
-/** Loads the body a Blog path shows in `language` (an article's, or a folder's introduction) ahead of its render. */
+/** A series' introduction — its file's body — or `undefined` for none. */
+export const seriesDocument = (path: string, language: AppLanguage) => documentOf(`series:${path}`, language);
+
+/** Loads the body a Blog path shows in `language` (an article's, or a folder's or a series' introduction) ahead of its render. */
 export const preloadBlogDocuments = (path: string, language: AppLanguage): Promise<unknown> =>
-  Promise.all([articleDocument(path, language)?.preload(), folderDocument(path, language)?.preload()]);
+  Promise.all([articleDocument, folderDocument, seriesDocument].map((documentAt) => documentAt(path, language)?.preload()));
 
 /* --- the tree ------------------------------------------------------ */
 
@@ -302,6 +340,18 @@ export const findArticleEntry = (path: string): BlogArticleEntry | undefined =>
 export const findBlogFolder = (path: string): BlogFolder | undefined =>
   BLOG_FOLDERS.find((folder) => folder.path === path);
 
+export const findBlogSeries = (path: string): BlogSeries | undefined =>
+  BLOG_SERIES.find((series) => series.path === path);
+
+/** The series an article is in, and which part of it (from 0) — or `undefined`. */
+export const blogSeriesOf = (path: string): { series: BlogSeries; index: number } | undefined => {
+  for (const series of BLOG_SERIES) {
+    const index = series.articles.findIndex((article) => article.path === path);
+    if (index !== -1) return { series, index };
+  }
+  return undefined;
+};
+
 /** The article an old address leads to (its `redirectFrom`), or `undefined`. */
 export const findBlogRedirect = (path: string): BlogArticleEntry | undefined =>
   BLOG_ARTICLES.find((article) => article.redirectFrom?.includes(path) === true);
@@ -310,6 +360,8 @@ export const findBlogRedirect = (path: string): BlogArticleEntry | undefined =>
 export type BlogPage =
   | { kind: "article"; article: BlogArticleEntry }
   | { kind: "folder"; folder: BlogFolder | undefined }
+  | { kind: "series"; series: BlogSeries }
+  | { kind: "series-index"; folder: BlogFolder }
   | { kind: "redirect"; to: BlogArticleEntry }
   | { kind: "missing" };
 
@@ -319,6 +371,9 @@ export const blogPageOf = (path: string): BlogPage => {
   if (path === "") return { kind: "folder", folder: undefined };
   const folder = findBlogFolder(path);
   if (folder !== undefined) return { kind: "folder", folder };
+  const series = findBlogSeries(path);
+  if (series !== undefined) return { kind: "series", series };
+  if (path === SERIES_FOLDER && BLOG_SERIES_INDEX !== undefined) return { kind: "series-index", folder: BLOG_SERIES_INDEX };
   const to = findBlogRedirect(path);
   return to === undefined ? { kind: "missing" } : { kind: "redirect", to };
 };

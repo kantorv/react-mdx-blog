@@ -48,7 +48,8 @@ What ships:
   in folders, English and Hebrew; frontmatter checked at build (a bad file fails it, named), metadata eager and each
   body its own chunk, drafts in `yarn dev` only (`yarn check:blog-build` proves it on `dist/`). One route, `/blog/*`;
   the sidebar's Blog folder, its index pages (a list or cards) and each article's page (sections drawer, mermaid,
-  images) are read off the files.
+  images) are read off the files. A **series** (`articles/series/<name>.mdx`) lists articles in reading order, whatever
+  their folders: `/blog/series`, and part N of M with previous / next on each article.
 - **The MDX editor** (dev-only — [`mdx-editor.md`](.claude/rules/mdx-editor.md)): `yarn mdx-editor` adds
   *Development → Articles (MDX editor)*: the articles on disk as a tree, an article's MDX beside its live preview
   (scroll sync, line/column errors, frontmatter as a form), components and images inserted by form, Save / Save as /
@@ -65,7 +66,7 @@ What ships:
 - **Themes:** default, high contrast and console, each light and dark, picked in Settings → Appearance and checked for
   WCAG AA contrast by a test. A new one is `yarn theme:bootstrap <id>` (its file, registry entry and both catalog
   names).
-- **Design system** (`src/design-system/`, [`docs/design/README.md`](docs/design/README.md)): 50 base components in 12
+- **Design system** (`src/design-system/`, [`docs/design/README.md`](docs/design/README.md)): 51 base components in 12
   sections (dialogs, tables, forms, autocompletes, feedback, toolbars, navigation, tabs, menus, lists, cards, content)
   and 5 patterns in 3 (`DataTable`; `TreeView`; `MarkdownText`, `MermaidDiagram`, `DocumentSections`), each with its
   tests, gallery demos and doc. The **gallery** (`/dev/design`, dev-only, the sidebar's *Development* folder) shows
@@ -91,7 +92,8 @@ What ships:
    `SIDEBAR_STORAGE_KEY` (`app.sidebar`, `src/views/main/sidebarState.ts`) and the Blog's `VIEW_KEY`
    (`app.blog.view`, `src/views/blog/BlogIndex.tsx`).
 4. Write the docs: replace the start page (`start.mdx`, `start.he.mdx`) and the sample articles in
-   `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file) with the project's own —
+   `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file, the two sample
+   series in `series/`) with the project's own —
    by hand or in `yarn mdx-editor`. Keep
    `writing-an-article/` (the guides and the draft fixture the dist check needs) or move it, and update the tests that
    name the sample articles and the start page (`blog.md` §7, `Layout.test.tsx` "the home page"). An embed the docs

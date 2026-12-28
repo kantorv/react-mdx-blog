@@ -38,6 +38,8 @@ const en = {
     },
     /** A Blog article's row: its own title is shown; this names the kind. */
     blogArticle: "Article",
+    /** The page listing the Blog's series: its own title is shown; this names the kind. */
+    blogSeries: "Series",
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
@@ -104,6 +106,15 @@ const en = {
     published: "Published {{date}}",
     updated: "Updated {{date}}",
     view: { label: "View", list: "List", cards: "Cards" },
+    /** An article in a series, and the series' own pages. */
+    series: {
+      /** Before the series' name, a link. */
+      of: "Series:",
+      part: "Part {{part}} of {{total}}",
+      previous: "Previous part",
+      next: "Next part",
+      parts: "In this series",
+    },
     lobby: {
       caption: "Every folder and article",
       hint: "Sort by a column from its header; open or close a folder with its arrow or its row.",

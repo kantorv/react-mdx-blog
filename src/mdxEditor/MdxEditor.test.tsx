@@ -327,6 +327,21 @@ describe("the MDX editor's Metadata", () => {
     expect(screen.getByTestId("mdx-editor-meta-english")).toHaveTextContent("From the English file: order 10 · date 2026-11-28 · tags start, shell.");
   });
 
+  it("gives a series its articles, picked from the Blog's, and none of an article's own keys", async () => {
+    const user = userEvent.setup();
+    mount("/dev/mdx-editor/edit?article=series%2Fyour-first-article");
+    await screen.findByText("Opened series/your-first-article.mdx.");
+    await user.click(metadataTab());
+    expect(screen.queryByTestId("mdx-editor-meta-date")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("mdx-editor-meta-issues")).not.toBeInTheDocument();
+    const articles = screen.getByTestId("mdx-editor-meta-articles");
+    expect(articles).toHaveTextContent("writing-an-article/guide");
+    await user.click(within(articles).getByRole("combobox"));
+    await user.click(await screen.findByRole("option", { name: "getting-started/languages" }));
+    await user.click(screen.getByRole("button", { name: "YAML" }));
+    expect((screen.getByRole("textbox", { name: "Metadata YAML" }) as HTMLTextAreaElement).value).toMatch(/articles:\n( {2}- .+\n){4} {2}- getting-started\/languages\n/);
+  });
+
   it("offers to move a --- block pasted into Content into Metadata", async () => {
     const user = userEvent.setup();
     vi.spyOn(window, "confirm").mockReturnValue(true);

@@ -53,6 +53,9 @@ to need typed columns, built as `blog.md` §4 lists.)
 
 ## Done
 
+- Series (T30, 2026-12-28): `articles/series/<name>.mdx` lists its articles in order; one series per article (the user).
+  `blog.md` §1 and §3; how to write one, the author guide's "Series". Left out, for when a site asks: a part's
+  "Part N" on its card, and series in the Blog list's search.
 - D01–D06 and T01–T04, T07–T10, T12, T13 in `kanban.jsonl`, each with its result.
 - Languages (T13): every place a language needs something is a `Record<AppLanguage, …>` (catalogs in `i18n.ts`,
   `language` names in `en.ts`, `MUI_LOCALES` in `AppThemeWithLang.tsx`, `OG_LOCALES`), so adding one to

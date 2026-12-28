@@ -16,6 +16,9 @@ src/views/blog/articles/
     <slug>.mdx                     an article, English: frontmatter and the document
     <slug>.he.mdx                  its Hebrew version: text keys, and a body or none
     <name>.png                     an image it imports
+  series/
+    index.mdx, index.he.mdx        the name and introduction of the page listing the series
+    <name>.mdx, <name>.he.mdx      a series (kind "series"): its words, and its articles in order
 ```
 
 ## 1. Files and addresses
@@ -41,8 +44,11 @@ The schema is `src/lib/articleFrontmatter.ts`; the build fails on a violation, n
 | `tags` | list of strings | no | English articles only |
 | `draft` | boolean | no | English articles only |
 | `redirectFrom` | list of Blog paths, no leading slash | no | English articles only |
+| `articles` | list of article paths, in reading order | a series | the English file of a series only |
 
-A translation repeating a structural key (`order`, `date`, `updated`, `tags`, `draft`, `redirectFrom`) fails the build. Quote a YAML value that contains a colon.
+A translation repeating a structural key (`order`, `date`, `updated`, `tags`, `draft`, `redirectFrom`, `articles`) fails the build. Quote a YAML value that contains a colon.
+
+A **series** (`series/<name>.mdx`, at `/blog/series/<name>`) needs `title`, `summary` and `articles`, and may have `description`, `order`, `image` and a body. Every path must be an article that exists, each in one series at most; `start` and folders are refused. When you move or delete an article, update the series that lists it: `grep -rn "<path>" src/views/blog/articles/series`. `series` is a reserved name at the root of `articles/`, and it holds no folders.
 
 ## 3. The body
 

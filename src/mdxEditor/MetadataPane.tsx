@@ -17,7 +17,7 @@ import {
   type FrontmatterIssue,
   type FrontmatterKey,
 } from "../lib/articleFrontmatter";
-import type { BlogArticleEntry } from "../views/blog/articles";
+import { BLOG_ARTICLES, type BlogArticleEntry } from "../views/blog/articles";
 import { setMetadataKey, type MetadataValue } from "./metadataYaml";
 
 type MetadataPaneProps = {
@@ -44,6 +44,7 @@ const FIELDS: Record<FrontmatterKey, { label: string; control: "text" | "lines" 
   image: { label: "Share image", control: "text", hint: "A PNG or JPEG beside the file, 1200 × 630 — ./cover.png. Empty: the nearest folder's." },
   imageAlt: { label: "Share image's words", control: "text", hint: "What the image shows — required with an image." },
   redirectFrom: { label: "Old addresses", control: "list", hint: "Paths under /blog/ that lead here — guides/old-name." },
+  articles: { label: "Articles, in reading order", control: "list", hint: "Pick the first part first. To reorder, use the YAML view." },
 };
 
 /** What the English file says of an article, for a translation's read-only line. */
@@ -69,7 +70,7 @@ const englishLine = (article: BlogArticleEntry): string =>
  * What the form offers follows the file: an article's English file every
  * key; a translation its own words only, the English file's `order`, `date`
  * and the rest shown beside them; a folder's `index` its name, summary,
- * description, order and share image.
+ * description, order and share image; a series the same and its articles.
  */
 export function MetadataPane({ yaml, onChange, kind, language, english }: MetadataPaneProps) {
   const [view, setView] = useState<"form" | "yaml">("form");
@@ -98,7 +99,7 @@ export function MetadataPane({ yaml, onChange, kind, language, english }: Metada
             label={label}
             value={Array.isArray(value) ? value.map(String) : []}
             onChange={(next) => set(key, next)}
-            options={[]}
+            options={key === "articles" ? BLOG_ARTICLES.map((article) => article.path) : []}
             placeholder={hint}
             testId={testId}
           />
@@ -120,7 +121,7 @@ export function MetadataPane({ yaml, onChange, kind, language, english }: Metada
         return (
           <TextInputField
             key={key}
-            label={key === "title" || (key === "summary" && kind === "article") ? `${label} (required)` : label}
+            label={key === "title" || (key === "summary" && kind !== "folder") ? `${label} (required)` : label}
             type={control === "date" ? "date" : "text"}
             multiline={control === "lines"}
             dir={control === "date" ? "ltr" : "auto"}
@@ -142,7 +143,7 @@ export function MetadataPane({ yaml, onChange, kind, language, english }: Metada
     <Box data-testid="mdx-editor-metadata" sx={{ display: "flex", flexDirection: "column", gap: 1.5, minHeight: 0, flex: 1 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>
-          {kind === "folder" ? "A folder's index" : language === "en" ? "An article" : `A translation (${language})`} — checked as the build checks it.
+          {kind === "folder" ? "A folder's index" : language === "en" ? (kind === "series" ? "A series" : "An article") : `A translation (${language})`} — checked as the build checks it.
         </Typography>
         <ViewToggle
           value={shown}
