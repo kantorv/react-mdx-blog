@@ -10,15 +10,18 @@ import FormatListBulletedRoundedIcon from "@mui/icons-material/FormatListBullete
 import { IconAction } from "../../design-system/components/toolbars";
 import { DocumentSections } from "../../design-system/patterns/content";
 import { asAppLanguage } from "../../i18n";
+import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
 import { localizedTextOf } from "../../lib/localizedText";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import { useShellCompact } from "../main/shellCompact";
 import ArticleBody from "./ArticleBody";
 import { ArticleHeader } from "./ArticleHeader";
-import { SeriesLine, SeriesNav } from "./articleSeries";
+import { ArticleNav } from "./ArticleNav";
+import { SeriesLine } from "./articleSeries";
 import { blogSeriesOf, type BlogArticleEntry } from "./articles";
 import { folderSiblingsOf } from "./folderSiblings";
+import { PageCover } from "./PageCover";
 import { seriesPartsOf } from "./seriesParts";
 
 /** The "On this page" drawer's id — its toggle's `aria-controls`. */
@@ -33,8 +36,9 @@ export const ARTICLE_SECTIONS_ID = "blog-article-sections";
  * design system's `DocumentSections`, a drawer at the inline end, open by
  * default on a wide window, with the folder's other articles under the
  * sections (`folderSiblingsOf`). In a series, a line under the title says
- * which part it is, the panel lists the series' parts instead, and the parts
- * before and after it close the document (`articleSeries.tsx`, `seriesParts.tsx`).
+ * which part it is and the panel lists the series' parts instead
+ * (`articleSeries.tsx`, `seriesParts.tsx`). Its own cover opens the document
+ * (`PageCover`), and the articles before and after it close it (`ArticleNav`).
  */
 export default function ArticlePage({
   article,
@@ -103,7 +107,8 @@ export default function ArticlePage({
             {t("blog.missingTitle")}
           </Typography>
         ) : (
-          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} tags={article.tags} />
+          // The start page is none of the Blog's articles, so no tag's page lists it.
+          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} tags={article.path === START_PAGE_PATH ? undefined : article.tags} />
         )}
         {inSeries !== undefined && <SeriesLine {...inSeries} />}
       </Box>
@@ -114,10 +119,11 @@ export default function ArticlePage({
       ) : (
         <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <PageCover of={article} language={language} testId="article-cover" sx={{ mb: 3 }} />
             <Box ref={bodyRef}>
               <ArticleBody path={article.path} language={language} />
             </Box>
-            {inSeries !== undefined && <SeriesNav {...inSeries} />}
+            <ArticleNav article={article} language={language} />
           </Box>
           <DocumentSections
             containerRef={bodyRef}

@@ -72,7 +72,7 @@ yarn check:static-build                                         holds dist/ to i
 - **Which pages: `staticPagePaths()` in `src/staticPages.ts`, the one list** — `STATIC_PAGE_SOURCES`, each a function
   returning unprefixed app paths: `["/"]` (the start page, `articles/start.mdx`, pre-rendered with its body through
   `startRoutePreload`), then `blogStaticPaths` (`views/blog/blogStaticPages.ts`: the
-  index, every folder, every series and their list, every published article). **A page joins with one line there**: a path, or its module's own
+  index, every folder, every series and every tag with their lists, every published article). **A page joins with one line there**: a path, or its module's own
   function (which may return `[]` when the build turns its feature off). Each path is written
   in every language. Only pages that are the same for every reader: never a record of the reader's, a form, a
   screen that reads `localStorage` to decide what it is. `staticPages.test.ts` holds each path to a real route.
@@ -88,6 +88,8 @@ yarn check:static-build                                         holds dist/ to i
   `404.html` is a copy of it. Never use a rendered page as a fallback.
 - **`sitemap.xml` and `robots.txt`** only with `VITE_SITE_URL`: every page that is its own canonical, with its
   alternates and `lastmod` (an article's `updated`/`date`).
+- **`rss.xml`** per language (`/he/rss.xml`), also only with `VITE_SITE_URL`: `views/blog/blogFeed.ts`. The pre-render
+  adds each page's `<link rel="alternate" type="application/rss+xml">` itself, unmarked, so the app leaves it in place.
 - **The Blog's old addresses** (`redirectFrom`, `blogRedirects()`): a refresh page at each (`<meta http-equiv=refresh>`
   and the canonical); on `swa`, real 301s instead.
 - **A page that fails to render, or a part that fell back to the browser, fails the build** — in practice a

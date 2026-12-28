@@ -55,7 +55,9 @@ describe("the Blog's index", () => {
     expect(await screen.findByText(/Every page here is a file in the repository/)).toBeInTheDocument();
     const folders = within(screen.getByTestId("blog-folders")).getAllByRole("link");
     expect(folders.map((c) => c.getAttribute("href"))).toEqual(["/blog/getting-started", "/blog/writing-an-article"]);
-    expect(screen.getByRole("link", { name: "Open Writing an article" })).toHaveAttribute("href", "/blog/writing-an-article");
+    expect(within(screen.getByTestId("blog-folders")).getByRole("link", { name: "Writing an article" })).toHaveAttribute("href", "/blog/writing-an-article");
+    // Each folder's own cover.
+    expect(within(screen.getByTestId("blog-folders")).getAllByRole("img").map((img) => img.getAttribute("alt"))).toEqual([expect.stringMatching(/start button/), expect.stringMatching(/pencil/)]);
   });
 
   it("opens a folder: the trail back and its articles, the draft marked", () => {
@@ -89,6 +91,20 @@ describe("the Blog's index", () => {
     expect(within(plain).queryByRole("img")).toBeNull();
   });
 
+  it("links its language's RSS feed where the site's address is known, and only on the Blog's own page", async () => {
+    const { unmount } = renderAt("/blog", "index");
+    expect(screen.queryByTestId("blog-feed")).toBeNull();
+    unmount();
+    vi.stubEnv("VITE_SITE_URL", "https://example.org");
+    await i18n.changeLanguage("he");
+    const blog = renderAt("/blog", "index");
+    expect(screen.getByRole("link", { name: "פיד RSS" })).toHaveAttribute("href", "/he/rss.xml");
+    blog.unmount();
+    renderAt("/blog/getting-started", "index");
+    expect(screen.queryByTestId("blog-feed")).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
   it("ends with the Blog's series, as rows in the list and cards in the grid — a folder's page does not", () => {
     const { unmount } = renderAt("/blog?view=cards", "index");
     expect(screen.getByTestId("blog-index-series")).toHaveAttribute("data-size", "comfortable");
@@ -119,7 +135,7 @@ describe("the Blog's index", () => {
     await i18n.changeLanguage("he");
     renderAt("/blog?view=cards", "index");
     expect(screen.getByRole("heading", { level: 1, name: "בלוג" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "פתיחת כתיבת מאמר" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "כתיבת מאמר" })).toBeInTheDocument();
     expect(await screen.findByText(/כל עמוד כאן הוא קובץ במאגר/)).toBeInTheDocument();
   });
 });
@@ -188,9 +204,9 @@ describe("a Blog article", () => {
     const { container } = renderAt(GUIDE, "article");
     expect(screen.getByRole("heading", { level: 1, name: "The author guide" })).toBeInTheDocument();
     expect(screen.getByTestId("article-dates")).toHaveTextContent("Published Nov 28, 2026");
-    // Its tags, each a search of the Blog's list.
+    // Its tags, each a link to its own page.
     const tags = within(screen.getByRole("list", { name: "Tags" })).getAllByRole("link");
-    expect(tags.map((tag) => [tag.textContent, tag.getAttribute("href")])).toEqual(["blog", "mdx", "guide"].map((tag) => [`#${tag}`, `/blog?view=list&q=${tag}`]));
+    expect(tags.map((tag) => [tag.textContent, tag.getAttribute("href")])).toEqual(["blog", "mdx", "guide"].map((tag) => [`#${tag}`, `/blog/tags/${tag}`]));
     expect(await screen.findByRole("heading", { level: 2, name: "2. The frontmatter" })).toBeInTheDocument();
     expect(screen.getAllByRole("table").length).toBeGreaterThanOrEqual(2);
     expect(container.querySelector("pre")).toHaveTextContent("title: My topic");
@@ -200,17 +216,35 @@ describe("a Blog article", () => {
     await expectNoAxeViolations(container);
   });
 
-  it("embeds an image beside it, named, with its caption, and draws a mermaid fence as a diagram", async () => {
+  it("embeds an image beside it, named, with its caption", async () => {
+    renderAt(GUIDE, "article");
+    const picture = await screen.findByRole("img", { name: /A small sketch of the app's window/ });
+    expect(picture.getAttribute("src")).toMatch(/sample-image.*\.png/);
+    expect(screen.getByTestId("article-image-caption")).toHaveTextContent("An image beside the article");
+  });
+
+  it("opens with its own cover, once, and draws a mermaid fence as a diagram", async () => {
     const { container } = renderAt(FIRST_STEPS, "article");
     expect(screen.getByRole("heading", { level: 1, name: "First steps" })).toBeInTheDocument();
-    const picture = await screen.findByRole("img", { name: /A sketch of the app's window: a blue header/ });
-    expect(picture.getAttribute("src")).toMatch(/cover.*\.png/);
-    expect(screen.getByTestId("article-image-caption")).toHaveTextContent("The shell: the header, the sidebar, and the screen in the main area.");
+    expect(screen.getByTestId("article-cover")).toHaveAttribute("alt", expect.stringMatching(/^A sketch of the app's window/));
     await waitFor(() => expect(screen.getByTestId("article-diagram")).toHaveAttribute("data-state", "rendered"));
+    expect(container.querySelectorAll("img[src*=cover]")).toHaveLength(1);
     expect(screen.getByRole("img", { name: "How an article becomes a page" })).toBeInTheDocument();
     // A link into the app, written from the root, goes through the router.
     expect(screen.getByRole("link", { name: "Writing an article" })).toHaveAttribute("href", GUIDE);
     await expectNoAxeViolations(container);
+  });
+
+  it("has no cover without an image of its own, though its folder has one", () => {
+    renderAt(DRAFT, "article");
+    expect(screen.queryByTestId("article-cover")).toBeNull();
+  });
+
+  it("ends with the articles before and after it in its folder", () => {
+    renderAt(DRAFT, "article");
+    const nav = screen.getByRole("navigation", { name: "More in Writing an article" });
+    expect(within(nav).getByRole("link", { name: /Using the MDX editor.*Previous article/ })).toHaveAttribute("href", EDITOR_GUIDE);
+    expect(within(nav).getByRole("link", { name: /playbook.*Next article/ })).toHaveAttribute("href", AGENT_GUIDE);
   });
 
   it("shows its sections in a drawer, h3s nested under their h2", async () => {
@@ -306,16 +340,16 @@ describe("a series", () => {
 
   it("starts with no previous part and ends with no next one", () => {
     const { unmount } = renderPage(FIRST_STEPS);
-    expect(hrefs(screen.getByTestId("article-series-nav"))).toEqual([GUIDE]);
+    expect(hrefs(screen.getByTestId("article-nav"))).toEqual([GUIDE]);
     unmount();
     renderPage(DIAGRAMS);
-    expect(hrefs(screen.getByTestId("article-series-nav"))).toEqual([COMPONENTS]);
+    expect(hrefs(screen.getByTestId("article-nav"))).toEqual([COMPONENTS]);
   });
 
   it("is not on an article in none", () => {
     renderPage(DRAFT);
     expect(screen.queryByTestId("article-series")).toBeNull();
-    expect(screen.queryByTestId("article-series-nav")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: /^Series/ })).toBeNull();
   });
 
   it("has a page: the trail, its cover, its introduction and its articles in order, each with its own cover", async () => {
@@ -360,6 +394,38 @@ describe("a series", () => {
     expect(within(card).getByRole("img", { name: /^ארבעה עמודים/ }).getAttribute("src")).toMatch(/your-first-article.*\.png/);
     expect(card).toHaveTextContent("4 מאמרים");
     expect(within(screen.getByTestId("blog-series-cards")).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([SERIES, "/blog/series/writing-tools"]);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe("the Blog's tags", () => {
+  const renderPage = (path: string) =>
+    render(
+      <AppThemeWithLang>
+        <MemoryRouter initialEntries={[path]}>
+          <BlogPage />
+        </MemoryRouter>
+      </AppThemeWithLang>,
+    );
+
+  it("have a page each: its articles as a list or cards, with their covers", async () => {
+    const user = userEvent.setup();
+    const { container } = renderPage("/blog/tags/mdx");
+    expect(screen.getByRole("heading", { level: 1, name: "#mdx" })).toBeInTheDocument();
+    const listed = () => screen.getByTestId("blog-tag-articles");
+    expect(within(listed()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, TOUR, AGENT_GUIDE]);
+    expect(within(listed()).getAllByRole("img")).toHaveLength(5);
+    await user.click(screen.getByRole("button", { name: "Cards" }));
+    expect(listed()).toHaveAttribute("data-size", "comfortable");
+    expect(within(screen.getByTestId("blog-tag-crumbs")).getByRole("link", { name: "Tags" })).toHaveAttribute("href", "/blog/tags");
+    await expectNoAxeViolations(container);
+  });
+
+  it("are all on one page, each with its count", async () => {
+    const { container } = renderPage("/blog/tags");
+    const tags = within(screen.getByTestId("blog-tags"));
+    expect(tags.getByRole("link", { name: "#mdx (5)" })).toHaveAttribute("href", "/blog/tags/mdx");
+    expect(tags.getByRole("link", { name: "#shell (1)" })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 });

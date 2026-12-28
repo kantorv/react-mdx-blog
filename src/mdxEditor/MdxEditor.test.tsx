@@ -51,6 +51,7 @@ const mount = (entry = "/dev/mdx-editor/edit") =>
   );
 
 const FIRST_STEPS = "/dev/mdx-editor/edit?article=getting-started%2Ffirst-steps";
+const GUIDE = "/dev/mdx-editor/edit?article=writing-an-article%2Fguide";
 // Hidden from the accessibility tree too — behind an open dialog, which a section's test reads it through.
 const source = () => screen.getByRole("textbox", { name: "MDX source", hidden: true }) as HTMLTextAreaElement;
 const metadataTab = () => screen.getByRole("tab", { name: "Metadata" });
@@ -220,17 +221,17 @@ describe("the MDX editor", () => {
     await within(preview()).findByRole("heading", { name: "A draft of my own" });
     cleanup();
 
-    mount(FIRST_STEPS);
-    expect(await screen.findByTestId("mdx-editor-notice")).toHaveTextContent("Opened getting-started/first-steps.mdx.");
-    expect(source().value).toContain('import shell from "./cover.png";');
-    expect(source().value).not.toContain("---");
-    expect(screen.getByTestId("mdx-editor-editing")).toHaveTextContent("Editing getting-started/first-steps.mdx");
+    mount(GUIDE);
+    expect(await screen.findByTestId("mdx-editor-notice")).toHaveTextContent("Opened writing-an-article/guide.mdx.");
+    expect(source().value).toContain('import sample from "./sample-image.png";');
+    expect(source().value).not.toMatch(/^---/);
+    expect(screen.getByTestId("mdx-editor-editing")).toHaveTextContent("Editing writing-an-article/guide.mdx");
     expect(screen.getByTestId("mdx-editor-dirty")).toHaveTextContent("No changes");
     await waitFor(() => expect(screen.getByTestId("where")).toHaveTextContent(/^\/dev\/mdx-editor\/edit$/));
-    expect(await within(preview()).findByRole("heading", { name: "The shell" })).toBeInTheDocument();
-    expect(within(preview()).getByTestId("article-image-image")).toHaveAttribute("src", expect.stringContaining("cover.png"));
+    expect(await within(preview()).findByRole("heading", { name: "1. The file" })).toBeInTheDocument();
+    expect(within(preview()).getByTestId("article-image-image")).toHaveAttribute("src", expect.stringContaining("sample-image.png"));
     // The header drawn from the metadata, as the article's page draws it.
-    expect(within(within(preview()).getByTestId("mdx-editor-preview-header")).getByRole("heading", { name: "First steps" })).toBeInTheDocument();
+    expect(within(within(preview()).getByTestId("mdx-editor-preview-header")).getByRole("heading", { name: "The author guide" })).toBeInTheDocument();
     expect(screen.queryByTestId("mdx-editor-compile-error")).not.toBeInTheDocument();
   });
 
@@ -682,10 +683,10 @@ describe("the MDX editor's Images", () => {
 });
 
 describe("the MDX editor's Delete article", () => {
-  it("deletes the article with its translations, and the image it imports if ticked — the text kept, unsaved", async () => {
+  it("deletes the article with its translations, and its cover if ticked — the text kept, unsaved", async () => {
     const user = userEvent.setup();
     const service = stubService(
-      { "getting-started/first-steps.mdx": 'import shell from "./cover.png";', "getting-started/first-steps.he.mdx": "x", "getting-started/cover.png": "png" },
+      { "getting-started/first-steps.mdx": "x", "getting-started/first-steps.he.mdx": "x", "getting-started/cover.png": "png" },
       [{ path: "getting-started/first-steps.he.mdx", state: "new" }],
     );
     mount(FIRST_STEPS);

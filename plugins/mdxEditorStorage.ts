@@ -279,9 +279,10 @@ export const listFolders = (root: string): StorageFolder[] => {
 };
 
 /**
- * The articles that import a file — every `.mdx` under `root` with an
- * `import <name> from "<relative path>"` naming an image that, read from its
- * own folder, is `assetPath` (relative to `root`).
+ * The articles that use a file — every `.mdx` under `root` with an
+ * `import <name> from "<relative path>"`, or a cover (`image: <relative
+ * path>` in its frontmatter), that, read from its own folder, is `assetPath`
+ * (relative to `root`).
  */
 const importersOf = (root: string, assetPath: string): string[] => {
   const importers: string[] = [];
@@ -289,7 +290,9 @@ const importersOf = (root: string, assetPath: string): string[] => {
     for (const file of folder.files.filter((name) => name.endsWith(".mdx"))) {
       const path = folder.path === "" ? file : `${folder.path}/${file}`;
       const text = readFileSync(join(root, ...path.split("/")), "utf8");
-      for (const match of text.matchAll(/^\s*import\s+[A-Za-z_$][\w$]*\s+from\s+["']([^"'\n]+\.(?:png|jpe?g|webp|gif))(?:\?[a-z]+)?["']/gim)) {
+      const cover = /^---\r?\n(?:(?!---).*\r?\n)*?image:[ \t]*["']?([^"'\s]+)["']?[ \t]*\r?\n/.exec(text);
+      const imports = text.matchAll(/^\s*import\s+[A-Za-z_$][\w$]*\s+from\s+["']([^"'\n]+\.(?:png|jpe?g|webp|gif))(?:\?[a-z]+)?["']/gim);
+      for (const match of [...(cover === null ? [] : [cover]), ...imports]) {
         const parts = folder.path === "" ? [] : folder.path.split("/");
         for (const part of match[1].split("/")) {
           if (part === "." || part === "") continue;

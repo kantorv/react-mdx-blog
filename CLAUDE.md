@@ -49,7 +49,8 @@ What ships:
   body its own chunk, drafts in `yarn dev` only (`yarn check:blog-build` proves it on `dist/`). One route, `/blog/*`;
   the sidebar's Blog folder, its index pages (a list or cards) and each article's page (sections drawer, mermaid,
   images) are read off the files. A **series** (`articles/series/<name>.mdx`) lists articles in reading order, whatever
-  their folders: `/blog/series`, and part N of M with previous / next on each article.
+  their folders: `/blog/series`, and part N of M on each article. Articles, folders and series have covers (`image`); every page that lists shows a list or cards; each
+  tag has a page (`/blog/tags`); an article ends with the previous and next; the static build writes an RSS feed.
 - **The MDX editor** (dev-only — [`mdx-editor.md`](.claude/rules/mdx-editor.md)): `yarn mdx-editor` adds
   *Development → Articles (MDX editor)*: the articles on disk as a tree, an article's MDX beside its live preview
   (scroll sync, line/column errors, frontmatter as a form), components and images inserted by form, Save / Save as /

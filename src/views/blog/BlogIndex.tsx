@@ -5,17 +5,23 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
-import { CardGrid, FolderCard } from "../../design-system/components/cards";
+import RssFeedRoundedIcon from "@mui/icons-material/RssFeedRounded";
+import { MediaCard } from "../../design-system/components/cards";
 import { Breadcrumbs } from "../../design-system/components/navigation";
+import { IconAction } from "../../design-system/components/toolbars";
 import { asAppLanguage } from "../../i18n";
 import { localizedText, localizedTextOf, type LocalizedText } from "../../lib/localizedText";
+import { siteRoot } from "../main/siteHead";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import ArticleBody from "./ArticleBody";
 import { ArticleCards } from "./ArticleCards";
 import { BLOG_SERIES, BLOG_SERIES_INDEX, blogArticleCount, blogFolderChain, blogFolderContents, blogPathOf, findBlogFolder } from "./articles";
+import { blogFeedPath } from "./blogFeed";
 import { blogPageMeta } from "./blogPageMeta";
+import { blogImageUrl } from "./blogRouteMeta";
 import { useBlogView } from "./blogView";
 import { BlogViewToggle } from "./BlogViewToggle";
+import { CardList } from "./CardList";
 import { InLanguage } from "../shared/InLanguage";
 import BlogLobbyList from "./BlogLobbyList";
 import { SeriesCards } from "./SeriesCards";
@@ -52,7 +58,17 @@ export default function BlogIndex() {
       {crumbs.length > 0 && <Breadcrumbs ariaLabel={t("blog.breadcrumbs")} crumbs={crumbs} current={heading} testId="blog-index-crumbs" />}
       <Stack direction="row" spacing={2} sx={{ alignItems: "center", justifyContent: "space-between", mt: 1, mb: 2 }}>
         <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>{known ? heading : t("blog.missingTitle")}</Typography>
-        {known && <BlogViewToggle value={view} onChange={pickView} />}
+        {known && (
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+            {/* The feed is a file of the static build, written where the site's address is known (`blogFeed.ts`): no link without it. */}
+            {path === "" && siteRoot() !== undefined && (
+              <IconAction label={t("blog.feed")} link={{ href: `${import.meta.env.BASE_URL}${blogFeedPath(language).slice(1)}` }} testId="blog-feed">
+                <RssFeedRoundedIcon fontSize="small" />
+              </IconAction>
+            )}
+            <BlogViewToggle value={view} onChange={pickView} />
+          </Stack>
+        )}
       </Stack>
       {!known ? (
         <Typography color="text.secondary" data-testid="blog-index-missing">{t("blog.missingFolder")}</Typography>
@@ -63,15 +79,18 @@ export default function BlogIndex() {
           {view === "cards" && folders.length > 0 && (
             <Box component="section" aria-labelledby="blog-folders" sx={{ mb: 3 }}>
               <Typography id="blog-folders" variant="overline" component="h2" color="text.secondary" sx={{ display: "block", mb: 1 }}>{t("blog.folders")}</Typography>
-              <CardGrid size="medium" testId="blog-folders">
-                {folders.map((inside) => (
-                  <FolderCard key={inside.path} name={marked(inside.title)} icon={<FolderRoundedIcon />}
-                    count={t("blog.articles", { count: blogArticleCount(inside.path) })}
-                    detail={inside.summary === undefined ? undefined : marked(inside.summary)}
-                    link={{ component: RouterLink, to: `/blog/${inside.path}` }}
-                    openLabel={t("blog.openFolder", { name: localizedText(inside.title, language) })} testId={`blog-folder-${inside.path}`} />
-                ))}
-              </CardGrid>
+              <CardList view="cards" testId="blog-folders">
+                {folders.map((inside) => {
+                  const src = inside.image === undefined ? undefined : blogImageUrl(localizedText(inside.image, language));
+                  return (
+                    <MediaCard key={inside.path} title={marked(inside.title)} icon={<FolderRoundedIcon />}
+                      image={src === undefined ? undefined : { src, alt: inside.imageAlt === undefined ? "" : localizedText(inside.imageAlt, language) }}
+                      description={inside.summary === undefined ? undefined : marked(inside.summary)}
+                      meta={t("blog.articles", { count: blogArticleCount(inside.path) })}
+                      link={{ component: RouterLink, to: `/blog/${inside.path}` }} testId={`blog-folder-${inside.path}`} />
+                  );
+                })}
+              </CardList>
             </Box>
           )}
           {view === "cards" && articles.length > 0 && (

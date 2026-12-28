@@ -30,15 +30,16 @@ describe("blogPageMeta", () => {
     expect(blogPageMeta("writing-an-article/a-draft", "he")).toMatchObject({ title: "A draft", languages: ["en"] });
   });
 
-  it("falls back to the summary for a description, and has no image where no level has one", () => {
+  it("falls back to the summary for a description, and to the folder's image for its own", () => {
     const draft = blogPageMeta("writing-an-article/a-draft", "en");
     expect(draft.description).toBe("What a draft looks like — here in yarn dev, marked; nowhere in the built app.");
-    expect(draft.image).toBeUndefined();
+    expect(draft.image).toBe("writing-an-article/folder-cover.png");
   });
 
   it("describes a folder by its name and summary, and the Blog's own index by its description alone", () => {
     expect(blogPageMeta("writing-an-article", "he")).toEqual({
-      kind: "folder", path: "writing-an-article", title: "כתיבת מאמר", description: "איך כותבים מאמר, לאנשים ולסוכני קוד.", languages: expect.arrayContaining(["en", "he"]),
+      kind: "folder", path: "writing-an-article", title: "כתיבת מאמר", description: "איך כותבים מאמר, לאנשים ולסוכני קוד.",
+      image: "writing-an-article/folder-cover.png", imageAlt: expect.stringMatching(/עיפרון/), languages: expect.arrayContaining(["en", "he"]),
     });
     const root = blogPageMeta("", "en");
     expect(root).toMatchObject({ kind: "folder", path: "", languages: expect.arrayContaining(["en", "he"]) });
@@ -53,6 +54,11 @@ describe("blogPageMeta", () => {
       image: "series/your-first-article.png", imageAlt: expect.stringMatching(/^ארבעה עמודים/), languages: expect.arrayContaining(["en", "he"]),
     });
     expect(blogPageMeta("series", "en")).toMatchObject({ kind: "series", path: "series", title: "Series", description: "Articles meant to be read in order, one after the other." });
+  });
+
+  it("describes a tag's page, and the page of them all, in the reader's language", () => {
+    expect(blogPageMeta("tags/mdx", "en")).toMatchObject({ kind: "tag", path: "tags/mdx", title: "#mdx", description: "Every article tagged mdx.", languages: ["en", "he"] });
+    expect(blogPageMeta("tags", "he")).toMatchObject({ kind: "tag", path: "tags", title: "תגיות", description: "כל הנושאים שהמאמרים מסומנים בהם." });
   });
 
   it("gives an old address its article's canonical path, and nothing for a missing one", () => {

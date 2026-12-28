@@ -92,6 +92,13 @@ export const SERIES_FOLDER = "series";
  */
 export const START_PAGE_PATH = "start";
 
+/** **The addresses of the tags' pages** — `/blog/tags`, `/blog/tags/<slug>`: made from the articles' `tags`, so no file may sit there. */
+export const TAGS_FOLDER = "tags";
+
+/** A tag's own part of its page's address: `Search engines` → `search-engines`. Empty for a tag with no Latin letter or digit. */
+export const tagSlug = (tag: string): string =>
+  tag.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
 /** Every key the schema knows, in the order a file lists them. */
 export const FRONTMATTER_KEYS = [
   "title",
@@ -328,7 +335,8 @@ const isAppLanguage = (language: string): language is AppLanguage => (supportedL
  * schema: a language the app ships, an English file under every
  * translation, a body under every English article, no path that is both an
  * article and a folder, every `redirectFrom` unique and naming no live page,
- * every series' article there and in no other series; a folder with no
+ * every series' article there and in no other series, every tag written one
+ * way and with an address of its own; a folder with no
  * `index.mdx` is a warning (it is titled by its path).
  */
 export const readArticleFiles = (files: readonly ArticleSourceFile[]): ArticleManifest => {
@@ -411,11 +419,24 @@ export const readArticleFiles = (files: readonly ArticleSourceFile[]): ArticleMa
   }
 
   const seriesPaths = new Set(series.map((entry) => entry.path));
+  const tags = new Map<string, { tag: string; where: string }>();
+  for (const { kind, path, file, meta } of read) {
+    const where = `articles/${file}.mdx`;
+    if (path === TAGS_FOLDER || path.startsWith(`${TAGS_FOLDER}/`)) errors.push(`${where}: ${TAGS_FOLDER} is the address of the Blog's tags — name the ${kind} something else`);
+    for (const tag of meta.tags ?? []) {
+      const slug = tagSlug(tag);
+      const first = tags.get(slug);
+      if (slug === "") errors.push(`${where}: the tag "${tag}" has no Latin letter or digit to make its address of`);
+      else if (first === undefined) tags.set(slug, { tag, where });
+      else if (first.tag !== tag) errors.push(`${where}: the tags "${tag}" and "${first.tag}" (${first.where}) have one address, ${TAGS_FOLDER}/${slug} — write them the same`);
+    }
+  }
+
   const redirects = new Map<string, string>();
   for (const entry of read) {
     for (const from of entry.meta.redirectFrom ?? []) {
       const where = `articles/${entry.file}.mdx`;
-      if (articles.has(from) || folders.has(from) || seriesPaths.has(from)) errors.push(`${where}: redirectFrom ${from} is a page of its own`);
+      if (articles.has(from) || folders.has(from) || seriesPaths.has(from) || from === TAGS_FOLDER || from.startsWith(`${TAGS_FOLDER}/`)) errors.push(`${where}: redirectFrom ${from} is a page of its own`);
       else if (redirects.has(from)) errors.push(`${where}: redirectFrom ${from} is claimed by ${redirects.get(from)} too`);
       else redirects.set(from, where);
     }

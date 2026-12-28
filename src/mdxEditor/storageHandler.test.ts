@@ -313,6 +313,13 @@ describe("deleting, and who imports an image", () => {
     expect(handle({ method: "GET", url: "/importers?path=..%2Fx.png", ...LOCAL }).status).toBe(400);
   });
 
+  it("counts an article whose cover the image is among those using it", () => {
+    writeFileSync(join(root, "guides", "covered.mdx"), '---\ntitle: C\nsummary: S\nimage: "./photo.png"\nimageAlt: A\n---\n\nBody');
+    writeFileSync(join(root, "guides", "example.mdx"), "---\ntitle: E\nsummary: S\n---\n\n```mdx\nimage: ./photo.png\n```\n");
+    const answer = createStorageHandler({ root })({ method: "GET", url: "/importers?path=guides%2Fphoto.png", ...LOCAL });
+    expect(bodyOf(answer).importers).toEqual(["guides/covered.mdx"]);
+  });
+
   it("deletes a folder with everything in it, beside files", () => {
     mkdirSync(join(root, "guides", "club"));
     writeFileSync(join(root, "guides", "club", "index.mdx"), "---\ntitle: Club\n---\n");
