@@ -4,6 +4,8 @@ summary: Where an article's file goes, the frontmatter that describes it, and wh
 order: 10
 date: 2026-11-28
 tags: [blog, mdx, guide]
+image: ./guide-cover.png
+imageAlt: "An article's file with its metadata marked at the top, and an arrow from it to the page it becomes."
 ---
 
 import sample from "./sample-image.png";
@@ -42,7 +44,7 @@ tags: [start]
 | `order` | no | no | Pins the article to the top of its folder, lowest first; a folder's place among its siblings |
 | `date` | no | no | The day it is published, `YYYY-MM-DD`. Unpinned articles follow, newest first |
 | `updated` | no | no | The day it last changed in substance |
-| `tags` | no | no | Words to find it by, in the list's search |
+| `tags` | no | no | Words to find it by: on its card and under its title, where each opens the list searched for it |
 | `draft` | no | no | `true` keeps it out of the built app (section 8) |
 | `redirectFrom` | no | no | Old addresses under `/blog/` that lead here (section 8) |
 
@@ -74,7 +76,7 @@ articles:
 An introduction, if it needs one.
 ```
 
-The order of the list is the order of the parts, so a part added in the middle is one more line. Each article then says which part it is under its title, lists the parts beside its text and ends with the one before and the one after. The series has a page, `/blog/series/<name>`, and `/blog/series` shows them all.
+The order of the list is the order of the parts, so a part added in the middle is one more line. Each article then says which part it is under its title, lists the parts beside its text and ends with the one before and the one after. The series has a page, `/blog/series/<name>`, and `/blog/series` shows them all, each as a list or as cards.
 
 These docs have two, both drawing on this folder: [Your first article](/blog/series/your-first-article), which this guide is part of, and [The tools for writing](/blog/series/writing-tools).
 

@@ -77,7 +77,7 @@ and Settings → Actions → General → *Allow GitHub Actions to create and app
 2. Rename: `package.json` `name`; `app.brandText` and `app.description` in `src/locales/en.ts` and `he.ts`; `<title>`
    in `index.html`; the favicon; the share image `src/assets/share/default.png` and `app.shareImageAlt`; the
    `localStorage` keys `app.language` (`src/i18n.ts`), `app.theme` (`src/theme/themeChoice.ts`), `app.sidebar`
-   (`src/views/main/sidebarState.ts`) and `app.blog.view` (`src/views/blog/BlogIndex.tsx`).
+   (`src/views/main/sidebarState.ts`) and `app.blog.view` (`src/views/blog/blogView.ts`).
 3. Write the docs: replace the start page (`articles/start.mdx`), `src/views/blog/articles/getting-started/` and the
    root `index.mdx` with the project's own folders and pages (by hand or in `yarn mdx-editor`). Keep `writing-an-article/` (the authors' guides and the draft
    fixture the dist check needs) or move it. Update the tests that name the sample articles (`.claude/rules/blog.md`

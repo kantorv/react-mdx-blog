@@ -103,7 +103,7 @@ export default function ArticlePage({
             {t("blog.missingTitle")}
           </Typography>
         ) : (
-          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} />
+          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} tags={article.tags} />
         )}
         {inSeries !== undefined && <SeriesLine {...inSeries} />}
       </Box>
