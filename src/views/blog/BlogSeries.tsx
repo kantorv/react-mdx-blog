@@ -6,16 +6,15 @@ import Typography from "@mui/material/Typography";
 
 import { Breadcrumbs } from "../../design-system/components/navigation";
 import { asAppLanguage } from "../../i18n";
-import { localizedText } from "../../lib/localizedText";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import ArticleBody from "./ArticleBody";
 import { ArticleCards } from "./ArticleCards";
 import { BLOG_SERIES, BLOG_SERIES_INDEX, type BlogFolder, type BlogSeries } from "./articles";
 import { blogPageMeta } from "./blogPageMeta";
-import { blogImageUrl } from "./blogRouteMeta";
 import { useBlogView, type BlogView } from "./blogView";
 import { BlogViewToggle } from "./BlogViewToggle";
 import { InWords } from "./InWords";
+import { PageCover } from "./PageCover";
 import { SeriesCards } from "./SeriesCards";
 
 type SeriesFrameProps = {
@@ -36,7 +35,6 @@ function SeriesFrame({ of, kind, above, children }: SeriesFrameProps) {
     { id: "root", label: t("blog.title"), link: { component: RouterLink, to: "/blog" } },
     ...(above === undefined ? [] : [{ id: above.path, label: <InWords of={above.title} language={language} />, link: { component: RouterLink, to: `/blog/${above.path}` } }]),
   ];
-  const cover = of.image === undefined ? undefined : blogImageUrl(localizedText(of.image, language));
   return (
     <Box data-testid={kind === "series" ? "blog-series" : "blog-series-index"}>
       <Breadcrumbs ariaLabel={t("blog.breadcrumbs")} crumbs={crumbs} current={<InWords of={of.title} language={language} />} testId="blog-series-crumbs" />
@@ -52,15 +50,7 @@ function SeriesFrame({ of, kind, above, children }: SeriesFrameProps) {
           )}
           <ArticleBody path={of.path} language={language} kind={kind} />
         </Box>
-        {cover !== undefined && (
-          <Box
-            component="img"
-            src={cover}
-            alt={of.imageAlt === undefined ? "" : localizedText(of.imageAlt, language)}
-            data-testid="blog-series-cover"
-            sx={{ display: "block", flexShrink: 0, width: { xs: "100%", sm: 300 }, aspectRatio: "1.91 / 1", alignSelf: "flex-start", objectFit: "cover", border: 1, borderColor: "divider", borderRadius: 1 }}
-          />
-        )}
+        <PageCover of={of} language={language} testId="blog-series-cover" sx={{ flexShrink: 0, width: { sm: 300 }, alignSelf: "flex-start" }} />
       </Box>
       <Box component="section" aria-labelledby="blog-series-holds">
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 1.5 }}>

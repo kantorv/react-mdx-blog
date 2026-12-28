@@ -106,6 +106,10 @@ const en = {
     published: "Published {{date}}",
     updated: "Updated {{date}}",
     tags: "Tags",
+    /** At an article's end, over the ones before and after it in its folder. */
+    moreIn: "More in {{folder}}",
+    previous: "Previous article",
+    next: "Next article",
     view: { label: "View", list: "List", cards: "Cards" },
     /** An article in a series, and the series' own pages. */
     series: {

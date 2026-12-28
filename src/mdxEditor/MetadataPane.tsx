@@ -41,8 +41,8 @@ const FIELDS: Record<FrontmatterKey, { label: string; control: "text" | "lines" 
   updated: { label: "Updated", control: "date" },
   tags: { label: "Tags", control: "list" },
   draft: { label: "Draft — in yarn dev only, not in the build", control: "switch" },
-  image: { label: "Share image", control: "text", hint: "A PNG or JPEG beside the file, 1200 × 630 — ./cover.png. Empty: the nearest folder's." },
-  imageAlt: { label: "Share image's words", control: "text", hint: "What the image shows — required with an image." },
+  image: { label: "Cover", control: "text", hint: "A PNG or JPEG beside the file, 1200 × 630 — ./cover.png. On its page, its card and a shared link (empty: the nearest folder's)." },
+  imageAlt: { label: "Cover's words", control: "text", hint: "What the image shows — required with an image." },
   redirectFrom: { label: "Old addresses", control: "list", hint: "Paths under /blog/ that lead here — guides/old-name." },
   articles: { label: "Articles, in reading order", control: "list", hint: "Pick the first part first. To reorder, use the YAML view." },
 };

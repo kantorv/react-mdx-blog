@@ -89,6 +89,9 @@ const he: typeof en = {
     published: "פורסם {{date}}",
     updated: "עודכן {{date}}",
     tags: "תגיות",
+    moreIn: "עוד בתיקייה {{folder}}",
+    previous: "המאמר הקודם",
+    next: "המאמר הבא",
     view: { label: "תצוגה", list: "רשימה", cards: "כרטיסים" },
     series: {
       of: "סדרה:",
