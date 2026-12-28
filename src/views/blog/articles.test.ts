@@ -4,7 +4,7 @@ import { supportedLanguages } from "../../languages";
 import {
   articleDocument, articleFiles, articleRelativePath, BLOG_ARTICLES, BLOG_FOLDERS, BLOG_ROOT, blogArticleCount,
   blogArticlesInTreeOrder, blogFolderChain, blogFolderContents, blogPageOf, blogParentOf, blogPathOf,
-  BLOG_SERIES, BLOG_SERIES_INDEX, blogSeriesOf, compareBlogArticles, folderDocument, seriesDocument, articleAddressOf, findArticleEntry, findBlogArticle, START_PAGE, type BlogArticleEntry,
+  BLOG_SERIES, BLOG_SERIES_INDEX, BLOG_TAGS, blogSeriesOf, compareBlogArticles, folderDocument, seriesDocument, articleAddressOf, findArticleEntry, findBlogArticle, START_PAGE, type BlogArticleEntry,
 } from "./articles";
 import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
 import { MDX_EMBEDS, mdxComponents } from "./mdxComponents";
@@ -70,6 +70,13 @@ describe("the Blog's registry", () => {
       image: { en: "getting-started/cover.png" },
       imageAlt: { en: expect.stringMatching(/^A sketch/), he: expect.stringMatching(/^סקיצה/) },
     });
+  });
+
+  it("gives every published article and series a cover of its own, described in each language", () => {
+    for (const page of [...BLOG_ARTICLES.filter((a) => !a.draft), ...BLOG_SERIES]) {
+      expect(page.image?.en, page.path).toMatch(/\.png$/);
+      for (const language of supportedLanguages) expect(page.imageAlt?.[language], `${page.path} in ${language}`).toBeTruthy();
+    }
   });
 
   it("lists the draft, marked, under Vitest as in yarn dev — with no translation and an old address", () => {
@@ -163,6 +170,22 @@ describe("the Blog's series", () => {
     expect(blogPageOf("series")).toEqual({ kind: "series-index", folder: BLOG_SERIES_INDEX });
     expect(blogPageOf("series/your-first-article")).toEqual({ kind: "series", series: BLOG_SERIES[0] });
     expect(blogPageOf("series/nowhere")).toEqual({ kind: "missing" });
+  });
+});
+
+describe("the Blog's tags", () => {
+  it("lists every tag once, by name, each with its articles newest first", () => {
+    const names = BLOG_TAGS.map((tag) => tag.name);
+    expect(names).toEqual([...new Set(BLOG_ARTICLES.flatMap((a) => a.tags ?? []))].sort((a, b) => a.localeCompare(b)));
+    const mdx = BLOG_TAGS.find((tag) => tag.name === "mdx")!;
+    expect(mdx.path).toBe("tags/mdx");
+    expect(mdx.articles.map((a) => a.path)).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, TOUR, AGENT_GUIDE]);
+  });
+
+  it("has a page for each and one for them all", () => {
+    expect(blogPageOf("tags")).toEqual({ kind: "tags-index" });
+    expect(blogPageOf("tags/mdx")).toMatchObject({ kind: "tag", tag: { name: "mdx" } });
+    expect(blogPageOf("tags/nowhere")).toEqual({ kind: "missing" });
   });
 });
 

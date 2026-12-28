@@ -21,6 +21,8 @@ type DeleteArticleDialogProps = {
   file: string;
   /** Its content — the images it imports. */
   body: string;
+  /** Its frontmatter's `image`, relative to it. */
+  cover?: string;
   /** What git has not got of the articles — whether these files can be got back. `undefined` when not known. */
   gitFiles: readonly GitFile[] | undefined;
   /** Delete these files (paths under `articles/`). */
@@ -31,19 +33,19 @@ type DeleteArticleDialogProps = {
 /**
  * **Delete an article** — the file being edited, asked about
  * first. Its **translations** go with it (a translation without its English
- * file fails the build), listed; the **images it imports** are offered
- * one by one, off to begin with, and one another article imports too is
+ * file fails the build), listed; its **cover** and the **images it imports** are offered
+ * one by one, off to begin with, and one another article uses too is
  * kept, saying which. Whether git can bring them back is said: a file git
  * has never had is gone for good.
  */
-function DeleteArticleDialog({ open, onClose, file, body, gitFiles, onDelete, busy }: DeleteArticleDialogProps) {
+function DeleteArticleDialog({ open, onClose, file, body, cover, gitFiles, onDelete, busy }: DeleteArticleDialogProps) {
   const folder = folderOf(file);
   const name = file.split("/").at(-1) ?? file;
   const english = !/\.[a-z]{2}$/.test(name);
   const [translations, setTranslations] = useState<string[]>();
   const [images, setImages] = useState<ImportedImage[]>(() =>
-    articleAssetsOf(body).flatMap((asset) => {
-      const path = pathFrom(folder, asset.file);
+    [...new Set([...(cover === undefined ? [] : [cover]), ...articleAssetsOf(body).map((asset) => asset.file)])].flatMap((image) => {
+      const path = pathFrom(folder, image);
       return path === undefined ? [] : [{ path, others: undefined }];
     }),
   );

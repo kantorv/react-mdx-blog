@@ -42,6 +42,7 @@ import { siteRoot as siteRootOfBuild } from "./views/main/siteHead";
 
 export { staticPagePaths } from "./staticPages";
 export { blogRedirects } from "./views/blog/blogStaticPages";
+export { blogFeed, blogFeedPath } from "./views/blog/blogFeed";
 export { pageUrlOf, withTrailingSlash } from "./views/main/documentHead";
 export { localizedAppPath } from "./lib/languagePath";
 export { supportedLanguages, defaultLanguage, rtlLanguages } from "./languages";

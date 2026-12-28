@@ -4,6 +4,8 @@ summary: Where an article's file goes, the frontmatter that describes it, and wh
 order: 10
 date: 2026-11-28
 tags: [blog, mdx, guide]
+image: ./guide-cover.png
+imageAlt: "An article's file with its metadata marked at the top, and an arrow from it to the page it becomes."
 ---
 
 import sample from "./sample-image.png";
@@ -38,11 +40,11 @@ tags: [start]
 | `title` | yes | yes | The page's heading, its title in the browser, its row in the sidebar, its card |
 | `summary` | yes, for an article | yes | One line under the title on the index pages |
 | `description` | no | yes | The page's description for search and sharing; without one, the summary |
-| `image`, `imageAlt` | no | yes | The picture a shared link and the article's card show (section 6), and what it shows, in words |
+| `image`, `imageAlt` | no | yes | The article's cover (section 6): on its page, on its card and on a shared link; and what it shows, in words |
 | `order` | no | no | Pins the article to the top of its folder, lowest first; a folder's place among its siblings |
-| `date` | no | no | The day it is published, `YYYY-MM-DD`. Unpinned articles follow, newest first |
+| `date` | no | no | The day it is published, `YYYY-MM-DD`. Unpinned articles follow, newest first; the RSS feed holds the dated ones |
 | `updated` | no | no | The day it last changed in substance |
-| `tags` | no | no | Words to find it by, in the list's search |
+| `tags` | no | no | Words to find it by: on its card and under its title, where each opens its page, `/blog/tags/<tag>`. Write a tag the same way everywhere |
 | `draft` | no | no | `true` keeps it out of the built app (section 8) |
 | `redirectFrom` | no | no | Old addresses under `/blog/` that lead here (section 8) |
 
@@ -74,7 +76,7 @@ articles:
 An introduction, if it needs one.
 ```
 
-The order of the list is the order of the parts, so a part added in the middle is one more line. Each article then says which part it is under its title, lists the parts beside its text and ends with the one before and the one after. The series has a page, `/blog/series/<name>`, and `/blog/series` shows them all.
+The order of the list is the order of the parts, so a part added in the middle is one more line. Each article then says which part it is under its title, lists the parts beside its text and ends with the one before and the one after. The series has a page, `/blog/series/<name>`, and `/blog/series` shows them all, each as a list or as cards.
 
 These docs have two, both drawing on this folder: [Your first article](/blog/series/your-first-article), which this guide is part of, and [The tools for writing](/blog/series/writing-tools).
 
@@ -102,7 +104,7 @@ import sample from "./sample-image.png";
 
 `alt` is required: what the picture shows, for a reader who cannot see it (`alt=""` for a decorative one). The image is built with the article and loaded only when it comes into view.
 
-The **share image** is different: the picture a link to the article shows elsewhere. It is the frontmatter's `image`, a PNG or JPEG beside the file, named from it (`./cover.png`), 1200 × 630, with `imageAlt`. Without one, an article shares its folder's, then the Blog's. The build checks the file is there. The article's own image is also the picture on top of its card in the card view and in `<NavCards>` and `<RecentArticles>`; without one, the card shows a tinted band.
+The **cover** is different: it is the frontmatter's `image`, a PNG or JPEG beside the file, named from it (`./cover.png`), 1200 × 630, with `imageAlt`. It opens the article's page, tops its card and is the picture a link to it shows elsewhere, so there is no need to show it again in the text. The build checks the file is there. An article without one shares its folder's, then the Blog's, and its card shows a tinted band. A folder's own `image` is the picture on the folder's card.
 
 ## 7. What it may embed
 

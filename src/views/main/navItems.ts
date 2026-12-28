@@ -4,12 +4,14 @@ import DashboardCustomizeRoundedIcon from "@mui/icons-material/DashboardCustomiz
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
+import SellRoundedIcon from "@mui/icons-material/SellRounded";
 import SourceRoundedIcon from "@mui/icons-material/SourceRounded";
 import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
 
 import type { LocalizedText } from "../../lib/localizedText";
+import { TAGS_FOLDER } from "../../lib/articleFrontmatter";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
-import { BLOG_SERIES_INDEX, blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
+import { BLOG_SERIES_INDEX, BLOG_TAGS, blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
 import type { NavFolderId } from "./navFolders";
 
 export type NavItem = {
@@ -51,6 +53,8 @@ export const navItems = (): readonly NavItem[] => [
   ...(BLOG_SERIES_INDEX === undefined
     ? []
     : [{ to: `/blog/${BLOG_SERIES_INDEX.path}`, labelKey: "nav.blogSeries", label: BLOG_SERIES_INDEX.title, icon: CollectionsBookmarkRoundedIcon, folder: "blog" }]),
+  // The page of the Blog's tags, once an article has one.
+  ...(BLOG_TAGS.length === 0 ? [] : [{ to: `/blog/${TAGS_FOLDER}`, labelKey: "nav.blogTags", icon: SellRoundedIcon, folder: "blog" }]),
   // Dev-only: the design gallery, the Components gallery, and the MDX editor.
   ...(import.meta.env.DEV
     ? [

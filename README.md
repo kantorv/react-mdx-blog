@@ -22,6 +22,8 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
   article (`/blog/writing-an-article/guide`).
 - **Series**: articles to read in order, across folders. One file, `articles/series/<name>.mdx`, lists them; each
   article then shows its part, the whole list and the previous and next parts, and `/blog/series` lists every series.
+- **A blog's parts**: a cover on each article, folder and series; lists or cards; a page per tag (`/blog/tags`);
+  previous and next on every article; an RSS feed per language (with `VITE_SITE_URL`).
 - **Start page** at `/`: `articles/start.mdx`, an article like the others (sections, "On this page", a translation),
   listed in no index.
 - **Sidebar tree**: the docs alone — the Blog's folders and articles, generated from the files; each folder is a page
@@ -77,7 +79,7 @@ and Settings → Actions → General → *Allow GitHub Actions to create and app
 2. Rename: `package.json` `name`; `app.brandText` and `app.description` in `src/locales/en.ts` and `he.ts`; `<title>`
    in `index.html`; the favicon; the share image `src/assets/share/default.png` and `app.shareImageAlt`; the
    `localStorage` keys `app.language` (`src/i18n.ts`), `app.theme` (`src/theme/themeChoice.ts`), `app.sidebar`
-   (`src/views/main/sidebarState.ts`) and `app.blog.view` (`src/views/blog/BlogIndex.tsx`).
+   (`src/views/main/sidebarState.ts`) and `app.blog.view` (`src/views/blog/blogView.ts`).
 3. Write the docs: replace the start page (`articles/start.mdx`), `src/views/blog/articles/getting-started/` and the
    root `index.mdx` with the project's own folders and pages (by hand or in `yarn mdx-editor`). Keep `writing-an-article/` (the authors' guides and the draft
    fixture the dist check needs) or move it. Update the tests that name the sample articles (`.claude/rules/blog.md`

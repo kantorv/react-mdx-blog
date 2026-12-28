@@ -1,4 +1,6 @@
-import type { AppLanguage } from "../../languages";
+import i18n from "../../i18n";
+import { supportedLanguages, type AppLanguage } from "../../languages";
+import { TAGS_FOLDER } from "../../lib/articleFrontmatter";
 import { localizedText, type LocalizedText } from "../../lib/localizedText";
 import { BLOG_ROOT, blogPageOf, blogParentOf, findBlogFolder, type BlogFolder } from "./articles";
 
@@ -21,11 +23,13 @@ import { BLOG_ROOT, blogPageOf, blogParentOf, findBlogFolder, type BlogFolder } 
  *   or a series is in every language it has a name in.
  * - A series, and the page listing them (`/blog/series`), read as a folder
  *   does: their own image, else the Blog's.
+ * - A tag's page (`/blog/tags/<slug>`) and the page listing them have no file:
+ *   their words are the catalog's, in every language.
  * - `path`: the canonical path under `/blog/` (a `redirectFrom` address gives
  *   its article's), without a language prefix.
  */
 export type BlogPageMeta = {
-  kind: "article" | "folder" | "series" | "redirect" | "missing";
+  kind: "article" | "folder" | "series" | "tag" | "redirect" | "missing";
   /** The canonical path under `/blog/` — `""` for the Blog's own index. */
   path: string;
   title?: string;
@@ -104,6 +108,19 @@ export const blogPageMeta = (path: string, language: AppLanguage): BlogPageMeta 
         ...nearestImage(own, "", language),
         languages: languagesOf(own.title),
       };
+    }
+    case "tag":
+      return {
+        kind: "tag",
+        path: page.tag.path,
+        title: `#${page.tag.name}`,
+        description: i18n.getFixedT(language)("blog.tagPages.description", { tag: page.tag.name }),
+        ...nearestImage(undefined, "", language),
+        languages: supportedLanguages,
+      };
+    case "tags-index": {
+      const t = i18n.getFixedT(language);
+      return { kind: "tag", path: TAGS_FOLDER, title: t("blog.tags"), description: t("blog.tagPages.summary"), ...nearestImage(undefined, "", language), languages: supportedLanguages };
     }
     case "missing":
       return { kind: "missing", path, languages: [] };

@@ -631,7 +631,7 @@ function MdxEditor({ arrivingArticle, arrivingNew = false, onArrived }: MdxEdito
         />
       )}
       {deleteOpen && draft.file !== "" && (
-        <DeleteArticleDialog open onClose={() => setDeleteOpen(false)} file={draft.file} body={draft.body} gitFiles={gitFiles} onDelete={(paths) => void run({ kind: "delete", paths })} busy={busy} />
+        <DeleteArticleDialog open onClose={() => setDeleteOpen(false)} file={draft.file} body={draft.body} cover={typeof header.image === "string" ? header.image : undefined} gitFiles={gitFiles} onDelete={(paths) => void run({ kind: "delete", paths })} busy={busy} />
       )}
       {section?.kind === "images" && (
         <ImagesDialog
@@ -819,6 +819,7 @@ function MdxEditor({ arrivingArticle, arrivingNew = false, onArrived }: MdxEdito
                   draft={header.draft === true}
                   date={typeof header.date === "string" ? header.date : undefined}
                   updated={typeof header.updated === "string" ? header.updated : undefined}
+                  tags={Array.isArray(header.tags) ? header.tags.filter((tag) => typeof tag === "string") : undefined}
                 />
               </Box>
             )}

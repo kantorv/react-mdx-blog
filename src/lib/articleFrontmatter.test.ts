@@ -3,7 +3,7 @@ import { supportedLanguages } from "../languages";
 
 import {
   articleFileName, joinFrontmatter, keysFor, parseFrontmatterYaml, readArticleFiles, splitFrontmatter,
-  topLevelHeadingLine, publishedEntries, validateFrontmatter, FRONTMATTER_KEYS, TRANSLATION_KEYS,
+  topLevelHeadingLine, publishedEntries, tagSlug, validateFrontmatter, FRONTMATTER_KEYS, TRANSLATION_KEYS,
 } from "./articleFrontmatter";
 import { localizedText, localizedTextOf } from "./localizedText";
 
@@ -194,6 +194,27 @@ describe("series", () => {
     const published = publishedEntries(entries);
     expect(published.map((entry) => entry.file)).toEqual(["a", "series/index", "series/mixed"]);
     expect(published.find((entry) => entry.kind === "series")?.meta.articles).toEqual(["a"]);
+  });
+});
+
+describe("tags", () => {
+  const article = (path: string, tags: string) => ({ name: `${path}.mdx`, text: `---\ntitle: T\nsummary: S\ntags: [${tags}]\n---\n\nWords.\n` });
+
+  it("have an address each, from their Latin letters and digits", () => {
+    expect(["mdx", "Search engines", "Café", "  a--b ", "עברית"].map(tagSlug)).toEqual(["mdx", "search-engines", "cafe", "a-b", ""]);
+  });
+
+  it("are written one way, and leave their addresses to the tags' pages", () => {
+    const { errors } = readArticleFiles([
+      article("a", "MDX, guide"), article("b", "mdx, guide"), article("c", "עברית"), article("tags", "x"),
+      { name: "d.mdx", text: "---\ntitle: T\nsummary: S\nredirectFrom: [tags/old]\n---\n\nWords.\n" },
+    ]);
+    expect(errors).toEqual([
+      'articles/b.mdx: the tags "mdx" and "MDX" (articles/a.mdx) have one address, tags/mdx — write them the same',
+      'articles/c.mdx: the tag "עברית" has no Latin letter or digit to make its address of',
+      "articles/tags.mdx: tags is the address of the Blog's tags — name the article something else",
+      "articles/d.mdx: redirectFrom tags/old is a page of its own",
+    ]);
   });
 });
 

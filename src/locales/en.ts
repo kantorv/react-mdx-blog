@@ -40,6 +40,7 @@ const en = {
     blogArticle: "Article",
     /** The page listing the Blog's series: its own title is shown; this names the kind. */
     blogSeries: "Series",
+    blogTags: "Tags",
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
@@ -105,15 +106,26 @@ const en = {
     collapseSection: "Collapse {{name}}",
     published: "Published {{date}}",
     updated: "Updated {{date}}",
+    tags: "Tags",
+    /** The link to the RSS feed, on the Blog's page. */
+    feed: "RSS feed",
+    tagPages: { summary: "Every subject the articles are filed under.", description: "Every article tagged {{tag}}.", all: "All tags" },
+    /** At an article's end, over the ones before and after it in its folder. */
+    moreIn: "More in {{folder}}",
+    previous: "Previous article",
+    next: "Next article",
     view: { label: "View", list: "List", cards: "Cards" },
     /** An article in a series, and the series' own pages. */
     series: {
       /** Before the series' name, a link. */
       of: "Series:",
       part: "Part {{part}} of {{total}}",
+      /** Over a part's title on the series' page. */
+      partNumber: "Part {{part}}",
       previous: "Previous part",
       next: "Next part",
       parts: "In this series",
+      all: "All series",
     },
     lobby: {
       caption: "Every folder and article",

@@ -4,6 +4,7 @@ import { blogPageOf, blogPathOf, START_PAGE } from "./articles";
 import BlogArticle from "./BlogArticle";
 import BlogIndex from "./BlogIndex";
 import { BlogSeriesIndex, BlogSeriesPage } from "./BlogSeries";
+import { BlogTagPage, BlogTagsIndex } from "./BlogTags";
 
 /** Every page of the Blog — what its one route, `/blog/*`, renders for the address. */
 export default function BlogPage() {
@@ -15,5 +16,7 @@ export default function BlogPage() {
   if (page.kind === "redirect") return <Navigate to={{ pathname: `/blog/${page.to.path}`, search, hash }} replace />;
   if (page.kind === "series") return <BlogSeriesPage series={page.series} />;
   if (page.kind === "series-index") return <BlogSeriesIndex folder={page.folder} />;
+  if (page.kind === "tag") return <BlogTagPage tag={page.tag} />;
+  if (page.kind === "tags-index") return <BlogTagsIndex />;
   return page.kind === "folder" ? <BlogIndex /> : <BlogArticle />;
 }

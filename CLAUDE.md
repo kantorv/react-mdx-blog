@@ -49,7 +49,8 @@ What ships:
   body its own chunk, drafts in `yarn dev` only (`yarn check:blog-build` proves it on `dist/`). One route, `/blog/*`;
   the sidebar's Blog folder, its index pages (a list or cards) and each article's page (sections drawer, mermaid,
   images) are read off the files. A **series** (`articles/series/<name>.mdx`) lists articles in reading order, whatever
-  their folders: `/blog/series`, and part N of M with previous / next on each article.
+  their folders: `/blog/series`, and part N of M on each article. Articles, folders and series have covers (`image`); every page that lists shows a list or cards; each
+  tag has a page (`/blog/tags`); an article ends with the previous and next; the static build writes an RSS feed.
 - **The MDX editor** (dev-only — [`mdx-editor.md`](.claude/rules/mdx-editor.md)): `yarn mdx-editor` adds
   *Development → Articles (MDX editor)*: the articles on disk as a tree, an article's MDX beside its live preview
   (scroll sync, line/column errors, frontmatter as a form), components and images inserted by form, Save / Save as /
@@ -90,7 +91,7 @@ What ships:
 3. Rename the `localStorage` keys so two sites on one origin don't share preferences: `LANGUAGE_STORAGE_KEY`
    (`app.language`, `src/i18n.ts`), `THEME_STORAGE_KEY` (`app.theme`, `src/theme/themeChoice.ts`),
    `SIDEBAR_STORAGE_KEY` (`app.sidebar`, `src/views/main/sidebarState.ts`) and the Blog's `VIEW_KEY`
-   (`app.blog.view`, `src/views/blog/BlogIndex.tsx`).
+   (`app.blog.view`, `src/views/blog/blogView.ts`).
 4. Write the docs: replace the start page (`start.mdx`, `start.he.mdx`) and the sample articles in
    `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file, the two sample
    series in `series/`) with the project's own —
