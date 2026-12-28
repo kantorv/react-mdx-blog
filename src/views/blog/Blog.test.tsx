@@ -75,20 +75,6 @@ describe("the Blog's index", () => {
     await expectNoAxeViolations(container);
   });
 
-  it("searches: what it finds instead of the series and the topics, until it is cleared", async () => {
-    const user = userEvent.setup();
-    renderAt("/blog", "index");
-    await user.type(screen.getByRole("searchbox", { name: "Search the articles" }), "diagram");
-    const found = await screen.findByTestId("blog-found");
-    await waitFor(() => expect(within(found).getByRole("status")).toHaveTextContent("1 article found"));
-    expect(within(found).getByRole("link")).toHaveAttribute("href", DIAGRAMS);
-    expect(screen.queryByTestId("blog-start-series")).toBeNull();
-    await user.type(screen.getByRole("searchbox", { name: "Search the articles" }), " no such words");
-    await waitFor(() => expect(within(screen.getByTestId("blog-found")).getByRole("status")).toHaveTextContent("No article matches the search"));
-    await user.clear(screen.getByRole("searchbox", { name: "Search the articles" }));
-    expect(await screen.findByTestId("blog-start-series")).toBeInTheDocument();
-  });
-
   it("opens a folder: the trail back and its articles, the draft marked", () => {
     renderAt("/blog/writing-an-article?view=cards", "index");
     expect(screen.getByRole("heading", { level: 1, name: "Writing" })).toBeInTheDocument();
@@ -104,7 +90,7 @@ describe("the Blog's index", () => {
     expect(within(card).getByRole("link", { name: "First steps" })).toHaveAttribute("href", FIRST_STEPS);
     expect(within(card).getByRole("img", { name: /A sketch of the app's window/ }).getAttribute("src")).toMatch(/cover/);
     expect(within(card).getByRole("heading", { level: 3, name: "First steps" })).toBeInTheDocument();
-    for (const words of ["The screen in one picture", "Nov 28, 2026", "start", "shell"]) expect(card).toHaveTextContent(words);
+    for (const words of ["The screen in one picture", "Nov 28, 2026", "publishing"]) expect(card).toHaveTextContent(words);
     // One folder's cards need no folder name over their titles.
     expect(within(card).queryByText("About the site")).toBeNull();
     await expectNoAxeViolations(container);
@@ -183,19 +169,6 @@ describe("the Blog's list", () => {
     expect(links()).toContain(GUIDE);
   });
 
-  it("searches, opening the folders it finds in", async () => {
-    const user = userEvent.setup();
-    renderAt("/blog?view=list", "index");
-    await user.click(screen.getByRole("button", { name: "Collapse all" }));
-    await user.type(screen.getByRole("searchbox", { name: "Search the articles" }), "frontmatter");
-    await waitFor(() => expect(links()).toContain(GUIDE));
-    expect(links()).not.toContain(FIRST_STEPS);
-    expect(screen.getByRole("button", { name: "Collapse all" })).toBeDisabled();
-    await user.clear(screen.getByRole("searchbox", { name: "Search the articles" }));
-    await user.type(screen.getByRole("searchbox", { name: "Search the articles" }), "no such words");
-    expect(await within(table()).findByText("No article matches the search")).toBeInTheDocument();
-  });
-
   it("lists only what is under a folder's page", () => {
     renderAt("/blog/getting-started?view=list", "index");
     expect([...links()].sort()).toEqual([FIRST_STEPS, TOUR]);
@@ -222,7 +195,7 @@ describe("a Blog article", () => {
     expect(screen.getByTestId("article-dates")).toHaveTextContent("Published Nov 28, 2026");
     // Its tags, each a link to its own page.
     const tags = within(screen.getByRole("list", { name: "Tags" })).getAllByRole("link");
-    expect(tags.map((tag) => [tag.textContent, tag.getAttribute("href")])).toEqual(["blog", "mdx", "guide"].map((tag) => [`#${tag}`, `/blog/tags/${tag}`]));
+    expect(tags.map((tag) => [tag.textContent, tag.getAttribute("href")])).toEqual(["mdx", "images", "translation"].map((tag) => [`#${tag}`, `/blog/tags/${tag}`]));
     expect(await screen.findByRole("heading", { level: 2, name: "2. The frontmatter" })).toBeInTheDocument();
     expect(screen.getAllByRole("table").length).toBeGreaterThanOrEqual(2);
     expect(container.querySelector("pre")).toHaveTextContent("title: My topic");
@@ -479,8 +452,8 @@ describe("the Blog's tags", () => {
     const { container } = renderPage("/blog/tags/mdx");
     expect(screen.getByRole("heading", { level: 1, name: "#mdx" })).toBeInTheDocument();
     const listed = () => screen.getByTestId("blog-tag-articles");
-    expect(within(listed()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, TOUR, AGENT_GUIDE]);
-    expect(within(listed()).getAllByRole("img")).toHaveLength(5);
+    expect(within(listed()).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, AGENT_GUIDE]);
+    expect(within(listed()).getAllByRole("img")).toHaveLength(4);
     expect(listed()).toHaveAttribute("data-size", "comfortable");
     await user.click(screen.getByRole("button", { name: "List" }));
     expect(listed().tagName).toBe("UL");
@@ -491,8 +464,8 @@ describe("the Blog's tags", () => {
   it("are all on one page, each with its count", async () => {
     const { container } = renderPage("/blog/tags");
     const tags = within(screen.getByTestId("blog-tags"));
-    expect(tags.getByRole("link", { name: "#mdx (5)" })).toHaveAttribute("href", "/blog/tags/mdx");
-    expect(tags.getByRole("link", { name: "#shell (1)" })).toBeInTheDocument();
+    expect(tags.getByRole("link", { name: "#mdx (4)" })).toHaveAttribute("href", "/blog/tags/mdx");
+    expect(tags.getByRole("link", { name: "#publishing (2)" })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 });

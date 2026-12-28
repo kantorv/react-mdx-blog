@@ -6,13 +6,10 @@ import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 
 import { useShellCompact } from "../main/shellCompact";
-import { SearchField } from "../../design-system/components/forms";
 import { asAppLanguage } from "../../i18n";
 import { localizedText } from "../../lib/localizedText";
 import { ArticleCards } from "./ArticleCards";
-import { BLOG_ARTICLES, BLOG_SERIES, BLOG_SERIES_INDEX, blogArticlesInTreeOrder, blogFolderContents, type BlogArticleEntry } from "./articles";
-import { articleMatches } from "./blogLobby";
-import { useBlogSearch } from "./blogSearch";
+import { BLOG_SERIES, BLOG_SERIES_INDEX, blogArticlesInTreeOrder, blogFolderContents, type BlogArticleEntry } from "./articles";
 import { InWords } from "./InWords";
 import { SeriesList } from "./SeriesList";
 import { SeriesPath } from "./SeriesPath";
@@ -63,17 +60,14 @@ export function OverviewSeries() {
 }
 
 /**
- * **The Blog's own page, as cards**: a search; the series to start with, a
+ * **The Blog's own page, as cards**: the series to start with, a
  * numbered path; then the topics (the top folders), each with its first
  * articles — a row — and the way to the rest, so the page stays as long as the
  * number of topics, not of articles. On a narrow screen the cards are rows.
- * While a search is on, what it finds instead.
  */
 export function BlogOverview() {
   const { t, i18n } = useTranslation();
   const language = asAppLanguage(i18n.language);
-  const [query, search] = useBlogSearch();
-  const found = query.trim() === "" ? undefined : BLOG_ARTICLES.filter((article) => articleMatches(article, query));
   const { folders, articles: loose } = blogFolderContents("");
   const compact = useShellCompact();
   // The hint says "every article" only while every article is there.
@@ -101,35 +95,21 @@ export function BlogOverview() {
 
   return (
     <>
-      <Box sx={{ maxWidth: 420 }}>
-        <SearchField label={t("blog.lobby.search")} value={query} clearLabel={t("blog.lobby.clear")} onChange={search} testId="blog-search" />
-      </Box>
-      {found !== undefined ? (
-        <Box data-testid="blog-found" sx={{ mt: 3 }}>
-          <Typography role="status" component="h2" variant="body1" sx={{ mb: 1.5 }}>
-            {found.length === 0 ? t("blog.lobby.noMatch") : t("blog.overview.found", { count: found.length })}
-          </Typography>
-          <ArticleCards articles={found} view={compact ? "list" : "cards"} testId="blog-found-articles" />
-        </Box>
-      ) : (
-        <>
-          <OverviewSeries />
-          <Part id="blog-topics" title={t("blog.overview.topicsTitle")} hint={t(whole ? "blog.overview.topicsHint" : "blog.overview.topicsHintCut")}>
-            {folders.map((folder) =>
-              topic(
-                folder.path,
-                <Link component={RouterLink} to={`/blog/${folder.path}`} color="inherit" underline="hover">
-                  <InWords of={folder.title} language={language} />
-                </Link>,
-                folder.summary !== undefined && <> · <InWords of={folder.summary} language={language} /></>,
-                blogArticlesInTreeOrder(folder.path),
-                { to: `/blog/${folder.path}`, name: localizedText(folder.title, language) },
-              ),
-            )}
-            {loose.length > 0 && topic("other", t("blog.overview.otherArticles"), null, loose)}
-          </Part>
-        </>
-      )}
+      <OverviewSeries />
+      <Part id="blog-topics" title={t("blog.overview.topicsTitle")} hint={t(whole ? "blog.overview.topicsHint" : "blog.overview.topicsHintCut")}>
+        {folders.map((folder) =>
+          topic(
+            folder.path,
+            <Link component={RouterLink} to={`/blog/${folder.path}`} color="inherit" underline="hover">
+              <InWords of={folder.title} language={language} />
+            </Link>,
+            folder.summary !== undefined && <> · <InWords of={folder.summary} language={language} /></>,
+            blogArticlesInTreeOrder(folder.path),
+            { to: `/blog/${folder.path}`, name: localizedText(folder.title, language) },
+          ),
+        )}
+        {loose.length > 0 && topic("other", t("blog.overview.otherArticles"), null, loose)}
+      </Part>
     </>
   );
 }

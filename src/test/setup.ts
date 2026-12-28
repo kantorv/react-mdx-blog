@@ -7,11 +7,13 @@ import { cleanup, configure } from "@testing-library/react";
 import i18n from "../i18n";
 
 /*
-  How long a `findBy…` / `waitFor` waits: 5 s, not testing-library's 1 s —
+  How long a `findBy…` / `waitFor` waits: 10 s, not testing-library's 1 s —
   for the reason `vite.config.ts` raises the per-test timeout. A wait that is
-  met returns at once, so only a real miss takes longer to report.
+  met returns at once, so only a real miss takes longer to report. A test that
+  opens the Blog waits for its code to be transformed first, which a busy
+  machine has taken more than 5 s to do.
 */
-configure({ asyncUtilTimeout: 5_000 });
+configure({ asyncUtilTimeout: 10_000 });
 
 // MUI's colour-scheme provider and `useMediaQuery` read `matchMedia`, which
 // jsdom does not implement. Every query answers no — a wide window, light

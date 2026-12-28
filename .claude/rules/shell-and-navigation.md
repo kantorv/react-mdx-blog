@@ -17,7 +17,7 @@ machinery.
 
 ```text
 SkipLink                         first tab stop, visually hidden until focused; moves focus to <main>
-Header (AppBar)                  [menu button, compact only] brand link to "/", version ... LanguageSwitch, ColorModeIconDropdown, Settings, GitHub
+Header (AppBar)                  [menu button, compact only] brand link to "/", version ... SiteSearch (Ctrl+K), LanguageSwitch, ColorModeIconDropdown, Settings, GitHub
 row
   sidebar rail, 280 px (56 px collapsed)  or, under the breakpoint, NavDrawer opened from the header (same <SideBar/> inside)
   <main id="main-content">       the screen; it scrolls, not the window; p: { xs: 2, md: 3 }

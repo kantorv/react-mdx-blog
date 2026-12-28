@@ -22,6 +22,8 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
   article (`/blog/writing-an-article/guide`).
 - **Series**: articles to read in order, across folders. One file, `articles/series/<name>.mdx`, lists them; each
   article then shows its part, the whole list and the previous and next parts, and `/blog/series` lists every series.
+- **Search**: in the titles, tags and whole text of every article, on `/blog` with tags, topics and sorting, and from
+  any page with Ctrl+K; it opens an article at the section it found. Built with the site, no service.
 - **A blog's parts**: a cover on each article, folder and series; lists or cards; a page per tag (`/blog/tags`);
   previous and next on every article; an RSS feed per language (with `VITE_SITE_URL`).
 - **Start page** at `/`: `articles/start.mdx`, an article like the others (sections, "On this page", a translation),

@@ -52,7 +52,8 @@ What ships:
   images) are read off the files. A **series** (`articles/series/<name>.mdx`) lists articles in reading order, whatever
   their folders: `/blog/series`, and part N of M on each article. Articles, folders and series have covers (`image`); every page that lists shows cards or a list; `/blog` opens
   with the first series as a numbered path, then every article once under its topic; each
-  tag has a page (`/blog/tags`); an article ends with the previous and next; the static build writes an RSS feed.
+  tag has a page (`/blog/tags`); an article ends with the previous and next; a search of every article's text, on `/blog` and from
+  any page (Ctrl+K); the static build writes an RSS feed.
 - **The MDX editor** (dev-only — [`mdx-editor.md`](.claude/rules/mdx-editor.md)): `yarn mdx-editor` adds
   *Development → Articles (MDX editor)*: the articles on disk as a tree, an article's MDX beside its live preview
   (scroll sync, line/column errors, frontmatter as a form), components and images inserted by form, Save / Save as /
@@ -174,6 +175,7 @@ src/
   lib/languagePath.ts         the language prefix in the URL (/he/...)
   lib/download.ts             saving a file the app made (the MDX editor's Download)
   lib/articleFrontmatter.ts   the Blog's frontmatter schema and the files held together (Node-runnable: `.ts` imports)
+  lib/articleText.ts          an article's words by section, for the search (Node-runnable, build only)
   lib/localizedText.ts        { en, he? } data text and its English fallback (Blog titles, sidebar data labels)
   locales/en.ts, he.ts        the catalogs; he is typed as typeof en
   theme/                      AppThemeWithLang (theme choice + direction + MUI locale), themeChoice, the header's switches

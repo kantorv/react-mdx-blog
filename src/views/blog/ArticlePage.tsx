@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Link as RouterLink } from "react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link as RouterLink, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -67,6 +67,18 @@ export default function ArticlePage({
   const [openOverride, setOpenOverride] = useState<boolean | null>(null);
   const sectionsOpen = openOverride ?? !compact;
   const [sectionCount, setSectionCount] = useState(0);
+  /* An address that names a section (`#images`, a search's) opens the article there: the headings get their anchors
+     once the document is in, so the browser's own jump finds none. Once per visit to the address. */
+  const { hash, key } = useLocation();
+  const shownRef = useRef("");
+  useEffect(() => {
+    if (hash === "" || sectionCount === 0 || shownRef.current === key + hash) return;
+    const heading = bodyRef.current?.querySelector<HTMLElement>(`#${CSS.escape(decodeURIComponent(hash.slice(1)))}`);
+    if (heading === null || heading === undefined) return;
+    shownRef.current = key + hash;
+    heading.scrollIntoView?.({ block: "start" });
+    heading.focus({ preventScroll: true });
+  }, [hash, key, sectionCount]);
   const found = article === undefined ? undefined : blogSeriesOf(article.path);
   const inSeries = found === undefined ? undefined : { ...found, language };
   const related = inSeries !== undefined ? seriesPartsOf(inSeries, t("blog.series.of"), t("blog.series.allParts", { count: inSeries.series.articles.length })) : article === undefined ? undefined : folderSiblingsOf(article, language, (count) => t("blog.allArticles", { count }));

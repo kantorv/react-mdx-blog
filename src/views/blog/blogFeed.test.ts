@@ -30,6 +30,6 @@ describe("the Blog's feed", () => {
     expect(dates).toEqual([...dates].sort((a, b) => b - a));
     const guide = [...feed.querySelectorAll("item")].find((item) => item.querySelector("title")?.textContent === "The author guide")!;
     expect(guide.querySelector("pubDate")?.textContent).toBe("Sat, 28 Nov 2026 00:00:00 GMT");
-    expect([...guide.querySelectorAll("category")].map((node) => node.textContent)).toEqual(["blog", "mdx", "guide"]);
+    expect([...guide.querySelectorAll("category")].map((node) => node.textContent)).toEqual(["mdx", "images", "translation"]);
   });
 });

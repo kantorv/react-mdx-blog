@@ -15,7 +15,7 @@ describe("blogRouteMeta", () => {
       kind: "article",
       published: "2026-11-28",
       modified: "2026-11-28",
-      tags: ["start", "shell"],
+      tags: ["publishing"],
       languages: expect.arrayContaining(["en", "he"]),
       path: "/blog/getting-started/first-steps",
       image: blogImageUrl("getting-started/cover.png"),
