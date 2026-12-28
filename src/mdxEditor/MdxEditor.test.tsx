@@ -338,9 +338,9 @@ describe("the MDX editor's Metadata", () => {
     const articles = screen.getByTestId("mdx-editor-meta-articles");
     expect(articles).toHaveTextContent("writing-an-article/guide");
     await user.click(within(articles).getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: "getting-started/languages" }));
+    await user.click(await screen.findByRole("option", { name: "running-the-site/languages" }));
     await user.click(screen.getByRole("button", { name: "YAML" }));
-    expect((screen.getByRole("textbox", { name: "Metadata YAML" }) as HTMLTextAreaElement).value).toMatch(/articles:\n( {2}- .+\n){4} {2}- getting-started\/languages\n/);
+    expect((screen.getByRole("textbox", { name: "Metadata YAML" }) as HTMLTextAreaElement).value).toMatch(/articles:\n( {2}- .+\n){4} {2}- running-the-site\/languages\n/);
   });
 
   it("offers to move a --- block pasted into Content into Metadata", async () => {

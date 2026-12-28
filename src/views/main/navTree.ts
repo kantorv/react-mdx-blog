@@ -1,8 +1,9 @@
 import type { SvgIconComponent } from "@mui/icons-material";
+import GridViewRoundedIcon from "@mui/icons-material/GridViewRounded";
 import type { AppLanguage } from "../../languages";
 import { localizedTextOf, type LocalizedText } from "../../lib/localizedText";
 import { navItemsInFolder } from "./navItems";
-import { navFolders } from "./navFolders";
+import { navFolders, type NavGroup } from "./navFolders";
 
 /**
  * The navigation as a tree the sidebar renders: a node per folder, holding its
@@ -29,6 +30,12 @@ export type NavTreeNode = {
   pinToBottom?: boolean;
   /** Carried from a folder never folded into its one screen (`NavFolder.keepFolder`). */
   keepFolder?: boolean;
+  /** Carried from the folder or the screen: its group in a scoped sidebar, its second line, the routes it stands for (`navItems.ts`). */
+  group?: NavGroup;
+  detail?: { key: string; count: number };
+  covers?: readonly string[];
+  /** A destination folder's own page as a row of a sidebar scoped to it (`NavFolder.indexLabelKey`). */
+  indexLabelKey?: string;
 };
 
 /** A screen somewhere under a folder, with the sub-folders on the way to it (outermost first). */
@@ -55,9 +62,11 @@ type FolderLike<Id extends string> = {
   singleEntry?: boolean;
   pinToBottom?: boolean;
   keepFolder?: boolean;
+  group?: NavGroup;
+  indexLabelKey?: string;
 };
 
-type ScreenLike = { to: string; labelKey: string; label?: LocalizedText; draft?: boolean; icon: SvgIconComponent };
+type ScreenLike = Pick<NavTreeNode, "labelKey" | "label" | "draft" | "icon" | "group" | "detail" | "covers"> & { to: string };
 
 /**
  * Pure builder — folders in, tree out, with sub-folders ordered before the
@@ -77,6 +86,8 @@ export const buildNavTree = <Id extends string>(
     ...(folder.singleEntry ? { singleEntry: true } : {}),
     ...(folder.pinToBottom ? { pinToBottom: true } : {}),
     ...(folder.keepFolder ? { keepFolder: true } : {}),
+    ...(folder.group !== undefined ? { group: folder.group } : {}),
+    ...(folder.indexLabelKey !== undefined ? { indexLabelKey: folder.indexLabelKey } : {}),
     children: [
       ...buildNavTree(folder.children ?? [], screensOf),
       ...screensOf(folder.id).map((item) => ({
@@ -85,6 +96,9 @@ export const buildNavTree = <Id extends string>(
         labelKey: item.labelKey,
         ...(item.label !== undefined ? { label: item.label } : {}),
         ...(item.draft ? { draft: true } : {}),
+        ...(item.group !== undefined ? { group: item.group } : {}),
+        ...(item.detail !== undefined ? { detail: item.detail } : {}),
+        ...(item.covers !== undefined ? { covers: item.covers } : {}),
         icon: item.icon,
         to: item.to,
       })),
@@ -144,11 +158,16 @@ export const folderContents = (folderId: string, tree: NavTreeNode[] = navTree()
   tree.find((node) => node.kind === "folder" && node.id === folderId)?.children ?? [];
 
 /**
- * A sidebar scoped to a folder (`handle.sidebarScope`): its contents, then
- * the tree's pinned folders (`pinToBottom`), which the sidebar draws at its
+ * A sidebar scoped to a folder (`handle.sidebarScope`): the folder's own page
+ * as a row, where it names one (`indexLabelKey`), its contents, then the tree's pinned folders (`pinToBottom`), which the sidebar draws at its
  * foot — so the dev-only Development folder stays in reach.
  */
 export const scopedNavTree = (folderId: string, tree: NavTreeNode[] = navTree()): NavTreeNode[] => [
+  ...tree.flatMap((node): NavTreeNode[] =>
+    node.id === folderId && node.to !== undefined && node.indexLabelKey !== undefined
+      ? [{ kind: "screen", id: node.to, labelKey: node.indexLabelKey, icon: GridViewRoundedIcon, to: node.to }]
+      : [],
+  ),
   ...folderContents(folderId, tree),
   ...tree.filter((node) => node.pinToBottom === true),
 ];

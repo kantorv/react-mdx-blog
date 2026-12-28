@@ -5,9 +5,9 @@ import { localizedTextOf } from "../../lib/localizedText";
 import type { InSeriesProps } from "./articleSeries";
 import { InWords } from "./InWords";
 
-/** The series' parts for the sections panel, numbered, this one marked — in place of the folder's articles, which the sidebar lists. */
-export const seriesPartsOf = ({ series, index, language }: InSeriesProps): DocumentSectionsRelated => ({
-  title: localizedTextOf(series.title, language).text,
+/** The series' parts for the sections panel, numbered, this one marked, under `label` ("Series:") and its name — in place of the folder's articles, which the sidebar lists. */
+export const seriesPartsOf = ({ series, index, language }: InSeriesProps, label: string): DocumentSectionsRelated => ({
+  title: `${label} ${localizedTextOf(series.title, language).text}`,
   items: series.articles.map((article, at) => ({
     id: article.path.replaceAll("/", "-"),
     label: (

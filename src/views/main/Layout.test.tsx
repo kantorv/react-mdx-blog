@@ -74,7 +74,7 @@ describe("the shell", () => {
     const user = userEvent.setup();
     renderApp("/settings/appearance");
     await user.click(screen.getByRole("link", { name: "Blog" }));
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Blog" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "All articles" })).toHaveFocus());
   });
 
   it("sends the skip link's focus to main", async () => {
@@ -176,7 +176,7 @@ describe("the home page", () => {
     expect(screen.queryByRole("navigation", { name: "Where this is in the Blog" })).toBeNull();
     expect(await screen.findByRole("heading", { level: 2, name: "Where to begin" })).toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
-    expect(within(nav).getByRole("link", { name: "Getting started" })).toHaveAttribute("href", "/blog/getting-started");
+    expect(within(nav).getByRole("link", { name: "About the site" })).toHaveAttribute("href", "/blog/getting-started");
     expect(within(nav).queryByRole("link", { name: "Blog" })).toBeNull();
     // Alone at the root, it has no folder's articles under its sections.
     expect(screen.queryByTestId("blog-article-sections-related")).toBeNull();

@@ -8,6 +8,7 @@ import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
+import Typography from "@mui/material/Typography";
 import ExpandLessRounded from "@mui/icons-material/ExpandLessRounded";
 import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 import KeyboardDoubleArrowLeftRounded from "@mui/icons-material/KeyboardDoubleArrowLeftRounded";
@@ -19,6 +20,7 @@ import { LabelChip } from "../../design-system/components/tables";
 import { IconAction } from "../../design-system/components/toolbars";
 import { asAppLanguage, type AppLanguage } from "../../i18n";
 import { InLanguage } from "../shared/InLanguage";
+import type { NavGroup } from "./navFolders";
 import { allFolderIds, folderChain, folderPath, navLabelOf, navTree, screensUnder, type NavTreeNode } from "./navTree";
 
 /** Nesting step, in theme spacing units, plus the row's own base padding. */
@@ -55,6 +57,8 @@ function TreeRow({ node, depth, expanded, pathname, onToggle }: RowProps) {
     // Exact match rather than a prefix test: a `startsWith` check would light up
     // a screen on every route nested under its path (and "/" on all of them).
     const isActive = pathname === node.to;
+    // A series while one of its parts is read: marked, but not the current page.
+    const isWithin = !isActive && node.covers?.includes(pathname) === true;
 
     return (
       <ListItem disablePadding sx={{ mb: 0.5 }}>
@@ -68,18 +72,19 @@ function TreeRow({ node, depth, expanded, pathname, onToggle }: RowProps) {
           <ListItemIcon
             sx={{
               minWidth: 0,
-              color: isActive ? "primary.main" : "text.secondary",
+              color: isActive || isWithin ? "primary.main" : "text.secondary",
             }}
           >
             <Icon fontSize="small" />
           </ListItemIcon>
           <ListItemText
             primary={label}
+            secondary={node.detail === undefined ? undefined : t(node.detail.key, { count: node.detail.count })}
             slotProps={{
               primary: {
                 sx: {
-                  fontWeight: isActive ? 700 : 500,
-                  color: isActive ? "text.primary" : "text.secondary",
+                  fontWeight: isActive || isWithin ? 700 : 500,
+                  color: isActive || isWithin ? "text.primary" : "text.secondary",
                 },
               },
             }}
@@ -183,6 +188,10 @@ function TreeRow({ node, depth, expanded, pathname, onToggle }: RowProps) {
     </ListItem>
   );
 }
+
+/** Top-level rows by their `group`, in the tree's order: each kind under its own heading, those of none first. */
+const groupsOf = (nodes: readonly NavTreeNode[]): { group: NavGroup | undefined; nodes: NavTreeNode[] }[] =>
+  [...new Set(nodes.map((node) => node.group))].map((group) => ({ group, nodes: nodes.filter((node) => node.group === group) }));
 
 /**
  * The collapsed sidebar's entries, for the design system's `NavRail`: each
@@ -294,18 +303,27 @@ function SidebarLinks({ tree: given, collapsed, expandAll = false }: { tree?: Na
     collapsed ? (
       <NavRail items={railItemsOf(nodes, pathname, t, language)} testId="layout-sidebar-rail" />
     ) : (
-      <List dense sx={{ p: 0 }}>
-        {nodes.map((node) => (
-          <TreeRow
-            key={`${node.kind}:${node.id}`}
-            node={node}
-            depth={0}
-            expanded={expanded}
-            pathname={pathname}
-            onToggle={toggle}
-          />
-        ))}
-      </List>
+      groupsOf(nodes).map(({ group, nodes: inGroup }) => (
+        <Box key={group ?? ""}>
+          {group !== undefined && (
+            <Typography id={`nav-group-${group}`} variant="overline" component="div" color="text.secondary" sx={{ px: 2, pt: 1.5, lineHeight: 2 }}>
+              {t(`nav.groups.${group}`)}
+            </Typography>
+          )}
+          <List dense aria-labelledby={group === undefined ? undefined : `nav-group-${group}`} sx={{ p: 0 }}>
+            {inGroup.map((node) => (
+              <TreeRow
+                key={`${node.kind}:${node.id}`}
+                node={node}
+                depth={0}
+                expanded={expanded}
+                pathname={pathname}
+                onToggle={toggle}
+              />
+            ))}
+          </List>
+        </Box>
+      ))
     );
 
   /*

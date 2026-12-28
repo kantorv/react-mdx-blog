@@ -40,7 +40,14 @@ const en = {
     blogArticle: "Article",
     /** The page listing the Blog's series: its own title is shown; this names the kind. */
     blogSeries: "Series",
-    blogTags: "Tags",
+    /** The Blog's own page, first in the docs' sidebar. */
+    allArticles: "All articles",
+    /** The sidebar's groups. */
+    groups: { topics: "Topics", series: "Series" },
+    /** Under a series' name. */
+    seriesParts_one: "{{count}} part",
+    seriesParts_two: "{{count}} parts, in order",
+    seriesParts_other: "{{count}} parts, in order",
     designSystem: "Design system",
     mdxArticles: "Articles (MDX editor)",
     mdxEditor: "MDX editor",
@@ -82,9 +89,23 @@ const en = {
     home: "Go to the home page",
   },
   blog: {
-    title: "Blog",
+    /** The Blog's own page, and the first step of every trail in it. */
+    title: "All articles",
     breadcrumbs: "Where this is in the Blog",
-    folders: "Folders",
+    folders: "Topics",
+    /** The Blog's own page: its series first, then its articles by topic. */
+    overview: {
+      startTitle: "New here? Read these in order",
+      startHint: "A series: the parts build on each other.",
+      moreSeries: "More series",
+      topicsTitle: "Looking for something? Browse by topic",
+      topicsHint: "Every article is here once, under its topic.",
+      otherArticles: "Other articles",
+      allIn: "All {{count}} articles in {{topic}}",
+      found_one: "{{count}} article found",
+      found_two: "{{count}} articles found",
+      found_other: "{{count}} articles found",
+    },
     articlesHeading: "Articles",
     articles_one: "{{count}} article",
     /** Hebrew's dual; English never picks it, but the catalogs keep the same keys. */
@@ -119,11 +140,18 @@ const en = {
     series: {
       /** Before the series' name, a link. */
       of: "Series:",
+      /** After "Part 2 of 4", before the series' name, a link. */
+      in: "in the series",
+      /** A series' kind, over its name. */
+      kind_one: "Series · {{count}} part",
+      kind_two: "Series · {{count}} parts, in order",
+      kind_other: "Series · {{count}} parts, in order",
+      start: "Start with part 1",
+      /** Over the parts before and after an article. */
+      onward: "Continue the series",
       part: "Part {{part}} of {{total}}",
       /** Over a part's title on the series' page. */
       partNumber: "Part {{part}}",
-      previous: "Previous part",
-      next: "Next part",
       parts: "In this series",
       all: "All series",
     },

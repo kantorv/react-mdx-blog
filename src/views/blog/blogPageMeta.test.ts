@@ -38,18 +38,18 @@ describe("blogPageMeta", () => {
 
   it("describes a folder by its name and summary, and the Blog's own index by its description alone", () => {
     expect(blogPageMeta("writing-an-article", "he")).toEqual({
-      kind: "folder", path: "writing-an-article", title: "כתיבת מאמר", description: "איך כותבים מאמר, לאנשים ולסוכני קוד.",
+      kind: "folder", path: "writing-an-article", title: "כתיבה", description: "כל מה שצריך כדי לכתוב מאמר.",
       image: "writing-an-article/folder-cover.png", imageAlt: expect.stringMatching(/עיפרון/), languages: expect.arrayContaining(["en", "he"]),
     });
     const root = blogPageMeta("", "en");
     expect(root).toMatchObject({ kind: "folder", path: "", languages: expect.arrayContaining(["en", "he"]) });
     expect(root.title).toBeUndefined();
-    expect(root.description).toMatch(/^The Blog of this app/);
+    expect(root.description).toMatch(/^Every article of this site/);
   });
 
   it("describes a series, and the page listing them", () => {
     expect(blogPageMeta("series/your-first-article", "he")).toEqual({
-      kind: "series", path: "series/your-first-article", title: "המאמר הראשון שלכם",
+      kind: "series", path: "series/your-first-article", title: "כותבים מאמר ראשון",
       description: "ממבט ראשון על האתר ועד מאמר משלכם, עם הרכיבים והתרשימים שלו.",
       image: "series/your-first-article.png", imageAlt: expect.stringMatching(/^ארבעה עמודים/), languages: expect.arrayContaining(["en", "he"]),
     });

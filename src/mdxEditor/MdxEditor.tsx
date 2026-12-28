@@ -819,7 +819,6 @@ function MdxEditor({ arrivingArticle, arrivingNew = false, onArrived }: MdxEdito
                   draft={header.draft === true}
                   date={typeof header.date === "string" ? header.date : undefined}
                   updated={typeof header.updated === "string" ? header.updated : undefined}
-                  tags={Array.isArray(header.tags) ? header.tags.filter((tag) => typeof tag === "string") : undefined}
                 />
               </Box>
             )}
