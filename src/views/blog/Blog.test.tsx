@@ -91,6 +91,20 @@ describe("the Blog's index", () => {
     expect(within(plain).queryByRole("img")).toBeNull();
   });
 
+  it("links its language's RSS feed where the site's address is known, and only on the Blog's own page", async () => {
+    const { unmount } = renderAt("/blog", "index");
+    expect(screen.queryByTestId("blog-feed")).toBeNull();
+    unmount();
+    vi.stubEnv("VITE_SITE_URL", "https://example.org");
+    await i18n.changeLanguage("he");
+    const blog = renderAt("/blog", "index");
+    expect(screen.getByRole("link", { name: "פיד RSS" })).toHaveAttribute("href", "/he/rss.xml");
+    blog.unmount();
+    renderAt("/blog/getting-started", "index");
+    expect(screen.queryByTestId("blog-feed")).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
   it("ends with the Blog's series, as rows in the list and cards in the grid — a folder's page does not", () => {
     const { unmount } = renderAt("/blog?view=cards", "index");
     expect(screen.getByTestId("blog-index-series")).toHaveAttribute("data-size", "comfortable");

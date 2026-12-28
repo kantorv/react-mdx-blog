@@ -15,7 +15,7 @@
   Read from the environment, all optional:
 
     VITE_SITE_URL   the site's address (read through the server bundle, as the
-                    build baked it): with it, sitemap.xml and robots.txt
+                    build baked it): with it, sitemap.xml, robots.txt and an RSS feed per language (rss.xml)
     DEPLOY_TARGET   unset (any static host) | gh (GitHub Pages) | swa (Azure Static Web Apps)
     BASE_PATH       the sub-path the site is served under (read by vite.config.ts)
 
@@ -53,7 +53,7 @@ if (!template.includes('<div id="root"></div>') || !/<title>[^<]*<\/title>/.test
 }
 
 const server = await import(pathToFileURL(SERVER_ENTRY).href);
-const { renderPage, staticPagePaths, blogRedirects, pageUrlOf, withTrailingSlash, localizedAppPath, colorSchemeScript, supportedLanguages, defaultLanguage, siteRoot, basePath } = server;
+const { renderPage, staticPagePaths, blogRedirects, blogFeed, blogFeedPath, pageUrlOf, withTrailingSlash, localizedAppPath, colorSchemeScript, supportedLanguages, defaultLanguage, siteRoot, basePath } = server;
 
 const errors = [];
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -67,6 +67,9 @@ const write = (file, text) => {
 /* --- the pages ------------------------------------------------------ */
 
 const schemeScript = colorSchemeScript();
+/** What a feed reader looks for in a page's head: its language's feed. Not one of the tags the app replaces. */
+const feedLink = (language) =>
+  siteRoot === undefined ? "" : `<link rel="alternate" type="application/rss+xml" title="RSS" href="${escapeHtml(`${siteRoot}${blogFeedPath(language).slice(1)}`)}">\n    `;
 const sitemap = [];
 const started = Date.now();
 const paths = staticPagePaths();
@@ -86,7 +89,7 @@ for (const path of paths) {
     for (const error of rendered.errors) errors.push(`${shown}: a part fell back to the browser — ${error.split("\n")[0]}`);
     const html = template
       .replace(/<html[^>]*>/, `<html lang="${language}" dir="${rendered.dir}">`)
-      .replace(/<title>[^<]*<\/title>/, () => `${rendered.head}\n    ${schemeScript}\n    ${rendered.styles}`)
+      .replace(/<title>[^<]*<\/title>/, () => `${rendered.head}\n    ${feedLink(language)}${schemeScript}\n    ${rendered.styles}`)
       .replace('<div id="root"></div>', () => `<div id="root">${rendered.html}</div>`);
     write(fileFor(path, language), html);
     written += 1;
@@ -176,7 +179,7 @@ if (TARGET === "swa") {
   writeFileSync(resolve(DIST, "staticwebapp.config.json"), `${JSON.stringify(config, null, 2)}\n`);
 }
 
-/* --- sitemap and robots (with VITE_SITE_URL) ------------------------- */
+/* --- sitemap, robots and the feeds (with VITE_SITE_URL) -------------- */
 
 if (siteRoot !== undefined) {
   const entry = ({ loc, lastmod, alternates }) =>
@@ -192,6 +195,7 @@ if (siteRoot !== undefined) {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemap.map(entry).join("\n")}\n</urlset>\n`,
   );
   writeFileSync(resolve(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${siteRoot}sitemap.xml\n`);
+  for (const language of supportedLanguages) write(resolve(DIST, `.${blogFeedPath(language)}`), blogFeed(language, siteRoot));
 }
 
 /* --- the report ------------------------------------------------------ */
@@ -199,7 +203,7 @@ if (siteRoot !== undefined) {
 const seconds = ((Date.now() - started) / 1000).toFixed(1);
 console.log(
   `prerender: ${written} pages (${paths.length} × ${supportedLanguages.length} languages) for ${TARGET || "any static host"} in ${seconds} s; ` +
-    (siteRoot === undefined ? "no VITE_SITE_URL — no canonical, no sitemap" : `site ${siteRoot}, sitemap of ${sitemap.length}`),
+    (siteRoot === undefined ? "no VITE_SITE_URL — no canonical, no sitemap, no feed" : `site ${siteRoot}, sitemap of ${sitemap.length}, ${supportedLanguages.length} feeds`),
 );
 if (errors.length > 0) {
   for (const error of errors) console.error(`prerender: ${error}`);

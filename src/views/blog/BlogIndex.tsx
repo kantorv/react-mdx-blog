@@ -5,14 +5,18 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
+import RssFeedRoundedIcon from "@mui/icons-material/RssFeedRounded";
 import { MediaCard } from "../../design-system/components/cards";
 import { Breadcrumbs } from "../../design-system/components/navigation";
+import { IconAction } from "../../design-system/components/toolbars";
 import { asAppLanguage } from "../../i18n";
 import { localizedText, localizedTextOf, type LocalizedText } from "../../lib/localizedText";
+import { siteRoot } from "../main/siteHead";
 import { useOwnPageHeading, usePageTitle } from "../main/pageTitle";
 import ArticleBody from "./ArticleBody";
 import { ArticleCards } from "./ArticleCards";
 import { BLOG_SERIES, BLOG_SERIES_INDEX, blogArticleCount, blogFolderChain, blogFolderContents, blogPathOf, findBlogFolder } from "./articles";
+import { blogFeedPath } from "./blogFeed";
 import { blogPageMeta } from "./blogPageMeta";
 import { blogImageUrl } from "./blogRouteMeta";
 import { useBlogView } from "./blogView";
@@ -54,7 +58,17 @@ export default function BlogIndex() {
       {crumbs.length > 0 && <Breadcrumbs ariaLabel={t("blog.breadcrumbs")} crumbs={crumbs} current={heading} testId="blog-index-crumbs" />}
       <Stack direction="row" spacing={2} sx={{ alignItems: "center", justifyContent: "space-between", mt: 1, mb: 2 }}>
         <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>{known ? heading : t("blog.missingTitle")}</Typography>
-        {known && <BlogViewToggle value={view} onChange={pickView} />}
+        {known && (
+          <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexShrink: 0 }}>
+            {/* The feed is a file of the static build, written where the site's address is known (`blogFeed.ts`): no link without it. */}
+            {path === "" && siteRoot() !== undefined && (
+              <IconAction label={t("blog.feed")} link={{ href: `${import.meta.env.BASE_URL}${blogFeedPath(language).slice(1)}` }} testId="blog-feed">
+                <RssFeedRoundedIcon fontSize="small" />
+              </IconAction>
+            )}
+            <BlogViewToggle value={view} onChange={pickView} />
+          </Stack>
+        )}
       </Stack>
       {!known ? (
         <Typography color="text.secondary" data-testid="blog-index-missing">{t("blog.missingFolder")}</Typography>

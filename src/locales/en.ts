@@ -107,6 +107,8 @@ const en = {
     published: "Published {{date}}",
     updated: "Updated {{date}}",
     tags: "Tags",
+    /** The link to the RSS feed, on the Blog's page. */
+    feed: "RSS feed",
     tagPages: { summary: "Every subject the articles are filed under.", description: "Every article tagged {{tag}}.", all: "All tags" },
     /** At an article's end, over the ones before and after it in its folder. */
     moreIn: "More in {{folder}}",

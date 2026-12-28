@@ -61,10 +61,10 @@ Imports go down the table, never up: the design system imports no screen, catalo
    remark-frontmatter); an `?raw` import is skipped so the editor can read a source as text.
 3. **Registry.** `articles.ts` groups the manifest's files by path and language: `BLOG_ARTICLES` (sorted by
    `order`, then `date` newest first, then title), `BLOG_FOLDERS`, `BLOG_SERIES`, `blogPageOf(path)` (article / folder /
-   series / series-index / redirect / missing), and `articleDocument(path, language)`, which falls back to the English body. `blogPageMeta` turns a path
+   series / series-index / tag / tags-index / redirect / missing), and `articleDocument(path, language)`, which falls back to the English body. `blogPageMeta` turns a path
    into the head's metadata (title, description, dates, tags, share image walking up the folders, languages).
 4. **Route.** One route, `/blog/*`, lazy (`routes.tsx`), with `handle.meta` (the head, from `blogRouteMeta.ts`) and
-   `handle.preload` (the body, for the static build's take-over). `BlogPage` picks `BlogIndex`, a series' page (`BlogSeries.tsx`), a `<Navigate>` for a
+   `handle.preload` (the body, for the static build's take-over). `BlogPage` picks `BlogIndex`, a series' or a tag's page (`ListingPage`), a `<Navigate>` for a
    `redirectFrom`, or `BlogArticle`.
 5. **Rendering.** `ArticlePage` (shared by `BlogArticle` and the start page) shows the trail, `ArticleHeader`, the
    body under `Suspense` with the components map (`mdxComponents.tsx`: the design system's `markdownComponents` —

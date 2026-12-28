@@ -17,12 +17,15 @@
  *    empty `#root` and says nothing of any page.
  * 4. **With `VITE_SITE_URL`**: the sitemap lists exactly the pages that are
  *    their own canonical, and `robots.txt` names it. Without: neither.
+ *    The same for the RSS feeds: with it, one per language, well-formed, every
+ *    item a page of `dist/`, and each page's head naming its language's.
  * 5. **The Blog's old addresses** lead on: a refresh page at each (or, on
  *    Static Web Apps, a 301 in its config).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { JSDOM } from "jsdom";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DIST = join(ROOT, "dist");
@@ -34,7 +37,7 @@ const fail = (message) => {
 };
 if (!existsSync(join(DIST, "index.html")) || !existsSync(SERVER_ENTRY)) fail("no dist/ or dist-ssr/ — run yarn build:static first");
 
-const { staticPagePaths, blogRedirects, supportedLanguages, defaultLanguage, rtlLanguages, localizedAppPath, withTrailingSlash, siteRoot } = await import(
+const { staticPagePaths, blogRedirects, blogFeedPath, supportedLanguages, defaultLanguage, rtlLanguages, localizedAppPath, withTrailingSlash, siteRoot } = await import(
   pathToFileURL(SERVER_ENTRY).href
 );
 const problems = [];
@@ -84,6 +87,8 @@ for (const path of staticPagePaths()) {
     for (const property of ["og:type", "og:site_name", "og:title", "og:description", "og:locale"]) {
       if (!new RegExp(`<meta property="${property}" content="[^"]+"`).test(html)) where(`no ${property}`);
     }
+    const feed = attribute(html, /<link rel="alternate" type="application\/rss\+xml"[^>]* href="([^"]+)"/);
+    if (feed !== (siteRoot === undefined ? undefined : `${siteRoot}${blogFeedPath(language).slice(1)}`)) where(`its head names the feed ${feed}`);
     const canonical = attribute(html, /<link rel="canonical" href="([^"]+)"/);
     if (siteRoot === undefined) {
       if (canonical !== undefined || /property="og:(?:url|image)"/.test(html)) where("a canonical or an og:url / og:image, with no VITE_SITE_URL to make it of");
@@ -131,6 +136,28 @@ if (siteRoot === undefined) {
   if (!robots.includes(`Sitemap: ${siteRoot}sitemap.xml`)) problems.push("robots.txt names no sitemap");
 }
 
+// The feeds, with VITE_SITE_URL only.
+for (const language of supportedLanguages) {
+  const name = blogFeedPath(language).slice(1);
+  const file = join(DIST, name);
+  if (siteRoot === undefined) {
+    if (existsSync(file)) problems.push(`${name} written with no VITE_SITE_URL`);
+    continue;
+  }
+  if (!existsSync(file)) {
+    problems.push(`no ${name}`);
+    continue;
+  }
+  try {
+    const { document } = new JSDOM(readFileSync(file, "utf8"), { contentType: "text/xml" }).window;
+    const links = [...document.querySelectorAll("item > link")].map((link) => link.textContent);
+    if (links.length === 0) problems.push(`${name}: no items`);
+    for (const link of links) if (!ownCanonicals.has(link)) problems.push(`${name}: ${link} is no page's own address`);
+  } catch (error) {
+    problems.push(`${name}: not well-formed — ${error.message}`);
+  }
+}
+
 // 5. The Blog's old addresses.
 const swaConfig = existsSync(join(DIST, "staticwebapp.config.json")) ? JSON.parse(readFileSync(join(DIST, "staticwebapp.config.json"), "utf8")) : undefined;
 const redirects = blogRedirects();
@@ -151,5 +178,5 @@ if (problems.length > 0) fail(`\n${problems.join("\n")}`);
 console.log(
   `check-dist-pages: ${pages} pages, each with its head, its language and its content; 404.html the template; ` +
     `${redirects.length} old Blog address(es) leading on; ` +
-    (siteRoot === undefined ? "no VITE_SITE_URL — no canonical, no sitemap, as built." : `canonicals on ${siteRoot}, the sitemap's ${ownCanonicals.size} pages and robots.txt.`),
+    (siteRoot === undefined ? "no VITE_SITE_URL — no canonical, no sitemap, as built." : `canonicals on ${siteRoot}, the sitemap's ${ownCanonicals.size} pages, robots.txt and ${supportedLanguages.length} feeds.`),
 );

@@ -90,6 +90,7 @@ const he: typeof en = {
     published: "פורסם {{date}}",
     updated: "עודכן {{date}}",
     tags: "תגיות",
+    feed: "פיד RSS",
     tagPages: { summary: "כל הנושאים שהמאמרים מסומנים בהם.", description: "כל המאמרים עם התגית {{tag}}.", all: "כל התגיות" },
     moreIn: "עוד בתיקייה {{folder}}",
     previous: "המאמר הקודם",
