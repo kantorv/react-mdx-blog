@@ -22,11 +22,14 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
   article (`/blog/writing-an-article/guide`).
 - **Series**: articles to read in order, across folders. One file, `articles/series/<name>.mdx`, lists them; each
   article then shows its part, the whole list and the previous and next parts, and `/blog/series` lists every series.
+- **Search**: in the titles, tags and whole text of every article, on `/blog` with tags, topics and sorting, and from
+  any page with Ctrl+K; it opens an article at the section it found. Built with the site, no service.
 - **A blog's parts**: a cover on each article, folder and series; lists or cards; a page per tag (`/blog/tags`);
   previous and next on every article; an RSS feed per language (with `VITE_SITE_URL`).
 - **Start page** at `/`: `articles/start.mdx`, an article like the others (sections, "On this page", a translation),
   listed in no index.
-- **Sidebar tree**: the docs alone — the Blog's folders and articles, generated from the files; each folder is a page
+- **Sidebar tree**: the docs alone — *All articles*, the topics (folders and their articles) and the series, each kind
+  under its heading, generated from the files; each folder is a page
   of its own (a list or cards of what it holds). A rail of icons when collapsed, a drawer on narrow windows; the dev
   tools pinned at its foot in `yarn dev`.
 - **MDX editor** (`yarn mdx-editor`, dev-only, never in a build): the articles as a tree, an article's MDX beside its
@@ -37,7 +40,7 @@ part of the design system the Blog uses, and nothing else. Names stay the boiler
 - **MUI themes**: default, high contrast and console, each light and dark, picked in Settings → Appearance, held to
   WCAG AA contrast by a test. A new one is `yarn theme:bootstrap <id>`.
 - **Languages**: English and Hebrew, the language in the URL (`/he/blog/...`), right-to-left mirroring. Adding one is
-  a few compile-checked steps: the article *Adding a language* (`src/views/blog/articles/getting-started/languages.mdx`).
+  a few compile-checked steps: the article *Adding a language* (`src/views/blog/articles/running-the-site/languages.mdx`).
 - **Design system** (`src/design-system/`, `docs/design/`): the 56 components the Blog, the editor and the shell use —
   dialogs, table parts and `DataTable`, form fields, navigation (`NavDrawer`, `NavRail`, `Breadcrumbs`), `TreeView`,
   the content kit (`CodeBlock`, `ProseTable`, `Figure`, `MarkdownText`, `MermaidDiagram`, `DocumentSections`) — each

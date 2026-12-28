@@ -66,7 +66,7 @@ squares.
   per card; labels in the foot are therefore not links.
 - **Props** — `title` (required: the heading and the action's name),
   `description?`, `eyebrow?`, `image?: { src, alt }`, `icon?` (the band's),
-  `meta?`, `tags?`, `onClick?` / `link?`, `titleComponent?` (`"h3"` by default;
+  `note?` (a line in the primary colour: what it belongs to), `meta?`, `tags?`, `onClick?` / `link?`, `titleComponent?` (`"h3"` by default;
   `"h2"`, `"h4"`, `"p"`), `layout?` (`"card"`; `"row"`: the picture at the start,
   the words beside it, for a list), `testId` (`-open`, `-image`, `-band`).
 - **Variations** — a blog's grid, pictures and the band; Hebrew, as a button;

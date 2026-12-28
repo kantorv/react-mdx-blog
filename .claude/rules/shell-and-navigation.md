@@ -17,7 +17,7 @@ machinery.
 
 ```text
 SkipLink                         first tab stop, visually hidden until focused; moves focus to <main>
-Header (AppBar)                  [menu button, compact only] brand link to "/", version ... LanguageSwitch, ColorModeIconDropdown, Settings, GitHub
+Header (AppBar)                  [menu button, compact only] brand link to "/", version ... SiteSearch (Ctrl+K), LanguageSwitch, ColorModeIconDropdown, Settings, GitHub
 row
   sidebar rail, 280 px (56 px collapsed)  or, under the breakpoint, NavDrawer opened from the header (same <SideBar/> inside)
   <main id="main-content">       the screen; it scrolls, not the window; p: { xs: 2, md: 3 }
@@ -104,8 +104,8 @@ A folder tree over the routes. A folder never appears in a URL.
 
 | Layer | File | Owns |
 | --- | --- | --- |
-| Data | `navFolders()` | Folders: `{ id, labelKey, label?, icon, to?, children?, singleEntry?, pinToBottom?, keepFolder? }` |
-| Data | `navItems()` | Screens: `{ to, labelKey, label?, draft?, icon, folder }`, in display order |
+| Data | `navFolders()` | Folders: `{ id, labelKey, label?, icon, to?, children?, singleEntry?, pinToBottom?, keepFolder?, group?, indexLabelKey? }` |
+| Data | `navItems()` | Screens: `{ to, labelKey, label?, draft?, icon, folder, group?, detail?, covers? }`, in display order |
 | Builder | `navTree.ts` | `buildNavTree`, the two folds, `folderPath`, `folderChain`, `navLabelOf` |
 | Renderer | `Sidebar.tsx` | Recursive `TreeRow`: folders are `aria-expanded` toggles, screens are links |
 
@@ -126,6 +126,12 @@ MDX editor's two entries are a further spread inside it, gated on `MDX_EDITOR_EN
   being on its page opens it (`folderPath` matches a folder's `to`, the folder included). It is never folded into a
   single screen, and on the rail its menu starts with its own page. The Blog's are generated from its articles
   (`blogNavFolders`, `blog.md` §3).
+- **Groups** (`group: "topics" | "series"`, T35): in a scoped sidebar the rows of one group are a list under its heading
+  (`nav.groups.*`), so two kinds of thing never read as one list; rows of no group come first. A folder with
+  `indexLabelKey` has its own page as the scope's first row (`scopedNavTree`; the Blog's *All articles*). A screen may
+  carry a `detail` (a line under its name) and `covers` (routes it stands for: a series' parts — marked while one is
+  open, never `aria-current`). The Blog names 5 series, then *All series*.
+- **The current row is kept in view** (`keepInView.ts`): in a long folder the sidebar scrolls to it, the page does not.
 - **`pinToBottom`**: a folder rendered at the sidebar's foot under a divider; the rows above scroll, the foot doesn't.
   *Development* is pinned, so a scoped sidebar keeps it; Home gives a pinned folder no card.
 - **Settings is not in the sidebar**: it is the app's own chrome, a gear icon at the header's end

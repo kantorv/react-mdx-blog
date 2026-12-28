@@ -4,7 +4,7 @@ summary: Write, preview and save the Blog's articles in the browser — the dev-
 description: A walkthrough of the MDX editor — the articles on disk, the source beside its live preview, the frontmatter as a form, components and images by form, and saving into the repository.
 order: 15
 date: 2026-12-09
-tags: [editor, mdx, guide]
+tags: [mdx, editor, images]
 image: ./mdx-editor-cover.png
 imageAlt: "The editor's window: a form of fields, one being typed in, beside a preview of the page."
 ---
@@ -68,6 +68,8 @@ A mistake does not blank the preview. The last good one stays, under a message t
 ## 5. Metadata
 
 The **Metadata** tab holds the frontmatter — the block between the `---` lines — as a form: the title and summary, the description and share image, the date, tags, order and the *Draft* switch. It is checked as the build checks it, so a bad date or an unknown key shows here rather than failing `yarn build` later. The two buttons beside it switch between the **Form** and the **YAML**, the block as text; comments and keys the form does not know are kept.
+
+The Tags field suggests the tags other articles use; pick one, or type a new one and press Enter.
 
 A translation's form holds only its own words (title, summary, description); the date, tags and order come from the English file and are shown read only. A series (a file in `series/`) has a list of its articles, picked by path in reading order; to change the order, edit the lines in the YAML view.
 

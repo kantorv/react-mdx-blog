@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Link as RouterLink } from "react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link as RouterLink, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -18,6 +18,7 @@ import { useShellCompact } from "../main/shellCompact";
 import ArticleBody from "./ArticleBody";
 import { ArticleHeader } from "./ArticleHeader";
 import { ArticleNav } from "./ArticleNav";
+import { ArticleTags } from "./ArticleTags";
 import { SeriesLine } from "./articleSeries";
 import { blogSeriesOf, type BlogArticleEntry } from "./articles";
 import { folderSiblingsOf } from "./folderSiblings";
@@ -38,7 +39,7 @@ export const ARTICLE_SECTIONS_ID = "blog-article-sections";
  * sections (`folderSiblingsOf`). In a series, a line under the title says
  * which part it is and the panel lists the series' parts instead
  * (`articleSeries.tsx`, `seriesParts.tsx`). Its own cover opens the document
- * (`PageCover`), and the articles before and after it close it (`ArticleNav`).
+ * (`PageCover`), and the articles before and after it close it (`ArticleNav`), then its tags.
  */
 export default function ArticlePage({
   article,
@@ -66,9 +67,21 @@ export default function ArticlePage({
   const [openOverride, setOpenOverride] = useState<boolean | null>(null);
   const sectionsOpen = openOverride ?? !compact;
   const [sectionCount, setSectionCount] = useState(0);
+  /* An address that names a section (`#images`, a search's) opens the article there: the headings get their anchors
+     once the document is in, so the browser's own jump finds none. Once per visit to the address. */
+  const { hash, key } = useLocation();
+  const shownRef = useRef("");
+  useEffect(() => {
+    if (hash === "" || sectionCount === 0 || shownRef.current === key + hash) return;
+    const heading = bodyRef.current?.querySelector<HTMLElement>(`#${CSS.escape(decodeURIComponent(hash.slice(1)))}`);
+    if (heading === null || heading === undefined) return;
+    shownRef.current = key + hash;
+    heading.scrollIntoView?.({ block: "start" });
+    heading.focus({ preventScroll: true });
+  }, [hash, key, sectionCount]);
   const found = article === undefined ? undefined : blogSeriesOf(article.path);
   const inSeries = found === undefined ? undefined : { ...found, language };
-  const related = inSeries !== undefined ? seriesPartsOf(inSeries) : article === undefined ? undefined : folderSiblingsOf(article, language);
+  const related = inSeries !== undefined ? seriesPartsOf(inSeries, t("blog.series.of"), t("blog.series.allParts", { count: inSeries.series.articles.length })) : article === undefined ? undefined : folderSiblingsOf(article, language, (count) => t("blog.allArticles", { count }));
   return (
     <Box data-testid={testId}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -107,8 +120,7 @@ export default function ArticlePage({
             {t("blog.missingTitle")}
           </Typography>
         ) : (
-          // The start page is none of the Blog's articles, so no tag's page lists it.
-          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} tags={article.path === START_PAGE_PATH ? undefined : article.tags} />
+          <ArticleHeader title={title.text} titleLanguage={title.language} draft={article.draft} date={article.date} updated={article.updated} />
         )}
         {inSeries !== undefined && <SeriesLine {...inSeries} />}
       </Box>
@@ -124,6 +136,8 @@ export default function ArticlePage({
               <ArticleBody path={article.path} language={language} />
             </Box>
             <ArticleNav article={article} language={language} />
+            {/* The start page is none of the Blog's articles, so no tag's page lists it. */}
+            {article.path !== START_PAGE_PATH && <ArticleTags tags={article.tags ?? []} />}
           </Box>
           <DocumentSections
             containerRef={bodyRef}

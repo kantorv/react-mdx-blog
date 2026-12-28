@@ -325,7 +325,7 @@ describe("the MDX editor's Metadata", () => {
     await user.click(metadataTab());
     expect(screen.getByRole("textbox", { name: "Title (required)" })).toHaveValue("צעדים ראשונים");
     expect(screen.queryByTestId("mdx-editor-meta-date")).not.toBeInTheDocument();
-    expect(screen.getByTestId("mdx-editor-meta-english")).toHaveTextContent("From the English file: order 10 · date 2026-11-28 · tags start, shell.");
+    expect(screen.getByTestId("mdx-editor-meta-english")).toHaveTextContent("From the English file: order 10 · date 2026-11-28 · tags publishing.");
   });
 
   it("gives a series its articles, picked from the Blog's, and none of an article's own keys", async () => {
@@ -338,9 +338,22 @@ describe("the MDX editor's Metadata", () => {
     const articles = screen.getByTestId("mdx-editor-meta-articles");
     expect(articles).toHaveTextContent("writing-an-article/guide");
     await user.click(within(articles).getByRole("combobox"));
-    await user.click(await screen.findByRole("option", { name: "getting-started/languages" }));
+    await user.click(await screen.findByRole("option", { name: "running-the-site/languages" }));
     await user.click(screen.getByRole("button", { name: "YAML" }));
-    expect((screen.getByRole("textbox", { name: "Metadata YAML" }) as HTMLTextAreaElement).value).toMatch(/articles:\n( {2}- .+\n){4} {2}- getting-started\/languages\n/);
+    expect((screen.getByRole("textbox", { name: "Metadata YAML" }) as HTMLTextAreaElement).value).toMatch(/articles:\n( {2}- .+\n){4} {2}- running-the-site\/languages\n/);
+  });
+
+  it("suggests the tags in use, and takes a new one", async () => {
+    const user = userEvent.setup();
+    mount(FIRST_STEPS);
+    await screen.findByText("Opened getting-started/first-steps.mdx.");
+    await user.click(metadataTab());
+    const tags = screen.getByTestId("mdx-editor-meta-tags");
+    await user.click(within(tags).getByRole("combobox"));
+    await user.click(await screen.findByRole("option", { name: "translation" }));
+    await user.type(within(tags).getByRole("combobox"), "brand-new{Enter}");
+    await user.click(screen.getByRole("button", { name: "YAML" }));
+    expect((screen.getByRole("textbox", { name: "Metadata YAML" }) as HTMLTextAreaElement).value).toContain("tags: [ publishing, translation, brand-new ]");
   });
 
   it("offers to move a --- block pasted into Content into Metadata", async () => {

@@ -36,7 +36,8 @@ About screen, the vendored conversationjs, and 76 of the design system's 131 com
 Differences from the boilerplate beyond removal (decided with the user 2026-12-09; the names stay `blog`):
 - **`/` is the start page** — `articles/start.mdx` drawn as an article (`StartMain.tsx`, `blog.md` §1); Home's cards
   only without that file.
-- **A docs-only sidebar** — `/` and `/blog/*` carry `handle.sidebarScope: "blog"`: the Blog's folders and articles,
+- **A docs-only sidebar** — `/` and `/blog/*` carry `handle.sidebarScope: "blog"`: *All articles*, then the topics (the
+  Blog's folders and their articles) and the series, each kind under its own heading (T35),
   with *Development* pinned at the foot (`pinToBottom`). The scope takes any folder id and no longer opens every
   folder (`sidebarOpenAll` does that) (`shell-and-navigation.md` §2).
 - **A `Callout` embed** — note / tip / warning / danger (`blog.md` §4), on `InlineAlert`'s new `role="note"`.
@@ -49,8 +50,10 @@ What ships:
   body its own chunk, drafts in `yarn dev` only (`yarn check:blog-build` proves it on `dist/`). One route, `/blog/*`;
   the sidebar's Blog folder, its index pages (a list or cards) and each article's page (sections drawer, mermaid,
   images) are read off the files. A **series** (`articles/series/<name>.mdx`) lists articles in reading order, whatever
-  their folders: `/blog/series`, and part N of M on each article. Articles, folders and series have covers (`image`); every page that lists shows a list or cards; each
-  tag has a page (`/blog/tags`); an article ends with the previous and next; the static build writes an RSS feed.
+  their folders: `/blog/series`, and part N of M on each article. Articles, folders and series have covers (`image`); every page that lists shows cards or a list; `/blog` opens
+  with the first series as a numbered path, then every article once under its topic; each
+  tag has a page (`/blog/tags`); an article ends with the previous and next; a search of every article's text, on `/blog` and from
+  any page (Ctrl+K); the static build writes an RSS feed.
 - **The MDX editor** (dev-only — [`mdx-editor.md`](.claude/rules/mdx-editor.md)): `yarn mdx-editor` adds
   *Development → Articles (MDX editor)*: the articles on disk as a tree, an article's MDX beside its live preview
   (scroll sync, line/column errors, frontmatter as a form), components and images inserted by form, Save / Save as /
@@ -93,14 +96,14 @@ What ships:
    `SIDEBAR_STORAGE_KEY` (`app.sidebar`, `src/views/main/sidebarState.ts`) and the Blog's `VIEW_KEY`
    (`app.blog.view`, `src/views/blog/blogView.ts`).
 4. Write the docs: replace the start page (`start.mdx`, `start.he.mdx`) and the sample articles in
-   `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file, the two sample
+   `src/views/blog/articles/` (`getting-started/`, `running-the-site/`, the root `index.mdx` and its Hebrew file, the sample
    series in `series/`) with the project's own —
    by hand or in `yarn mdx-editor`. Keep
    `writing-an-article/` (the guides and the draft fixture the dist check needs) or move it, and update the tests that
    name the sample articles and the start page (`blog.md` §7, `Layout.test.tsx` "the home page"). An embed the docs
    need (an API table) is a component in `views/blog/embeds.tsx`, an `MDX_EMBEDS` entry and its editor entry
    (`blog.md` §4).
-5. Optionally: **another language** — the article `getting-started/languages.mdx` (`/blog/getting-started/languages`)
+5. Optionally: **another language** — the article `running-the-site/languages.mdx` (`/blog/running-the-site/languages`)
    walks through it, `theming-and-languages.md` §5 for agents (one language only is not a recipe yet, T14); the footer on (`SHELL_OPTIONS.footer`); the whole
    tree in the sidebar instead of the docs alone (drop `sidebarScope` from `/` and `/blog/*` in `routes.tsx`).
 6. `yarn test:run && yarn lint && yarn build`, then `VITE_SITE_URL=<url> yarn build:static && yarn
@@ -172,6 +175,7 @@ src/
   lib/languagePath.ts         the language prefix in the URL (/he/...)
   lib/download.ts             saving a file the app made (the MDX editor's Download)
   lib/articleFrontmatter.ts   the Blog's frontmatter schema and the files held together (Node-runnable: `.ts` imports)
+  lib/articleText.ts          an article's words by section, for the search (Node-runnable, build only)
   lib/localizedText.ts        { en, he? } data text and its English fallback (Blog titles, sidebar data labels)
   locales/en.ts, he.ts        the catalogs; he is typed as typeof en
   theme/                      AppThemeWithLang (theme choice + direction + MUI locale), themeChoice, the header's switches

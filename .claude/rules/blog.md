@@ -39,8 +39,14 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
   its nearest folder's, else the Blog's (`articles/index.mdx`), else the site's (`static-pages.md` §1). The article's
   **own** `image` is also the picture on its card (`ArticleCards.tsx`; none, a tinted band — no folder's fallback there). `description`
   (else `summary`) is the page's `<meta name="description">`; `date` / `updated` / `tags` its `article:*` tags.
-- **Order** in a folder: `order` first (ascending), then `date` (newest first), then English title. Folders by
+- **Order** in a folder: `order` first (ascending), then `date` (newest first), then English title; the parts of a
+  series, unless pinned, in reading order in the places those give them (`withSeriesInOrder`). Folders by
   `order`, then title.
+- **Three groupings, one question each** (T35, 2026-12-28): a **folder** is a topic (what is it about; every article in
+  one), a **series** a reading path (what next; only where the order matters), a **tag** a cross-reference (what else).
+  Keep each looking like what it is: a topic a heading with its articles, a series a numbered path (`SeriesPath`), an
+  article a card with its cover. Never list two kinds together without a heading between them. A series that merely
+  repeats a folder is not one.
 - **A series** (T30, 2026-12-28) is `articles/series/<name>.mdx` (+ `.he.mdx`), kind `series`: articles read in an order,
   whatever folders they sit in. Keys: a folder's, `summary` required, plus **`articles`** (English file only), their
   Blog paths, first part first. Its `image` (+ `imageAlt`) is its card's picture on `/blog/series` and its page's share image, as an
@@ -48,6 +54,8 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
   series per article (the user's decision). Served at `/blog/series/<name>`; `series/index.mdx` names `/blog/series`,
   the page of them all. `series` is reserved at the articles' root (`SERIES_FOLDER`), holds no folders and is not in
   `BLOG_FOLDERS`. With no series there is no page and no sidebar row.
+- **An address may name a section** (`/blog/<path>#<slug>`): `ArticlePage` scrolls to it and focuses it once the headings
+  have their anchors.
 - **A tag** has a page, `/blog/tags/<slug>` (`tagSlug`: its Latin letters and digits), and `/blog/tags` lists them all:
   read off the articles (`BLOG_TAGS`), no file. Two spellings with one slug, or a tag with no slug, fail the build;
   `tags` is reserved at the articles' root (`TAGS_FOLDER`).
@@ -66,6 +74,9 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
    body. **Metadata is eager** (the entry chunk), **each body its own chunk**. Drafts are listed under `serve` (dev,
    Vitest) and **dropped from `vite build`** — no entry, no `import()`, no chunk, and gone from their series' list, a series of drafts alone with them (`publishedEntries`). In dev, adding / editing / removing
    an `.mdx` reloads the manifest.
+   **The search's text** is `virtual:blog-search/<language>`, every article's words by `##`/`###` section
+   (`src/lib/articleText.ts`, over MDX's own parser), English where an article has no body; the manifest's `searchTexts`
+   imports each lazily, so it is a chunk of its own that the first search loads. No draft in a build.
 2. `@mdx-js/rollup` (`mdExtensions: []`, `include: /\.mdx$/`, remark-frontmatter + remark-gfm), `enforce: 'pre'`,
    **skipping `?raw` ids** (an editor reads an article's source as `import src from "./x.mdx?raw"`), then
    `react({ include: /\.(mdx|js|jsx|ts|tsx)$/ })`.
@@ -87,9 +98,14 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 | `blogRouteMeta.ts` | The `/blog/*` route's `handle.meta` and `handle.preload` (and `/`'s: `startRouteMeta`, `startRoutePreload`) (`static-pages.md`): `blogPageMeta` as the shell's `PageMeta` — the share image as its published URL (`blogImageUrl`, an eager `?url&no-inline` glob over `articles/`), `/blog/<path>` as the canonical path, a missing address `index: false`; and the body loaded ahead (`preloadBlogDocuments`) before the app replaces a pre-rendered page |
 | `blogStaticPages.ts` | What `yarn build:static` writes of the Blog (`blogStaticPaths`: the index, the folders, the series, the tags, the published articles; one source in `src/staticPages.ts`) and its old addresses (`blogRedirects`) |
 | `BlogMain.tsx` → `BlogPage.tsx` | The one route `/blog/*` (lazy in `routes.tsx`): a folder → `BlogIndex`, a series or their list → `BlogSeries.tsx`, a tag or their list → `BlogTags.tsx`, a `redirectFrom` → `<Navigate replace>` (query and hash kept), else `BlogArticle` (which shows "not found" itself) |
-| `BlogIndex.tsx` | `/blog` and a folder: breadcrumbs, `h1`, the folder's intro, then a **list** (`BlogLobbyList`: the `DataTable` tree over `blogLobby.ts` — sort, search `?q=`, expand/collapse) or **cards** (`?view=cards`: folder cards with their covers, then `ArticleCards`); `/blog` ends with the series (`SeriesCards`) in the same view |
-| `blogView.ts`, `BlogViewToggle.tsx`, `CardList.tsx` | **List or cards, one choice for every page that lists** (folders, `/blog/series`, a series): `useBlogView` reads `?view=`, else `localStorage` **`app.blog.view`** (`VIEW_KEY`), else the list. `CardList` lays `MediaCard`s out: a `CardGrid`, or a list of `layout="row"` cards (`ol` where order counts). A new listing page uses these three |
-| `ArticlePage.tsx` | An article's page, shared by the two below: the row (trail, Edit under `yarn mdx-editor`, Sections), `ArticleHeader` (h1, Draft chip, dates via `Intl`, the tags, each a link to its page), its cover, `ArticleBody` (Suspense over the lazy MDX), the design system's `DocumentSections` ("On this page", open by default when wide), and under it the folder's other articles (`folderSiblings.tsx`: headed by the folder's name, in the sidebar's order, this one marked; none when the folder holds no other, as the start page at the root) — the Sections toggle shows for either. **In a series** (`blogSeriesOf`), `SeriesLine` under the title ("Series: … · Part 2 of 4"), the series' parts in that second block instead of the folder's (`seriesParts.tsx`). Every article ends with `ArticleNav`: the ones before and after it, in its series, else in its folder |
+| `articleSearch.ts` | **The search engine** (T37), pure: every word asked for must be in an article (title, tags, summary, topic and series names, text); ranked by where; the best section, its anchor (`assignHeadingIds`, as the page gives it) and an excerpt; case, accents and an English plural folded |
+| `ArticleSearch.tsx`, `articleFilters.ts`, `SearchResult.tsx` | A page's search, over `/blog` and a folder of more than 8 articles, in either view: words, tags (each with how many it would leave), topic, order, all in the address (`?q=&tag=&topic=&sort=`); while any is on, what it finds instead of the page |
+| `SearchDialog.tsx` (+ `views/main/SiteSearch.tsx`) | The search from any page: the header's button, Ctrl+K / ⌘K; a combobox over articles and series, an article opened at its section. Lazy |
+| `useSearchTexts.ts` | Loads the text once a search is near; without it (still loading, or failed: said) the registry alone is searched |
+| `BlogOverview.tsx`, `SeriesPath.tsx` | `/blog` as cards: the first series by `order` as a numbered path ("New here?"), any others by name (`SeriesList`), then the top folders, a row of 4 articles each and "All N articles in …"; articles in no folder under "Other articles"; on a narrow screen the cards are rows. **Its length follows the topics, not the articles**: keep it so (tried on 100 articles, 9 topics, a 24-part series, T36). `SeriesPath` draws up to 5 parts, else 4 and "+N, All N parts" |
+| `BlogIndex.tsx` | `/blog` (`BlogOverview`; as a list, the series then the table) and a folder: breadcrumbs, `h1`, the folder's intro, the search (`ArticleSearch`), then a **list** (`BlogLobbyList`: the `DataTable` tree over `blogLobby.ts` — sort, expand/collapse) or **cards** (`?view=cards`: folder cards with their covers, then `ArticleCards`) |
+| `blogView.ts`, `BlogViewToggle.tsx`, `CardList.tsx` | **List or cards, one choice for every page that lists** (folders, `/blog/series`, a series): `useBlogView` reads `?view=`, else `localStorage` **`app.blog.view`** (`VIEW_KEY`), else cards. `CardList` lays `MediaCard`s out: a `CardGrid`, or a list of `layout="row"` cards (`ol` where order counts). A new listing page uses these three |
+| `ArticlePage.tsx` | An article's page, shared by the two below: the row (trail, Edit under `yarn mdx-editor`, Sections), `ArticleHeader` (h1, Draft chip, dates via `Intl`), its cover, `ArticleBody` (Suspense over the lazy MDX), the design system's `DocumentSections` ("On this page", open by default when wide), and under it the folder's other articles (`folderSiblings.tsx`: headed by the folder's name, in the sidebar's order, this one marked; none when the folder holds no other, as the start page at the root) — the Sections toggle shows for either. **In a series** (`blogSeriesOf`), `SeriesLine` under the title ("Part 2 of 4 in the series …"), the series' parts in that second block instead of the folder's (`seriesParts.tsx`); past 7 items that block is the 5 around the article and a link to all (`neighbours.ts`), a folder's too. Every article ends with `ArticleNav`: the ones before and after it, in its series, else in its folder, then its tags (`ArticleTags`) |
 | `ListingPage.tsx`, `BlogTags.tsx`, `PageCover.tsx` | The frame every series and tag page shares (trail, title, summary, cover, heading and switch); the tags' two pages; a page's own cover |
 | `blogFeed.ts` | The RSS feed per language (`/rss.xml`, `/he/rss.xml`): published, dated articles written in it. A file of the static build, with `VITE_SITE_URL` only (`static-pages.md` §2), linked on `/blog` then |
 | `articleSeries.tsx`, `seriesParts.tsx`, `BlogSeries.tsx` | The series on an article's page (above); `BlogSeriesPage` (`/blog/series/<name>`: summary, introduction, its cover, the parts through `ArticleCards parts`, "Part N" over each title) and `BlogSeriesIndex` (`/blog/series`: `SeriesCards.tsx`), both list or cards, covers in both |
@@ -97,12 +113,12 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
 | `StartMain.tsx` | `/`: `ArticlePage` over `START_PAGE`, no trail |
 | `mdxComponents.tsx` | **The components map and the embed list** (§4) |
 | `embeds.tsx` | The generic embeds: `ArticleImage` (= `Figure`), `EmbedRow`, `Callout` (`InlineAlert` as a `note`: `type` note / tip / warning / danger, `title`, Markdown inside; its kind's name from `blog.callout.*`), `NavCards`, `RecentArticles` (both `ArticleCards`) |
-| `ArticleCards.tsx` | Articles as a blog's cards — the card view, `NavCards`, `RecentArticles`: a `MediaCard` each, with the article's own `image` (else a tinted band), its folder's name over the title when the cards span several folders, the summary, the date and up to three tags; `view="list"` as rows; ids `<testId>-<path>` |
+| `ArticleCards.tsx` | Articles as a blog's cards — the card view, `NavCards`, `RecentArticles`: a `MediaCard` each, with the article's own `image` (else a tinted band), its folder's name over the title when the cards span several folders, its series and part under the summary, the summary, the date and up to three tags; `view="list"` as rows; ids `<testId>-<path>` |
 | `docEmbeds.tsx` (+ `fileTree.ts`) | A docs site's embeds: `Tabs` / `Tab` (`PanelTabs`, the strip named by `label` or `blog.mdx.tabs`, only `<Tab>` children kept, a lone `Tab` a labelled block), `Steps` (styles the Markdown numbered list inside: numbered circles, a line between, the item's first paragraph its title), `Details` (native `details`/`summary`, `summary`, `open`), `Kbd` (inline, `dir="ltr"`), `FileTree` (a code fence inside, `parseFileTree`: indentation nests, a trailing `/` or children make a folder, a note after a name, `...` for more; nested lists, `dir="ltr"`) |
 
 The sidebar's Blog folder is generated: `navFolders.ts` turns `BLOG_FOLDERS` into nested folders with a data `label`
 and `to` (a **destination folder**: its row links to its index page, a chevron beside it toggles it), `navItems.ts`
-files each article (`label`, `draft`) under its folder (`shell-and-navigation.md` §4), then one row for `/blog/series`. Home's cards and the rail's
+files each article (`label`, `draft`) under its folder (`shell-and-navigation.md` §4), then each series by name, a group of its own. Tags are not in it: they are reached from an article. Home's cards and the rail's
 menu pick it up with no edit.
 
 ## 4. The components map — `mdxComponents.tsx`

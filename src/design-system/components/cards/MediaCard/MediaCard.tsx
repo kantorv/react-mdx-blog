@@ -19,6 +19,8 @@ export type MediaCardProps = {
   image?: { src: string; alt: string };
   /** Without an `image`: an icon on a band tinted in the primary colour, so a grid of cards stays even. */
   icon?: ReactNode;
+  /** A line under the description, in the primary colour: what it belongs to ("Part 3 of 4 · Basics"). */
+  note?: ReactNode;
   /** The line at the foot: a date, an author. */
   meta?: ReactNode;
   /** Labels at the foot, after `meta` (chips). Not links: the whole card is one. */
@@ -43,7 +45,7 @@ const clamp = (lines: number) => ({ display: "-webkit-box", WebkitLineClamp: lin
  * its title alone, so a reader hears one clear link per card. As a `row`, the
  * same parts side by side, one under another in a list.
  */
-function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onClick, link, titleComponent = "h3", layout = "card", testId }: MediaCardProps) {
+function MediaCard({ title, description, eyebrow, image, icon, note, meta, tags, onClick, link, titleComponent = "h3", layout = "card", testId }: MediaCardProps) {
   const titleId = useId();
   const row = layout === "row";
   return (
@@ -104,6 +106,11 @@ function MediaCard({ title, description, eyebrow, image, icon, meta, tags, onCli
           {description !== undefined && (
             <Typography variant="body2" color="text.secondary" component="div" dir="auto" sx={clamp(3)}>
               {description}
+            </Typography>
+          )}
+          {note !== undefined && (
+            <Typography variant="caption" color="primary" component="div" dir="auto" sx={{ fontWeight: 600 }}>
+              {note}
             </Typography>
           )}
           {(meta !== undefined || tags !== undefined) && (

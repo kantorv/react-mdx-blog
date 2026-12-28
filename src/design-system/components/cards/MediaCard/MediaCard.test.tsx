@@ -14,6 +14,7 @@ describe("MediaCard", () => {
           description="The hall's new season, in pictures."
           eyebrow="News"
           image={{ src: "/hall.png", alt: "The hall in spring" }}
+          note="Part 1 of 4 · The season"
           meta="Dec 5, 2026"
           tags={<span>photos</span>}
           link={{ component: RouterLink, to: "/news/spring" }}
@@ -25,7 +26,7 @@ describe("MediaCard", () => {
     expect(link).toHaveAttribute("href", "/news/spring");
     expect(within(link).getByRole("img", { name: "The hall in spring" })).toHaveAttribute("src", "/hall.png");
     expect(within(link).getByRole("heading", { level: 3, name: "Spring in the hall" })).toBeInTheDocument();
-    for (const words of ["News", "The hall's new season, in pictures.", "Dec 5, 2026", "photos"]) expect(link).toHaveTextContent(words);
+    for (const words of ["News", "The hall's new season, in pictures.", "Part 1 of 4 · The season", "Dec 5, 2026", "photos"]) expect(link).toHaveTextContent(words);
     expect(screen.queryByTestId("probe-band")).toBeNull();
     await expectNoAxeViolations(container);
   });

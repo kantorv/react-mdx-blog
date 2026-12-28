@@ -39,7 +39,24 @@ const ARTICLES = {
   "articles/news/soon.he.mdx": "---\ntitle: בקרוב\nsummary: ס\n---\n\nמילים סודיות.\n",
 };
 
+const searchCode = (command: "build" | "serve", language: string) => {
+  const plugin = blogArticles({ dir: join(dir, "articles") });
+  (plugin.configResolved as (config: unknown) => void)({ root: dir, command });
+  const id = (plugin.resolveId as (id: string) => string | undefined)(`virtual:blog-search/${language}`);
+  return (plugin.load as unknown as (id: string) => string)(id!);
+};
+
 describe("the Blog's manifest plugin", () => {
+  it("gives the search each language's text, lazily — English where there is no body, and no draft in a build", () => {
+    write(ARTICLES);
+    expect(manifestCode("build")).toContain('he: () => import("virtual:blog-search/he")');
+    expect(searchCode("serve", "en")).toContain("Secret words.");
+    expect(searchCode("serve", "he")).toContain("מילים סודיות");
+    const built = searchCode("build", "he");
+    expect(built).toBe('export default [{"path":"news/out","language":"en","sections":[{"heading":"Out","level":2,"text":"Published words."}]}];\n');
+    expect(searchCode("build", "en")).not.toContain("soon");
+  });
+
   it("lists every file's metadata, and a lazy import for each body only", () => {
     write(ARTICLES);
     const code = manifestCode("serve");

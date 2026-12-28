@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { Link as RouterLink } from "react-router";
 import { useTranslation } from "react-i18next";
 import Box from "@mui/material/Box";
@@ -29,15 +29,8 @@ export function ArticleNav({ article, language }: { article: BlogArticleEntry; l
   if (index === -1 || articles.length < 2) return null;
 
   const folder = folderPath === "" ? BLOG_ROOT : findBlogFolder(folderPath);
-  const heading: ReactNode =
-    found !== undefined ? (
-      <>
-        {t("blog.series.of")} <InWords of={found.series.title} language={language} />
-      </>
-    ) : (
-      t("blog.moreIn", { folder: folder === undefined ? folderPath : localizedTextOf(folder.title, language).text })
-    );
-  const words = found !== undefined ? ({ previous: "blog.series.previous", next: "blog.series.next" } as const) : ({ previous: "blog.previous", next: "blog.next" } as const);
+  const heading = found !== undefined ? t("blog.series.onward") : t("blog.moreIn", { folder: folder === undefined ? folderPath : localizedTextOf(folder.title, language).text });
+  const wordsOf = (way: "previous" | "next") => (found !== undefined ? t("blog.series.partNumber", { part: index + (way === "next" ? 2 : 0) }) : t(`blog.${way}`));
   // An arrow points the way the page reads: mirrored under RTL.
   const mirrored = direction === "rtl" ? { transform: "scaleX(-1)" } : undefined;
   const card = (other: BlogArticleEntry | undefined, way: "previous" | "next") =>
@@ -46,7 +39,7 @@ export function ArticleNav({ article, language }: { article: BlogArticleEntry; l
         <IconCard
           icon={way === "previous" ? <ArrowBackRoundedIcon style={mirrored} /> : <ArrowForwardRoundedIcon style={mirrored} />}
           label={<InWords of={other.title} language={language} />}
-          description={t(words[way])}
+          description={wordsOf(way)}
           link={{ component: RouterLink, to: `/blog/${other.path}` }}
           testId={`article-${way}`}
         />

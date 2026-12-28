@@ -3,9 +3,10 @@ title: "Writing articles: a playbook for coding agents"
 summary: "A technical reference for coding agents that add or change articles: file layout, the frontmatter schema, the components, and how to verify."
 order: 20
 date: 2026-11-28
-tags: [agent, mdx, blog, guide]
+tags: [mdx, components, translation]
 image: ./agent-guide-cover.png
 imageAlt: "A terminal: three commands, each with a check mark under it, beside the article they made."
+redirectFrom: [writing-an-article/agent-guide]
 ---
 
 This playbook is for LLM coding agents asked to add, translate, move or remove an article in this repository. It states the rules the build enforces, so a run need not rediscover them; the human-facing version is [The author guide](/blog/writing-an-article/guide), and the full reference for the code is `.claude/rules/blog.md`.
@@ -80,7 +81,7 @@ Every published article and folder has a `.he.mdx` with natural Hebrew `title` a
 
 ## 6. Drafts and redirects
 
-`draft: true` lists an article in `yarn dev` and under Vitest, marked, and drops it from `yarn build` entirely. The draft in this folder is a fixture for the dist check: keep it, and keep its path out of other articles' text — the check fails if a draft's path appears anywhere in `dist/`. When moving an article, add its old path to `redirectFrom`.
+`draft: true` lists an article in `yarn dev` and under Vitest, marked, and drops it from `yarn build` entirely. The draft in `writing-an-article/` is a fixture for the dist check: keep it, and keep its path out of other articles' text — the check fails if a draft's path appears anywhere in `dist/`. When moving an article, add its old path to `redirectFrom`.
 
 ## 7. Verify
 

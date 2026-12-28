@@ -29,7 +29,7 @@ error) and excluded from `tsconfig.app.json`.
 
 ## 2. What every test starts from — `src/test/setup.ts`
 
-- jest-dom matchers; `asyncUtilTimeout` 5 s (per-test timeout is 20 s in the config).
+- jest-dom matchers; `asyncUtilTimeout` 10 s (per-test timeout is 20 s in the config).
 - i18next initialised (imported, as `main.tsx` does), in English.
 - `matchMedia` stubbed: **every query answers no** — a wide window, a light system, no reduced motion. Installed anew
   after each test, so a stub (`stubNarrowViewport`, `stubReducedMotion`) lasts for its own test only.

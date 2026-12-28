@@ -18,7 +18,8 @@ describe("staticPagePaths", () => {
 
   it("leaves a draft out, even where the manifest lists it (dev, tests)", () => {
     expect(blogStaticPaths()).not.toContain("/blog/writing-an-article/a-draft");
-    expect(blogRedirects()).toEqual([]);
+    // The moved articles' old addresses; the draft's is not among them.
+    expect(blogRedirects().map(({ from }) => from).sort()).toEqual(["/blog/getting-started/languages", "/blog/writing-an-article/agent-guide", "/blog/writing-an-article/the-blog-and-its-tools"]);
   });
 
   it("names only pages a route answers — never the not-found screen — unprefixed and with no trailing slash", () => {

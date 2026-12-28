@@ -4,15 +4,13 @@ import DashboardCustomizeRoundedIcon from "@mui/icons-material/DashboardCustomiz
 import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
 
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
-import SellRoundedIcon from "@mui/icons-material/SellRounded";
 import SourceRoundedIcon from "@mui/icons-material/SourceRounded";
 import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
 
 import type { LocalizedText } from "../../lib/localizedText";
-import { TAGS_FOLDER } from "../../lib/articleFrontmatter";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
-import { BLOG_SERIES_INDEX, BLOG_TAGS, blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
-import type { NavFolderId } from "./navFolders";
+import { BLOG_SERIES, BLOG_SERIES_INDEX, blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
+import type { NavFolderId, NavGroup } from "./navFolders";
 
 export type NavItem = {
   /** Route path, matched against `useLocation().pathname` for the active state. */
@@ -26,7 +24,16 @@ export type NavItem = {
   icon: SvgIconComponent;
   /** The folder this screen hangs under in the sidebar — an id from `navFolders`. */
   folder: NavFolderId;
+  /** The group it is listed in, where its folder's contents stand alone (a scoped sidebar): each group under its own heading. */
+  group?: NavGroup;
+  /** A line under the name: a catalog key and its count ("4 parts, in order"). */
+  detail?: { key: string; count: number };
+  /** Routes this row stands for besides its own — a series' parts: on one, the row is marked, though it is not the page. */
+  covers?: readonly string[];
 };
+
+/** The series the sidebar names; more are on `/blog/series`. */
+const MAX_SERIES = 5;
 
 /**
  * Every screen in the sidebar, in one place. The sidebar builds its tree from
@@ -46,15 +53,27 @@ export const navItems = (): readonly NavItem[] => [
       label: article.title,
       icon: ArticleRoundedIcon,
       folder: blogNavFolderId(blogParentOf(article.path)),
+      group: "topics",
       ...(article.draft ? { draft: true } : {}),
     }),
   ),
-  // The Blog's series (`/blog/series`), once there is one: one row under its folders. Their articles are in the folders.
-  ...(BLOG_SERIES_INDEX === undefined
-    ? []
-    : [{ to: `/blog/${BLOG_SERIES_INDEX.path}`, labelKey: "nav.blogSeries", label: BLOG_SERIES_INDEX.title, icon: CollectionsBookmarkRoundedIcon, folder: "blog" }]),
-  // The page of the Blog's tags, once an article has one.
-  ...(BLOG_TAGS.length === 0 ? [] : [{ to: `/blog/${TAGS_FOLDER}`, labelKey: "nav.blogTags", icon: SellRoundedIcon, folder: "blog" }]),
+  // The Blog's series, by name — reading paths, a group of their own: their articles are in their topics.
+  ...BLOG_SERIES.slice(0, MAX_SERIES).map(
+    (series): NavItem => ({
+      to: `/blog/${series.path}`,
+      labelKey: "nav.blogSeries",
+      label: series.title,
+      icon: CollectionsBookmarkRoundedIcon,
+      folder: "blog",
+      group: "series",
+      detail: { key: "nav.seriesParts", count: series.articles.length },
+      covers: series.articles.map((article) => `/blog/${article.path}`),
+    }),
+  ),
+  // Past a handful, the page that lists them all.
+  ...(BLOG_SERIES.length > MAX_SERIES && BLOG_SERIES_INDEX !== undefined
+    ? [{ to: `/blog/${BLOG_SERIES_INDEX.path}`, labelKey: "nav.allSeries", icon: CollectionsBookmarkRoundedIcon, folder: "blog", group: "series" } satisfies NavItem]
+    : []),
   // Dev-only: the design gallery, the Components gallery, and the MDX editor.
   ...(import.meta.env.DEV
     ? [

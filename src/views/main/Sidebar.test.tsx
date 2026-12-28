@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import FolderRoundedIcon from "@mui/icons-material/FolderRounded";
 import { Link, MemoryRouter } from "react-router";
@@ -8,7 +8,7 @@ import i18n from "../../i18n";
 import AppThemeWithLang from "../../theme/AppThemeWithLang";
 import { expectNoAxeViolations } from "../../test/axe";
 import SideBar from "./Sidebar";
-import type { NavTreeNode } from "./navTree";
+import { scopedNavTree, type NavTreeNode } from "./navTree";
 
 const renderAt = (path: string, tree?: NavTreeNode[], extra?: React.ReactNode, expandAll = false) =>
   render(
@@ -74,9 +74,9 @@ describe("the Blog in the sidebar", () => {
     expect(link("Blog")).toHaveAttribute("aria-current", "page");
     // Being on its page opens it: its sub-folders show, each a page of its own too.
     expect(folder("Close Blog")).toHaveAttribute("aria-expanded", "true");
-    expect(link("Getting started")).toHaveAttribute("href", "/blog/getting-started");
+    expect(link("About the site")).toHaveAttribute("href", "/blog/getting-started");
     expect(link("First steps")).toBeNull();
-    await user.click(folder("Open Getting started"));
+    await user.click(folder("Open About the site"));
     expect(link("First steps")).toHaveAttribute("href", "/blog/getting-started/first-steps");
     await user.click(folder("Close Blog"));
     expect(folder("Open Blog")).toHaveAttribute("aria-expanded", "false");
@@ -85,7 +85,7 @@ describe("the Blog in the sidebar", () => {
 
   it("opens the chain at the address a static host serves, ending in a slash", () => {
     renderAt("/blog/getting-started/first-steps/");
-    expect(folder("Close Getting started")).toHaveAttribute("aria-expanded", "true");
+    expect(folder("Close About the site")).toHaveAttribute("aria-expanded", "true");
     expect(link("First steps")).toHaveAttribute("aria-current", "page");
   });
 
@@ -100,12 +100,38 @@ describe("the Blog in the sidebar", () => {
     renderAt("/blog/writing-an-article/a-draft");
     const nav = () => screen.getByRole("navigation", { name: "ניווט ראשי" });
     expect(within(nav()).getByRole("link", { name: "בלוג" })).toHaveAttribute("href", "/blog");
-    expect(within(nav()).getByRole("link", { name: "כתיבת מאמר" })).toHaveAttribute("href", "/blog/writing-an-article");
+    expect(within(nav()).getByRole("link", { name: "כתיבה" })).toHaveAttribute("href", "/blog/writing-an-article");
     expect(within(nav()).getByRole("link", { name: "המדריך לכותבים" })).toBeInTheDocument();
     const draft = within(nav()).getByRole("link", { name: /A draft/ });
     expect(within(draft).getByText("A draft")).toHaveAttribute("lang", "en");
     expect(within(draft).getByText("A draft")).toHaveAttribute("dir", "ltr");
     await expectNoAxeViolations(nav());
+  });
+});
+
+describe("the docs' sidebar", () => {
+  const scoped = (path: string) => renderAt(path, scopedNavTree("blog"));
+
+  it("keeps the kinds apart: all articles first, then the topics and the series, each a list under its name", async () => {
+    scoped("/blog");
+    expect(link("All articles")).toHaveAttribute("aria-current", "page");
+    const topics = within(nav()).getByRole("list", { name: "Topics" });
+    expect(within(topics).getAllByRole("link").map((row) => row.textContent)).toEqual(["About the site", "Writing", "Running the site"]);
+    const series = within(nav()).getByRole("list", { name: "Series" });
+    expect(within(series).getAllByRole("link").map((row) => row.textContent)).toEqual(["Write your first article4 parts, in order"]);
+    expect(within(nav()).queryByRole("link", { name: "Tags" })).toBeNull();
+    await expectNoAxeViolations(nav());
+  });
+
+  it("marks the series while one of its parts is read — the article alone is the current page", () => {
+    scoped("/blog/writing-an-article/guide");
+    const series = () => within(within(nav()).getByRole("list", { name: "Series" })).getByRole("link");
+    expect(within(series()).getByText("Write your first article")).toHaveStyle({ fontWeight: 700 });
+    expect(series()).not.toHaveAttribute("aria-current");
+    expect(link("The author guide")).toHaveAttribute("aria-current", "page");
+    cleanup();
+    scoped("/blog/writing-an-article/mdx-editor");
+    expect(within(series()).getByText("Write your first article")).toHaveStyle({ fontWeight: 500 });
   });
 });
 

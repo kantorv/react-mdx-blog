@@ -7,7 +7,7 @@ import { LabelChip } from "../../design-system/components/tables";
 import { asAppLanguage } from "../../i18n";
 import { localizedTextOf, type LocalizedText } from "../../lib/localizedText";
 import { InLanguage } from "../shared/InLanguage";
-import { findBlogFolder, type BlogArticleEntry } from "./articles";
+import { blogSeriesOf, findBlogFolder, type BlogArticleEntry } from "./articles";
 import { formatBlogDate } from "./blogDates";
 import { blogImageUrl } from "./blogRouteMeta";
 import type { BlogView } from "./blogView";
@@ -28,17 +28,23 @@ const folderOf = (path: string): string => path.split("/").slice(0, -1).join("/"
  * `<testId>-<path>` (and the card's `-open`, `-image`, `-band`).
  *
  * `view="list"` draws the same cards as rows. `parts`: the articles are a
- * series', so each says which part it is instead of its folder.
+ * series', so each says which part it is instead of its folder. Elsewhere an
+ * article in a series says so under its summary.
  */
 export function ArticleCards({
   articles,
   view = "cards",
   parts = false,
+  underTopic = false,
+  titleComponent,
   testId,
 }: {
   articles: readonly BlogArticleEntry[];
   view?: BlogView;
   parts?: boolean;
+  /** The Blog's own page, each topic's articles under its name: no folder, date or tags on the cards. */
+  underTopic?: boolean;
+  titleComponent?: "h3" | "h4";
   testId: string;
 }) {
   const { t, i18n } = useTranslation();
@@ -50,9 +56,10 @@ export function ArticleCards({
   };
   const folders = new Set(articles.map((article) => folderOf(article.path)));
   return (
-    <CardList view={view} ordered={parts} testId={testId}>
+    <CardList view={view} ordered={parts} size={underTopic ? "medium" : "comfortable"} testId={testId}>
       {articles.map((article, index) => {
-        const folder = folders.size > 1 ? findBlogFolder(folderOf(article.path)) : undefined;
+        const folder = folders.size > 1 && !underTopic ? findBlogFolder(folderOf(article.path)) : undefined;
+        const inSeries = parts ? undefined : blogSeriesOf(article.path);
         const src = article.image === undefined ? undefined : blogImageUrl(shown(article.image).text);
         return (
           <MediaCard
@@ -60,11 +67,13 @@ export function ArticleCards({
             layout={view === "list" ? "row" : "card"}
             title={article.draft ? <>{marked(article.title)} <LabelChip label={t("blog.draft")} tone="warning" testId={`blog-draft-${article.path}`} /></> : marked(article.title)}
             eyebrow={parts ? t("blog.series.partNumber", { part: index + 1 }) : folder === undefined ? undefined : marked(folder.title)}
+            titleComponent={titleComponent}
             description={marked(article.summary)}
+            note={inSeries && <>{t("blog.series.part", { part: inSeries.index + 1, total: inSeries.series.articles.length })} · {marked(inSeries.series.title)}</>}
             image={src === undefined ? undefined : { src, alt: article.imageAlt === undefined ? "" : shown(article.imageAlt).text }}
             icon={<ArticleRoundedIcon />}
-            meta={article.date === undefined ? undefined : <time dateTime={article.date}>{formatBlogDate(article.date, language)}</time>}
-            tags={(article.tags?.length ?? 0) === 0 ? undefined : article.tags!.slice(0, MAX_TAGS).map((tag) => <LabelChip key={tag} label={tag} tone="secondary" />)}
+            meta={article.date === undefined || underTopic ? undefined : <time dateTime={article.date}>{formatBlogDate(article.date, language)}</time>}
+            tags={(article.tags?.length ?? 0) === 0 || underTopic ? undefined : article.tags!.slice(0, MAX_TAGS).map((tag) => <LabelChip key={tag} label={tag} tone="secondary" />)}
             link={{ component: RouterLink, to: `/blog/${article.path}` }}
             testId={`${testId}-${article.path}`}
           />

@@ -4,7 +4,7 @@ import { supportedLanguages } from "../../languages";
 import {
   articleDocument, articleFiles, articleRelativePath, BLOG_ARTICLES, BLOG_FOLDERS, BLOG_ROOT, blogArticleCount,
   blogArticlesInTreeOrder, blogFolderChain, blogFolderContents, blogPageOf, blogParentOf, blogPathOf,
-  BLOG_SERIES, BLOG_SERIES_INDEX, BLOG_TAGS, blogSeriesOf, compareBlogArticles, folderDocument, seriesDocument, articleAddressOf, findArticleEntry, findBlogArticle, START_PAGE, type BlogArticleEntry,
+  BLOG_SERIES, BLOG_SERIES_INDEX, BLOG_TAGS, blogSeriesOf, compareBlogArticles, folderDocument, seriesDocument, articleAddressOf, findArticleEntry, findBlogArticle, START_PAGE, withSeriesInOrder, type BlogArticleEntry,
 } from "./articles";
 import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
 import { MDX_EMBEDS, mdxComponents } from "./mdxComponents";
@@ -16,12 +16,13 @@ const folderPaths = BLOG_FOLDERS.map((f) => f.path);
 const pathsIn = (folder: string) => blogFolderContents(folder).articles.map((a) => a.path);
 
 const GUIDE = "writing-an-article/guide";
-const AGENT_GUIDE = "writing-an-article/agent-guide";
+const AGENT_GUIDE = "running-the-site/agent-guide";
 const DRAFT = "writing-an-article/a-draft";
-const TOUR = "writing-an-article/the-blog-and-its-tools";
+const TOUR = "getting-started/the-blog-and-its-tools";
 const EDITOR_GUIDE = "writing-an-article/mdx-editor";
 const DIAGRAMS = "writing-an-article/diagrams";
 const COMPONENTS = "writing-an-article/components";
+const LANGUAGES = "running-the-site/languages";
 const FIRST_STEPS = "getting-started/first-steps";
 
 describe("the Blog's registry", () => {
@@ -58,13 +59,13 @@ describe("the Blog's registry", () => {
   });
 
   it("reads titles, dates, tags and share images from frontmatter, in each language", () => {
-    expect(BLOG_ROOT?.title).toMatchObject({ en: "Blog", he: "בלוג" });
-    expect(BLOG_FOLDERS.find((f) => f.path === "writing-an-article")?.title).toMatchObject({ en: "Writing an article", he: "כתיבת מאמר" });
-    expect(BLOG_FOLDERS.find((f) => f.path === "getting-started")?.title).toMatchObject({ en: "Getting started", he: "תחילת העבודה" });
+    expect(BLOG_ROOT?.title).toMatchObject({ en: "All articles", he: "כל המאמרים" });
+    expect(BLOG_FOLDERS.find((f) => f.path === "writing-an-article")?.title).toMatchObject({ en: "Writing", he: "כתיבה" });
+    expect(BLOG_FOLDERS.find((f) => f.path === "getting-started")?.title).toMatchObject({ en: "About the site", he: "על האתר" });
     expect(BLOG_ARTICLES.find((a) => a.path === FIRST_STEPS)).toMatchObject({
       title: { en: "First steps", he: "צעדים ראשונים" },
       date: "2026-11-28",
-      tags: ["start", "shell"],
+      tags: ["publishing"],
       languages: expect.arrayContaining(["en", "he"]),
       // Relative to `articles/`; the Hebrew file has its own words for it, not its own file.
       image: { en: "getting-started/cover.png" },
@@ -92,14 +93,15 @@ describe("the Blog's registry", () => {
 
 describe("the Blog's tree", () => {
   it("lists a folder's contents one level down, in order", () => {
-    // Folders by their `order`: Getting started (10), then Writing an article (90).
-    expect(blogFolderContents("").folders.map((f) => f.path)).toEqual(["getting-started", "writing-an-article"]);
+    // Folders by their `order`: About the site (10), Writing (20), Running the site (30).
+    expect(blogFolderContents("").folders.map((f) => f.path)).toEqual(["getting-started", "writing-an-article", "running-the-site"]);
     expect(pathsIn("")).toEqual([]);
-    expect(pathsIn("getting-started")).toEqual([FIRST_STEPS, "getting-started/languages"]);
-    // Pinned by `order`: the tour (5), the guide (10), the components (11), diagrams (12), the editor (15), then the draft and the agent guide (both 20: by title, "A draft" first).
-    expect(pathsIn("writing-an-article")).toEqual([TOUR, GUIDE, COMPONENTS, DIAGRAMS, EDITOR_GUIDE, DRAFT, AGENT_GUIDE]);
-    expect(blogArticleCount("writing-an-article")).toBe(7);
-    expect(blogArticlesInTreeOrder()).toEqual([...blogFolderContents("getting-started").articles, ...blogFolderContents("writing-an-article").articles]);
+    expect(pathsIn("getting-started")).toEqual([FIRST_STEPS, TOUR]);
+    expect(pathsIn("running-the-site")).toEqual([LANGUAGES, AGENT_GUIDE]);
+    // Pinned by `order`: the guide (10), the components (11), diagrams (12), the editor (15), then the draft (20).
+    expect(pathsIn("writing-an-article")).toEqual([GUIDE, COMPONENTS, DIAGRAMS, EDITOR_GUIDE, DRAFT]);
+    expect(blogArticleCount("writing-an-article")).toBe(5);
+    expect(blogArticlesInTreeOrder()).toEqual([...blogFolderContents("getting-started").articles, ...blogFolderContents("writing-an-article").articles, ...blogFolderContents("running-the-site").articles]);
   });
 
   it("puts pinned articles first, then dated newest first, then by title", () => {
@@ -113,6 +115,15 @@ describe("the Blog's tree", () => {
     expect(sorted.map((a) => a.path)).toEqual(["pinned-1", "pinned-2", "new", "old", "a-undated", "b-undated"]);
   });
 
+  it("keeps a series' parts in reading order among their folder's articles, in the places their dates give them", () => {
+    const entry = (path: string, more: Partial<BlogArticleEntry> = {}): BlogArticleEntry => ({ path, title: { en: path }, summary: { en: "" }, draft: false, languages: ["en"], ...more });
+    const sorted = [entry("a/pinned", { order: 1 }), entry("a/three"), entry("a/single"), entry("b/four"), entry("a/one"), entry("a/two")];
+    const paths = (series: string[][]) => withSeriesInOrder(sorted, series).map((article) => article.path);
+    // The single article stays; the other folder's part takes no place here; a pinned part keeps its own.
+    expect(paths([["a/one", "a/two", "a/three", "b/four", "a/pinned"]])).toEqual(["a/pinned", "a/one", "a/single", "b/four", "a/two", "a/three"]);
+    expect(paths([])).toEqual(sorted.map((article) => article.path));
+  });
+
   it("walks the folders above an article, for breadcrumbs", () => {
     expect(blogFolderChain(GUIDE).map((f) => f.path)).toEqual(["writing-an-article"]);
     expect(blogFolderChain("top-level")).toEqual([]);
@@ -123,8 +134,8 @@ describe("the Blog's tree", () => {
     expect(articleDocument(DRAFT, "he")?.language).toBe("en");
     expect(articleDocument(DRAFT, "en")?.language).toBe("en");
     expect(articleDocument("nowhere", "en")).toBeUndefined();
-    // The Blog's own index has an introduction in each language; a folder whose index is frontmatter alone has none.
-    expect(folderDocument("", "he")?.language).toBe("he");
+    // An index that is frontmatter alone has no introduction.
+    expect(folderDocument("", "he")).toBeUndefined();
     expect(folderDocument("writing-an-article", "en")).toBeUndefined();
   });
 
@@ -147,12 +158,10 @@ describe("the Blog's tree", () => {
 
 describe("the Blog's series", () => {
   it("lists each series' articles in its own order, across folders, in every language the app ships", () => {
-    expect(BLOG_SERIES.map((series) => series.path)).toEqual(["series/your-first-article", "series/writing-tools"]);
-    const [series, tools] = BLOG_SERIES;
+    expect(BLOG_SERIES.map((series) => series.path)).toEqual(["series/your-first-article"]);
+    const [series] = BLOG_SERIES;
     expect(series.articles.map((article) => article.path)).toEqual([FIRST_STEPS, GUIDE, COMPONENTS, DIAGRAMS]);
-    // Two series out of one folder.
-    expect(tools.articles.map((article) => article.path)).toEqual([TOUR, EDITOR_GUIDE, AGENT_GUIDE]);
-    for (const { title, summary } of [series, tools, BLOG_SERIES_INDEX!]) {
+    for (const { title, summary } of [series, BLOG_SERIES_INDEX!]) {
       for (const language of supportedLanguages) expect(title[language] && summary?.[language], language).toBeTruthy();
     }
     expect(seriesDocument(series.path, "he")?.language).toBe("he");
@@ -160,7 +169,7 @@ describe("the Blog's series", () => {
 
   it("knows an article's series and its part, and leaves the folders as they are", () => {
     expect(blogSeriesOf(GUIDE)).toEqual({ series: BLOG_SERIES[0], index: 1 });
-    expect(blogSeriesOf(AGENT_GUIDE)).toEqual({ series: BLOG_SERIES[1], index: 2 });
+    expect(blogSeriesOf(AGENT_GUIDE)).toBeUndefined();
     expect(blogSeriesOf(DRAFT)).toBeUndefined();
     expect(folderPaths).not.toContain("series");
     expect(articlePaths.filter((path) => path.startsWith("series/"))).toEqual([]);
@@ -179,7 +188,9 @@ describe("the Blog's tags", () => {
     expect(names).toEqual([...new Set(BLOG_ARTICLES.flatMap((a) => a.tags ?? []))].sort((a, b) => a.localeCompare(b)));
     const mdx = BLOG_TAGS.find((tag) => tag.name === "mdx")!;
     expect(mdx.path).toBe("tags/mdx");
-    expect(mdx.articles.map((a) => a.path)).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, TOUR, AGENT_GUIDE]);
+    expect(mdx.articles.map((a) => a.path)).toEqual([COMPONENTS, EDITOR_GUIDE, GUIDE, AGENT_GUIDE]);
+    // A tag that is on one article alone leads nowhere new.
+    for (const tag of BLOG_TAGS) expect(tag.articles.length, tag.name).toBeGreaterThan(1);
   });
 
   it("has a page for each and one for them all", () => {

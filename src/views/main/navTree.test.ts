@@ -13,6 +13,7 @@ import {
   foldSingleEntryFolders,
   navLabelOf,
   navTree,
+  scopedNavTree,
   type NavTreeNode,
 } from "./navTree";
 
@@ -101,9 +102,27 @@ describe("folderContents and allFolderIds", () => {
   it("is a folder's sub-folders and screens without the folder itself, and every folder id under them", () => {
     const contents = folderContents("blog");
     expect(contents.some((node) => node.id === "blog")).toBe(false);
-    expect(contents.filter((node) => node.kind === "folder").map((node) => node.id)).toEqual(["blog/getting-started", "blog/writing-an-article"]);
-    expect(allFolderIds(contents)).toEqual(["blog/getting-started", "blog/writing-an-article"]);
+    expect(contents.filter((node) => node.kind === "folder").map((node) => node.id)).toEqual(["blog/getting-started", "blog/writing-an-article", "blog/running-the-site"]);
+    expect(allFolderIds(contents)).toEqual(["blog/getting-started", "blog/writing-an-article", "blog/running-the-site"]);
     expect(folderContents("nope")).toEqual([]);
+  });
+});
+
+describe("scopedNavTree", () => {
+  it("is the Blog's own page, its topics, its series by name — each kind a group — then Development; no tags", () => {
+    const rows = scopedNavTree("blog").map((node) => [node.group, `${node.kind}:${node.id}`]);
+    expect(rows).toEqual([
+      [undefined, "screen:/blog"],
+      ["topics", "folder:blog/getting-started"],
+      ["topics", "folder:blog/writing-an-article"],
+      ["topics", "folder:blog/running-the-site"],
+      ["series", "screen:/blog/series/your-first-article"],
+      [undefined, "folder:development"],
+    ]);
+  });
+
+  it("adds no row of its own for a folder that names none", () => {
+    expect(ids(scopedNavTree("top", tree()))).toEqual(["folder:group", "screen:/leaf", "folder:kept", "screen:/top", "folder:pinned"]);
   });
 });
 
@@ -176,20 +195,22 @@ describe("the shipped tree", () => {
   it("files the Blog's articles in its folders, read off the articles: each folder a page, the draft marked", () => {
     const blog = navTree().find((node) => node.id === "blog")!;
     expect(blog.to).toBe("/blog");
-    // The series after the folders: one row, whose articles stay in their folders.
-    expect(ids(blog.children)).toEqual(["folder:blog/getting-started", "folder:blog/writing-an-article", "screen:/blog/series", "screen:/blog/tags"]);
-    expect(blog.children![2]).toMatchObject({ label: { en: "Series", he: "סדרות" } });
+    // The series after the folders, each a row that stands for its parts; its articles stay in their folders.
+    expect(ids(blog.children)).toEqual(["folder:blog/getting-started", "folder:blog/writing-an-article", "folder:blog/running-the-site", "screen:/blog/series/your-first-article"]);
+    expect(blog.children![3]).toMatchObject({
+      label: { en: "Write your first article", he: "כותבים מאמר ראשון" },
+      detail: { key: "nav.seriesParts", count: 4 },
+      covers: expect.arrayContaining(["/blog/getting-started/first-steps", "/blog/writing-an-article/guide"]),
+    });
     const [gettingStarted, writing] = blog.children!;
-    expect(gettingStarted).toMatchObject({ to: "/blog/getting-started", label: { en: "Getting started", he: "תחילת העבודה" } });
-    expect(ids(gettingStarted.children)).toEqual(["screen:/blog/getting-started/first-steps", "screen:/blog/getting-started/languages"]);
+    expect(gettingStarted).toMatchObject({ to: "/blog/getting-started", label: { en: "About the site", he: "על האתר" } });
+    expect(ids(gettingStarted.children)).toEqual(["screen:/blog/getting-started/first-steps", "screen:/blog/getting-started/the-blog-and-its-tools"]);
     expect(ids(writing.children)).toEqual([
-      "screen:/blog/writing-an-article/the-blog-and-its-tools",
       "screen:/blog/writing-an-article/guide",
       "screen:/blog/writing-an-article/components",
       "screen:/blog/writing-an-article/diagrams",
       "screen:/blog/writing-an-article/mdx-editor",
       "screen:/blog/writing-an-article/a-draft",
-      "screen:/blog/writing-an-article/agent-guide",
     ]);
     expect(writing.children!.filter((node) => node.draft).map((node) => node.id)).toEqual(["/blog/writing-an-article/a-draft"]);
     expect(folderPath("/blog/writing-an-article/guide")).toEqual(["blog", "blog/writing-an-article"]);

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link as RouterLink, useNavigate, useSearchParams } from "react-router";
+import { Link as RouterLink, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import FolderOpenRoundedIcon from "@mui/icons-material/FolderOpenRounded";
@@ -11,7 +11,6 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { SearchField } from "../../design-system/components/forms";
 import { LabelChip, useTableUrlState } from "../../design-system/components/tables";
 import { DataTable, firstDirectionOf, type DataTableColumn } from "../../design-system/patterns/tables";
 import { asAppLanguage } from "../../i18n";
@@ -27,15 +26,13 @@ type Column = LobbyColumn | "tags" | "languages";
  * **The Blog as one list** — every folder and article under `root` in a tree table (`blogLobby.ts` walks it): a
  * folder opens and closes with its arrow or a click on its row, all open at first, "Expand all" / "Collapse all";
  * its name and an article's title are links. Sorted by a column's header (newest first by default; folders before
- * articles at each level, a folder by its newest article), searched (`?q=`), paged; the sort and page in the
+ * articles at each level, a folder by its newest article), paged; the sort and page in the
  * address (`useTableUrlState`).
  */
 export default function BlogLobbyList({ root }: { root: string }) {
   const { t, i18n } = useTranslation();
   const language = asAppLanguage(i18n.language);
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const query = params.get("q") ?? "";
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
 
   const marked = (text: LocalizedText) => {
@@ -95,15 +92,14 @@ export default function BlogLobbyList({ root }: { root: string }) {
     defaultRowsPerPage: 100,
   });
   const sort = table.sort as LobbyColumn;
-  const sorted = useMemo(() => lobbyRows({ root, sort, direction: table.direction, closed, query, language }),
-    [root, sort, table.direction, closed, query, language]);
+  const sorted = useMemo(() => lobbyRows({ root, sort, direction: table.direction, closed, language }),
+    [root, sort, table.direction, closed, language]);
 
   const toggle = (path: string) => setClosed((now) => {
     const next = new Set(now);
     if (next.has(path)) next.delete(path); else next.add(path);
     return next;
   });
-  const searching = query.trim() !== "";
   const linkOf = (row: LobbyRow) => `/blog/${row.kind === "folder" ? row.folder.path : row.article.path}`;
 
   return (
@@ -120,30 +116,24 @@ export default function BlogLobbyList({ root }: { root: string }) {
       tree={{
         depth: (row) => row.depth,
         open: (row) => row.kind === "folder" ? row.open : undefined,
-        onToggle: (row) => { if (row.kind === "folder" && !searching) toggle(row.folder.path); },
+        onToggle: (row) => { if (row.kind === "folder") toggle(row.folder.path); },
         toggleLabel: (row, open) => t(open ? "blog.lobby.collapse" : "blog.lobby.expand", { name: nameOf(row) }),
       }}
       // A folder's row opens and closes it; an article's opens it. The names are real links either way.
-      onRowClick={(row) => row.kind === "folder" ? (!searching && toggle(row.folder.path)) : navigate(linkOf(row))}
+      onRowClick={(row) => row.kind === "folder" ? toggle(row.folder.path) : navigate(linkOf(row))}
       rowLink={(row) => ({ component: RouterLink, to: linkOf(row) })}
       linkColumn="title"
       rowLinkLabel={(row) => row.kind === "folder" ? t("blog.openFolder", { name: nameOf(row) }) : nameOf(row)}
       filters={
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 1 }}>
-          <Box sx={{ minWidth: 260, flex: "0 1 360px" }}>
-            <SearchField label={t("blog.lobby.search")} value={query} clearLabel={t("blog.lobby.clear")}
-              onChange={(value) => table.setParams({ q: value === "" ? null : value })} testId="blog-lobby-search" />
-          </Box>
-          <Button size="small" startIcon={<UnfoldMoreRoundedIcon />} disabled={searching || closed.size === 0}
+          <Button size="small" startIcon={<UnfoldMoreRoundedIcon />} disabled={closed.size === 0}
             onClick={() => setClosed(new Set())} data-testid="blog-lobby-expand-all">{t("blog.lobby.expandAll")}</Button>
-          <Button size="small" startIcon={<UnfoldLessRoundedIcon />} disabled={searching}
+          <Button size="small" startIcon={<UnfoldLessRoundedIcon />}
             onClick={() => setClosed(new Set(lobbyFolderPaths(root)))} data-testid="blog-lobby-collapse-all">
             {t("blog.lobby.collapseAll")}
           </Button>
         </Stack>
       }
-      filtered={searching}
-      noMatchLabel={t("blog.lobby.noMatch")}
       emptyLabel={t("blog.noArticles")}
       caption={t("blog.lobby.caption")}
       testId="blog-lobby"

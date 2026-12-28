@@ -32,7 +32,7 @@ describe("the route table", () => {
     const folderPages = (nodes: readonly NavTreeNode[]): string[] =>
       nodes.flatMap((node) => [...(node.kind === "folder" && node.to !== undefined ? [node.to] : []), ...folderPages(node.children ?? [])]);
     const pages = folderPages(navTree()).filter((to) => to.startsWith("/blog"));
-    expect(pages).toEqual(["/blog", "/blog/getting-started", "/blog/writing-an-article"]);
+    expect(pages).toEqual(["/blog", "/blog/getting-started", "/blog/writing-an-article", "/blog/running-the-site"]);
     for (const to of [...pages, "/blog/writing-an-article/draft", "/blog/nowhere"]) {
       const matches = matchRoutes(appRoutes, to) ?? [];
       expect(matches[matches.length - 1]?.route.path, to).toBe("/blog/*");

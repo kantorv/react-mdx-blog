@@ -44,7 +44,7 @@ describe("the collapsed sidebar", () => {
     const items = within(menu).getAllByRole("menuitem");
     expect(items[0]).toHaveAccessibleName("Blog");
     expect(items[0]).toHaveAttribute("href", "/blog");
-    expect(within(menu).getByRole("menuitem", { name: "Getting started / First steps" })).toHaveAttribute("href", "/blog/getting-started/first-steps");
+    expect(within(menu).getByRole("menuitem", { name: "About the site / First steps" })).toHaveAttribute("href", "/blog/getting-started/first-steps");
   });
 
   it("marks the folder holding the current screen, and that screen in its menu", async () => {
@@ -86,7 +86,7 @@ describe("collapsing the sidebar", () => {
     localStorage.setItem(SIDEBAR_STORAGE_KEY, "collapsed");
     const { router } = renderApp("/settings/appearance");
     await userEvent.click(within(nav()).getByRole("button", { name: "Blog" }));
-    await userEvent.click(screen.getByRole("menuitem", { name: "Getting started / First steps" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "About the site / First steps" }));
     // The Blog's route is lazy: the navigation lands once its screen has loaded.
     await waitFor(() => expect(router.state.location.pathname).toBe("/blog/getting-started/first-steps"));
     expect(isCollapsed()).toBe(true);

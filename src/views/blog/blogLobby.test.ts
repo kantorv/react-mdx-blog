@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { BlogArticleEntry, BlogFolder } from "./articles";
-import { articleMatches, lobbyFolderPaths, lobbyRows, type LobbyOptions } from "./blogLobby";
+import { lobbyFolderPaths, lobbyRows, type LobbyOptions } from "./blogLobby";
 
 const folder = (path: string, title: string): BlogFolder => ({ path, title: { en: title } });
 const article = (path: string, title: string, more: Partial<BlogArticleEntry> = {}): BlogArticleEntry => ({
@@ -16,7 +16,7 @@ const articles = [
   article("about", "About"),
 ];
 const rows = (more: Partial<LobbyOptions> = {}) => lobbyRows({
-  root: "", sort: "date", direction: "desc", closed: new Set(), query: "", language: "en", folders, articles, ...more,
+  root: "", sort: "date", direction: "desc", closed: new Set(), language: "en", folders, articles, ...more,
 }).map((row) => `${"  ".repeat(row.depth)}${row.kind === "folder" ? `[${row.folder.path}]` : row.article.path}`);
 
 describe("the Blog's lobby rows", () => {
@@ -29,7 +29,7 @@ describe("the Blog's lobby rows", () => {
   });
 
   it("gives a folder its count and its newest dates, counting every level under it", () => {
-    const guides = lobbyRows({ root: "", sort: "date", direction: "desc", closed: new Set(), query: "", language: "en", folders, articles })[0];
+    const guides = lobbyRows({ root: "", sort: "date", direction: "desc", closed: new Set(), language: "en", folders, articles })[0];
     expect(guides).toMatchObject({ kind: "folder", count: 2, date: "2026-03-01", updated: "2026-04-01", open: true });
   });
 
@@ -50,15 +50,5 @@ describe("the Blog's lobby rows", () => {
   it("starts under a folder", () => {
     expect(rows({ root: "guides" })).toEqual(["[guides/deep]", "  guides/deep/maths", "guides/intro"]);
     expect(lobbyFolderPaths("guides", folders)).toEqual(["guides/deep"]);
-  });
-
-  it("searches titles, summaries in any language, tags and paths, opening the folders it shows", () => {
-    expect(rows({ query: "maths", closed: new Set(["guides", "guides/deep"]) })).toEqual(["[guides]", "  [guides/deep]", "    guides/deep/maths"]);
-    expect(rows({ query: "התחילו" })).toEqual(["welcome"]);
-    expect(rows({ query: "ARCHIVE" })).toEqual(["[notes]", "  notes/old"]);
-    expect(rows({ query: "nothing like it" })).toEqual([]);
-    // a folder's own title keeps everything in it
-    expect(rows({ query: "deep" })).toEqual(["[guides]", "  [guides/deep]", "    guides/deep/maths"]);
-    expect(articleMatches(articles[0], "  ")).toBe(true);
   });
 });

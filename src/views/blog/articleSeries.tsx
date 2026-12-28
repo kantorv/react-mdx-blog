@@ -20,17 +20,15 @@ export type InSeriesProps = {
   language: AppLanguage;
 };
 
-/** Under the article's title: its series, a link to the series' page, and which part of it this is. */
+/** Under the article's title: which part of its series it is, the series a link to its page. */
 export function SeriesLine({ series, index, language }: InSeriesProps) {
   const { t } = useTranslation();
   return (
     <Typography variant="body2" color="text.secondary" data-testid="article-series" sx={{ mt: 0.5 }}>
-      {t("blog.series.of")}{" "}
+      {t("blog.series.part", { part: index + 1, total: series.articles.length })} {t("blog.series.in")}{" "}
       <Link component={RouterLink} to={`/blog/${series.path}`}>
         <InWords of={series.title} language={language} />
       </Link>
-      {" · "}
-      {t("blog.series.part", { part: index + 1, total: series.articles.length })}
     </Typography>
   );
 }
