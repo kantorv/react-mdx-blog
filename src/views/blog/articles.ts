@@ -27,8 +27,9 @@ import type { LocalizedText } from "../../lib/localizedText";
  * - **A folder** is a directory; its `index.mdx` names it (`title`,
  *   `summary`, `order`) and its body, if any, introduces it on its index page.
  * - **Order**, in a folder: the articles with an `order` first, ascending;
- *   then the rest by `date`, newest first; then by title. Folders by `order`,
- *   then title.
+ *   then the rest by `date`, newest first; then by title — the parts of one
+ *   series among them in reading order (`withSeriesInOrder`). Folders by
+ *   `order`, then title.
  * - **A series** is `articles/series/<name>.mdx`: articles read in an order,
  *   whatever folders they sit in — its `articles` lists them. Its page is
  *   `/blog/series/<name>`, and `/blog/series` lists every series
@@ -197,10 +198,30 @@ const articleEntryOf = (files: Map<AppLanguage, Entry>): BlogArticleEntry => {
   };
 };
 
-export const BLOG_ARTICLES: readonly BlogArticleEntry[] = [...grouped]
-  .filter(([key]) => key.startsWith("article:") && key !== `article:${START_PAGE_PATH}`)
-  .map(([, files]) => articleEntryOf(files))
-  .sort(compareBlogArticles);
+/**
+ * Articles sorted, with **the parts of one series in reading order**: in each
+ * folder they keep the places their dates give them, the first part in the
+ * first of those. An article pinned by its own `order` stays where it is.
+ */
+export const withSeriesInOrder = (sorted: readonly BlogArticleEntry[], series: readonly (readonly string[])[]): BlogArticleEntry[] => {
+  const placed = [...sorted];
+  for (const parts of series) {
+    for (const folder of new Set(parts.map(parentOf))) {
+      const places = placed.flatMap((article, at) => (article.order === undefined && parentOf(article.path) === folder && parts.includes(article.path) ? [at] : []));
+      const inOrder = places.map((at) => placed[at]).sort((a, b) => parts.indexOf(a.path) - parts.indexOf(b.path));
+      places.forEach((at, index) => (placed[at] = inOrder[index]));
+    }
+  }
+  return placed;
+};
+
+export const BLOG_ARTICLES: readonly BlogArticleEntry[] = withSeriesInOrder(
+  [...grouped]
+    .filter(([key]) => key.startsWith("article:") && key !== `article:${START_PAGE_PATH}`)
+    .map(([, files]) => articleEntryOf(files))
+    .sort(compareBlogArticles),
+  [...grouped].filter(([key]) => key.startsWith("series:")).map(([, files]) => englishOf(files).articles ?? []),
+);
 
 /**
  * **The site's start page** — `articles/start.mdx`, shown at `/` with an

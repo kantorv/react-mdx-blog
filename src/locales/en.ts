@@ -44,6 +44,8 @@ const en = {
     allArticles: "All articles",
     /** The sidebar's groups. */
     groups: { topics: "Topics", series: "Series" },
+    /** After the series the sidebar names, when there are more. */
+    allSeries: "All series",
     /** Under a series' name. */
     seriesParts_one: "{{count}} part",
     seriesParts_two: "{{count}} parts, in order",
@@ -100,6 +102,9 @@ const en = {
       moreSeries: "More series",
       topicsTitle: "Looking for something? Browse by topic",
       topicsHint: "Every article is here once, under its topic.",
+      /** Instead of topicsHint, once a topic shows only its first articles. */
+      topicsHintCut: "Every article is in one topic. The first of each are here; its page has them all.",
+      allSeries: "All {{count}} series",
       otherArticles: "Other articles",
       allIn: "All {{count}} articles in {{topic}}",
       found_one: "{{count}} article found",
@@ -107,6 +112,8 @@ const en = {
       found_other: "{{count}} articles found",
     },
     articlesHeading: "Articles",
+    /** After the few articles shown around the one being read. */
+    allArticles: "All {{count}} articles",
     articles_one: "{{count}} article",
     /** Hebrew's dual; English never picks it, but the catalogs keep the same keys. */
     articles_two: "{{count}} articles",
@@ -147,6 +154,7 @@ const en = {
       kind_two: "Series · {{count}} parts, in order",
       kind_other: "Series · {{count}} parts, in order",
       start: "Start with part 1",
+      allParts: "All {{count}} parts",
       /** Over the parts before and after an article. */
       onward: "Continue the series",
       part: "Part {{part}} of {{total}}",

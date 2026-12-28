@@ -4,7 +4,7 @@ import { supportedLanguages } from "../../languages";
 import {
   articleDocument, articleFiles, articleRelativePath, BLOG_ARTICLES, BLOG_FOLDERS, BLOG_ROOT, blogArticleCount,
   blogArticlesInTreeOrder, blogFolderChain, blogFolderContents, blogPageOf, blogParentOf, blogPathOf,
-  BLOG_SERIES, BLOG_SERIES_INDEX, BLOG_TAGS, blogSeriesOf, compareBlogArticles, folderDocument, seriesDocument, articleAddressOf, findArticleEntry, findBlogArticle, START_PAGE, type BlogArticleEntry,
+  BLOG_SERIES, BLOG_SERIES_INDEX, BLOG_TAGS, blogSeriesOf, compareBlogArticles, folderDocument, seriesDocument, articleAddressOf, findArticleEntry, findBlogArticle, START_PAGE, withSeriesInOrder, type BlogArticleEntry,
 } from "./articles";
 import { START_PAGE_PATH } from "../../lib/articleFrontmatter";
 import { MDX_EMBEDS, mdxComponents } from "./mdxComponents";
@@ -113,6 +113,15 @@ describe("the Blog's tree", () => {
       entry("a-undated"), entry("new", { date: "2026-06-01" }), entry("pinned-1", { order: 1 }),
     ].sort(compareBlogArticles);
     expect(sorted.map((a) => a.path)).toEqual(["pinned-1", "pinned-2", "new", "old", "a-undated", "b-undated"]);
+  });
+
+  it("keeps a series' parts in reading order among their folder's articles, in the places their dates give them", () => {
+    const entry = (path: string, more: Partial<BlogArticleEntry> = {}): BlogArticleEntry => ({ path, title: { en: path }, summary: { en: "" }, draft: false, languages: ["en"], ...more });
+    const sorted = [entry("a/pinned", { order: 1 }), entry("a/three"), entry("a/single"), entry("b/four"), entry("a/one"), entry("a/two")];
+    const paths = (series: string[][]) => withSeriesInOrder(sorted, series).map((article) => article.path);
+    // The single article stays; the other folder's part takes no place here; a pinned part keeps its own.
+    expect(paths([["a/one", "a/two", "a/three", "b/four", "a/pinned"]])).toEqual(["a/pinned", "a/one", "a/single", "b/four", "a/two", "a/three"]);
+    expect(paths([])).toEqual(sorted.map((article) => article.path));
   });
 
   it("walks the folders above an article, for breadcrumbs", () => {

@@ -14,9 +14,12 @@ import BlogArticle from "./BlogArticle";
 import BlogIndex from "./BlogIndex";
 import BlogPage from "./BlogPage";
 import { VIEW_KEY } from "./blogView";
-import { blogFolderContents } from "./articles";
+import { blogFolderContents, type BlogSeries } from "./articles";
 import { Callout, RecentArticles } from "./embeds";
 import { mdxComponents, MDX_EMBEDS } from "./mdxComponents";
+import { SeriesList } from "./SeriesList";
+import { seriesPartsOf } from "./seriesParts";
+import { SeriesPath } from "./SeriesPath";
 
 /* The Blog's screens over its shipped articles (`articles/`): the index as a list and as cards, an article and its sections, the one route. */
 
@@ -50,7 +53,7 @@ beforeEach(async () => {
 });
 
 describe("the Blog's index", () => {
-  it("says how much there is, then the series to start with as a path, then every article once under its topic", async () => {
+  it("says how much there is, then the series to start with as a path, then the topics, a row of articles each", async () => {
     const { container } = renderAt("/blog", "index");
     expect(screen.getByRole("heading", { level: 1, name: "All articles" })).toBeInTheDocument();
     expect(screen.getByText(/9 articles · How this site works/)).toBeInTheDocument();
@@ -60,7 +63,10 @@ describe("the Blog's index", () => {
     expect(within(path).getByRole("link", { name: "Start with part 1" })).toHaveAttribute("href", FIRST_STEPS);
     const cardsOf = (topic: string) => within(screen.getByTestId(`blog-topic-${topic}-articles`)).getAllByRole("link").map((card) => card.getAttribute("href"));
     expect(cardsOf("getting-started")).toEqual([FIRST_STEPS, TOUR]);
-    expect(cardsOf("writing-an-article")).toEqual([GUIDE, COMPONENTS, DIAGRAMS, EDITOR_GUIDE, DRAFT]);
+    // A row of a topic's articles, then the way to the rest — five here, with the draft.
+    expect(cardsOf("writing-an-article")).toEqual([GUIDE, COMPONENTS, DIAGRAMS, EDITOR_GUIDE]);
+    expect(screen.getByRole("link", { name: "All 5 articles in Writing" })).toHaveAttribute("href", "/blog/writing-an-article");
+    expect(screen.getByText(/The first of each are here/)).toBeInTheDocument();
     expect(cardsOf("running-the-site")).toEqual([LANGUAGES, AGENT_GUIDE]);
     expect(screen.getByRole("link", { name: "Writing" })).toHaveAttribute("href", "/blog/writing-an-article");
     // A card names its series, and only a card in one does.
@@ -404,6 +410,56 @@ describe("a series", () => {
     expect(within(card).getByRole("img", { name: /^ארבעה עמודים/ }).getAttribute("src")).toMatch(/your-first-article.*\.png/);
     expect(card).toHaveTextContent("4 מאמרים");
     expect(within(screen.getByTestId("blog-series-cards")).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([SERIES]);
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe("a long series", () => {
+  const long = (parts: number): BlogSeries => ({
+    path: "series/long",
+    title: { en: "Long" },
+    summary: { en: "S" },
+    articles: Array.from({ length: parts }, (_, at) => ({ path: `x/part-${at + 1}`, title: { en: `Part number ${at + 1}` }, summary: { en: "S" }, draft: false, languages: ["en"] })),
+  });
+  const draw = (series: BlogSeries) =>
+    render(
+      <AppThemeWithLang>
+        <MemoryRouter>
+          <SeriesPath series={series} testId="path" />
+        </MemoryRouter>
+      </AppThemeWithLang>,
+    );
+  const steps = () => within(screen.getByRole("list")).getAllByRole("link").map((link) => link.textContent);
+
+  it("is a path of its first parts, then one step to them all; one of five is whole", async () => {
+    const { container, unmount } = draw(long(24));
+    expect(steps()).toEqual(["Part number 1", "Part number 2", "Part number 3", "Part number 4", "All 24 parts"]);
+    expect(screen.getByRole("link", { name: "All 24 parts" })).toHaveAttribute("href", "/blog/series/long");
+    expect(screen.getByText("+20")).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    unmount();
+    draw(long(5));
+    expect(steps()).toHaveLength(5);
+  });
+
+  it("lists beside an article the parts around it, numbered as they are, then the way to all", () => {
+    const panel = (index: number, parts = 24) => seriesPartsOf({ series: long(parts), index, language: "en" }, "Series:", "All 24 parts").items;
+    expect(panel(8).map((item) => item.id)).toEqual(["x-part-7", "x-part-8", "x-part-9", "x-part-10", "x-part-11", "all"]);
+    expect(panel(8).filter((item) => "current" in item && item.current).map((item) => item.id)).toEqual(["x-part-9"]);
+    expect(panel(0, 7)).toHaveLength(7);
+  });
+
+  it("is named with the others by name and length, not drawn as an article's card", async () => {
+    const { container } = render(
+      <AppThemeWithLang>
+        <MemoryRouter>
+          <SeriesList series={[long(12)]} testId="more" />
+        </MemoryRouter>
+      </AppThemeWithLang>,
+    );
+    expect(screen.getByTestId("more")).toHaveTextContent("Long12 parts, in orderS");
+    expect(within(screen.getByTestId("more")).getByRole("link", { name: "Long" })).toHaveAttribute("href", "/blog/series/long");
+    expect(screen.queryByRole("img")).toBeNull();
     await expectNoAxeViolations(container);
   });
 });

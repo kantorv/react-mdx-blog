@@ -9,7 +9,7 @@ import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
 
 import type { LocalizedText } from "../../lib/localizedText";
 import { MDX_EDITOR_ENABLED } from "../../mdxEditor/enabled";
-import { BLOG_SERIES, blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
+import { BLOG_SERIES, BLOG_SERIES_INDEX, blogArticlesInTreeOrder, blogNavFolderId, blogParentOf } from "../blog/articles";
 import type { NavFolderId, NavGroup } from "./navFolders";
 
 export type NavItem = {
@@ -31,6 +31,9 @@ export type NavItem = {
   /** Routes this row stands for besides its own — a series' parts: on one, the row is marked, though it is not the page. */
   covers?: readonly string[];
 };
+
+/** The series the sidebar names; more are on `/blog/series`. */
+const MAX_SERIES = 5;
 
 /**
  * Every screen in the sidebar, in one place. The sidebar builds its tree from
@@ -55,7 +58,7 @@ export const navItems = (): readonly NavItem[] => [
     }),
   ),
   // The Blog's series, by name — reading paths, a group of their own: their articles are in their topics.
-  ...BLOG_SERIES.map(
+  ...BLOG_SERIES.slice(0, MAX_SERIES).map(
     (series): NavItem => ({
       to: `/blog/${series.path}`,
       labelKey: "nav.blogSeries",
@@ -67,6 +70,10 @@ export const navItems = (): readonly NavItem[] => [
       covers: series.articles.map((article) => `/blog/${article.path}`),
     }),
   ),
+  // Past a handful, the page that lists them all.
+  ...(BLOG_SERIES.length > MAX_SERIES && BLOG_SERIES_INDEX !== undefined
+    ? [{ to: `/blog/${BLOG_SERIES_INDEX.path}`, labelKey: "nav.allSeries", icon: CollectionsBookmarkRoundedIcon, folder: "blog", group: "series" } satisfies NavItem]
+    : []),
   // Dev-only: the design gallery, the Components gallery, and the MDX editor.
   ...(import.meta.env.DEV
     ? [
