@@ -92,8 +92,8 @@ What ships:
    `SIDEBAR_STORAGE_KEY` (`app.sidebar`, `src/views/main/sidebarState.ts`) and the Blog's `VIEW_KEY`
    (`app.blog.view`, `src/views/blog/BlogIndex.tsx`).
 4. Write the docs: replace the start page (`start.mdx`, `start.he.mdx`) and the sample articles in
-   `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file, the series
-   `series/your-first-article.mdx`, which names them) with the project's own —
+   `src/views/blog/articles/` (`getting-started/`, the root `index.mdx` and its Hebrew file, the two sample
+   series in `series/`) with the project's own —
    by hand or in `yarn mdx-editor`. Keep
    `writing-an-article/` (the guides and the draft fixture the dist check needs) or move it, and update the tests that
    name the sample articles and the start page (`blog.md` §7, `Layout.test.tsx` "the home page"). An embed the docs

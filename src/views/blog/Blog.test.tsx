@@ -209,12 +209,12 @@ describe("a Blog article", () => {
   });
 
   it("lists its folder's articles under the sections, in the sidebar's order, itself marked", async () => {
-    renderAt(EDITOR_GUIDE, "article");
+    renderAt(DRAFT, "article");
     const drawer = await screen.findByTestId("blog-article-sections");
     const nav = await within(drawer).findByRole("navigation", { name: "Writing an article" });
     const expected = blogFolderContents("writing-an-article").articles.map((article) => article.title.en);
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(expected);
-    expect(within(nav).getByRole("link", { name: "Using the MDX editor" })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: "A draft" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: "Drawing diagrams" })).toHaveAttribute("href", DIAGRAMS);
     expect(within(nav).getByRole("link", { name: "Drawing diagrams" })).not.toHaveAttribute("aria-current");
     await expectNoAxeViolations(drawer);
@@ -290,7 +290,7 @@ describe("a series", () => {
   });
 
   it("is not on an article in none", () => {
-    renderPage(AGENT_GUIDE);
+    renderPage(DRAFT);
     expect(screen.queryByTestId("article-series")).toBeNull();
     expect(screen.queryByTestId("article-series-nav")).toBeNull();
   });
@@ -313,6 +313,7 @@ describe("a series", () => {
     const card = screen.getByTestId("blog-series-card-series/your-first-article");
     expect(within(card).getByRole("link", { name: "המאמר הראשון שלכם" })).toHaveAttribute("href", SERIES);
     expect(card).toHaveTextContent("4 מאמרים");
+    expect(within(screen.getByTestId("blog-series-cards")).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([SERIES, "/blog/series/writing-tools"]);
     await expectNoAxeViolations(container);
   });
 });
