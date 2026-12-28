@@ -43,7 +43,8 @@ map, checks the frontmatter with this schema and saves into `articles/` through 
   `order`, then title.
 - **A series** (T30, 2026-12-28) is `articles/series/<name>.mdx` (+ `.he.mdx`), kind `series`: articles read in an order,
   whatever folders they sit in. Keys: a folder's, `summary` required, plus **`articles`** (English file only), their
-  Blog paths, first part first. The list is the one place the order lives; nothing is written in the articles. One
+  Blog paths, first part first. Its `image` (+ `imageAlt`) is its card's picture on `/blog/series` and its page's share image, as an
+  article's is. The list is the one place the order lives; nothing is written in the articles. One
   series per article (the user's decision). Served at `/blog/series/<name>`; `series/index.mdx` names `/blog/series`,
   the page of them all. `series` is reserved at the articles' root (`SERIES_FOLDER`), holds no folders and is not in
   `BLOG_FOLDERS`. With no series there is no page and no sidebar row.
