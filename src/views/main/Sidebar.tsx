@@ -232,7 +232,8 @@ const railItemsOf = (nodes: readonly NavTreeNode[], pathname: string, t: TFuncti
  * same two regions, the same landmark.
  */
 function SidebarLinks({ tree: given, collapsed, expandAll = false }: { tree?: NavTreeNode[]; collapsed: boolean; expandAll?: boolean }) {
-  const { pathname } = useLocation();
+  // A static host serves a page at `<path>/`: the same screen as the tree's `<path>`.
+  const pathname = useLocation().pathname.replace(/(?<=.)\/+$/, "");
   const { t, i18n } = useTranslation();
   const language = asAppLanguage(i18n.language);
 

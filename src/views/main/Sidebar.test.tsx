@@ -83,6 +83,12 @@ describe("the Blog in the sidebar", () => {
     expect(link("Blog")).toHaveAttribute("aria-current", "page");
   });
 
+  it("opens the chain at the address a static host serves, ending in a slash", () => {
+    renderAt("/blog/getting-started/first-steps/");
+    expect(folder("Close Getting started")).toHaveAttribute("aria-expanded", "true");
+    expect(link("First steps")).toHaveAttribute("aria-current", "page");
+  });
+
   it("opens the chain to an article, and marks a draft", () => {
     renderAt("/blog/writing-an-article/a-draft");
     expect(link("A draft Draft")).toHaveAttribute("aria-current", "page");
