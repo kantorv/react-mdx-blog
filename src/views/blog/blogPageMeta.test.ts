@@ -49,7 +49,8 @@ describe("blogPageMeta", () => {
   it("describes a series, and the page listing them", () => {
     expect(blogPageMeta("series/your-first-article", "he")).toEqual({
       kind: "series", path: "series/your-first-article", title: "המאמר הראשון שלכם",
-      description: "ממבט ראשון על האתר ועד מאמר משלכם, עם הרכיבים והתרשימים שלו.", languages: expect.arrayContaining(["en", "he"]),
+      description: "ממבט ראשון על האתר ועד מאמר משלכם, עם הרכיבים והתרשימים שלו.",
+      image: "series/your-first-article.png", imageAlt: expect.stringMatching(/^ארבעה עמודים/), languages: expect.arrayContaining(["en", "he"]),
     });
     expect(blogPageMeta("series", "en")).toMatchObject({ kind: "series", path: "series", title: "Series", description: "Articles meant to be read in order, one after the other." });
   });

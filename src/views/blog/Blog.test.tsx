@@ -312,6 +312,8 @@ describe("a series", () => {
     expect(screen.getByRole("heading", { level: 1, name: "סדרות" })).toBeInTheDocument();
     const card = screen.getByTestId("blog-series-card-series/your-first-article");
     expect(within(card).getByRole("link", { name: "המאמר הראשון שלכם" })).toHaveAttribute("href", SERIES);
+    // Its own cover, named in the reader's language.
+    expect(within(card).getByRole("img", { name: /^ארבעה עמודים/ }).getAttribute("src")).toMatch(/your-first-article.*\.png/);
     expect(card).toHaveTextContent("4 מאמרים");
     expect(within(screen.getByTestId("blog-series-cards")).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([SERIES, "/blog/series/writing-tools"]);
     await expectNoAxeViolations(container);
